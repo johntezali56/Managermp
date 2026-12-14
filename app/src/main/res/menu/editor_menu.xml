@@ -110,6 +110,10 @@
                 android:icon="@drawable/ic_java_mt"
                 android:title="Smali to Java" />
             <item
+                android:id="@+id/action_dex_inspector"
+                android:icon="@drawable/baseline_text_snippet_24"
+                android:title="DEX Inspector" />
+            <item
                 android:id="@+id/view_smali"
                 android:icon="@drawable/code_24px"
                 android:title="@string/view_smali" />
