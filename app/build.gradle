@@ -344,6 +344,9 @@ dependencies {
     implementation 'io.github.skylot:jadx-plugins-api:1.4.7'
     implementation 'io.github.skylot:jadx-dex-input:1.4.7'
     implementation 'io.github.skylot:jadx-java-input:1.4.7'
+    // On-device Java source compilation and class-file to DEX conversion.
+    implementation 'org.eclipse.jdt:ecj:3.39.0'
+    implementation 'com.android.tools:r8:8.13.19'
     // Jasm: JVM class-file disassembly and frame-preserving editing. BSD-3-Clause.
     // 9.8 is already on the graph transitively through dex2jar; declaring the
     // same version here keeps a single ASM line instead of a mixed classpath.
