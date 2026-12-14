@@ -1,16 +1,16 @@
-# Build MP-Manager APK
-# Note: Offline project rules reside locally at /storage/emulated/0/Download/apks/Pref/Antigravity/project_rules.md
-# (These offline/CI configuration notes are strictly local to our test repo and must be excluded from any future upstream PR).
-# Always review project rules before any build unless already reviewed in the current session.
-# Rule 3 & 5: Builds are triggered strictly and manually via workflow_dispatch API.
+# Build a debug-signed MP Manager APK for feature-branch testing.
+# This workflow never publishes or replaces a GitHub Release.
 
-name: Build MP-Manager APK
+name: Build MP-Manager Test APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/java-edit-compile-smali
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -52,59 +52,21 @@ jobs:
           print(f"Total replacements: {count}")
           PY
 
-      - name: Build APK
-        env:
-          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS || secrets.KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD || secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleFullRelease
+      - name: Build debug APK
+        run: ./gradlew --no-daemon assembleFullDebug
 
-      - name: Rename Built APK
+      - name: Verify APK output
         run: |
-          BUILD_DATE=$(TZ=Africa/Cairo date +'%-d-%-m-%y')
-          OUT_DIR="app/build/outputs/named-apk"
-          mkdir -p "$OUT_DIR"
-          mapfile -t apks < <(find app/build/outputs/apk -type f -name '*.apk' | sort)
-          if (( ${#apks[@]} == 0 )); then
-            echo "No APK files were produced" >&2
-            exit 1
-          fi
-          if (( ${#apks[@]} == 1 )); then
-            cp "${apks[0]}" "$OUT_DIR/MP ${BUILD_DATE}.apk"
-          else
-            idx=1
-            for apk in "${apks[@]}"; do
-              cp "$apk" "$OUT_DIR/MP ${BUILD_DATE}-${idx}.apk"
-              idx=$((idx + 1))
-            done
-          fi
-          ls -lh "$OUT_DIR"
+          APK="app/build/outputs/apk/full/debug/app-full-debug.apk"
+          test -s "$APK"
+          mkdir -p app/build/outputs/test-apk
+          cp "$APK" "app/build/outputs/test-apk/MP-Manager-feature-debug.apk"
+          ls -lh app/build/outputs/test-apk/
 
-      - name: Upload APK
+      - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: MP-Manager-APK
-          path: app/build/outputs/named-apk/*.apk
+          name: MP-Manager-feature-debug-apk
+          path: app/build/outputs/test-apk/MP-Manager-feature-debug.apk
           if-no-files-found: error
-
-      - name: Publish Release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          mapfile -t apk_files < <(find app/build/outputs/named-apk -type f -name '*.apk' -print)
-          if (( ${#apk_files[@]} == 0 )); then
-            echo "No APK files were produced" >&2
-            exit 1
-          fi
-          gh release delete continuous -y --cleanup-tag || true
-          gh release create continuous "${apk_files[@]}" \
-            --title "MP-Manager (Continuous Build)" \
-            --notes "Continuous release build of MP-Manager."
-
-          if [[ "${{ github.ref }}" == refs/tags/stage-* ]]; then
-            STAGE_TAG="${{ github.ref_name }}"
-            gh release delete "$STAGE_TAG" -y --cleanup-tag || true
-            gh release create "$STAGE_TAG" "${apk_files[@]}" \
-              --title "MP-Manager $STAGE_TAG: Privacy Engine Build" \
-              --notes "Automated release build for $STAGE_TAG."
-          fi
+          retention-days: 14
