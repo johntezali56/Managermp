@@ -1097,6 +1097,49 @@ public class DexEditorActivity extends BaseActivity {
     }
 
 
+    private void showDexInspectionReport() {
+        if (classTree == null) {
+            MpFeedback.show(this, "No DEX project is loaded.", null);
+            return;
+        }
+        AppExecutors.io().execute(() -> {
+            final String report;
+            try {
+                report = modder.hub.dexeditor.utils.DexInspectionReport.build(classTree);
+            } catch (Throwable error) {
+                AppExecutors.runOnUiIfAlive(this, () ->
+                        showErrorDialog("DEX inspection failed: "
+                                + (error.getMessage() != null ? error.getMessage() : error.toString())));
+                return;
+            }
+            AppExecutors.runOnUiIfAlive(this, () -> {
+                android.widget.TextView text = new android.widget.TextView(this);
+                text.setText(report);
+                text.setTextIsSelectable(true);
+                text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                int pad = (int) TypedValue.applyDimension(
+                        TypedValue.COMPLEX_UNIT_DIP, 16, getResources().getDisplayMetrics());
+                text.setPadding(pad, pad, pad, pad);
+                android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+                scroll.addView(text);
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle("DEX Inspector")
+                        .setView(scroll)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .setNeutralButton("Copy report", (dialog, which) -> {
+                            android.content.ClipboardManager clipboard =
+                                    (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                            if (clipboard != null) {
+                                clipboard.setPrimaryClip(android.content.ClipData.newPlainText(
+                                        "DEX inspection report", report));
+                                MpFeedback.show(this, "DEX report copied.", null);
+                            }
+                        })
+                        .show();
+            });
+        });
+    }
+
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (drawerToggle.onOptionsItemSelected(item)) {
@@ -1105,6 +1148,10 @@ public class DexEditorActivity extends BaseActivity {
 
         int id = item.getItemId();
 
+        if (id == R.id.action_dex_inspector) {
+            showDexInspectionReport();
+            return true;
+        }
         if (id == R.id.resolve_resource_ids) {
             resolveResourceIdsInCurrentSmali();
             return true;
