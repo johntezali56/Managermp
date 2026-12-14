@@ -108,7 +108,12 @@ public final class JavaToSmaliCompiler {
         if (androidJar != null && androidJar.isFile()) {
             d8.addLibraryFiles(androidJar.toPath());
         }
-        D8.run(d8.build());
+        try {
+            D8.run(d8.build());
+        } catch (Throwable error) {
+            deleteRecursively(workspace);
+            throw error;
+        }
 
         File dexFile = new File(dexOutput, "classes.dex");
         if (!dexFile.isFile()) {
