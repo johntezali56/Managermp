@@ -156,6 +156,7 @@ import modder.hub.dexeditor.smali.SmaliHelper;
 import modder.hub.dexeditor.smali.SmaliInstructionHelper;
 import modder.hub.dexeditor.smali.SmaliMethodBody;
 import modder.hub.dexeditor.utils.ClassTree;
+import modder.hub.dexeditor.utils.JavaToSmaliCompiler;
 import modder.hub.dexeditor.utils.DexBatchExporter;
 import modder.hub.dexeditor.utils.EditorHelper;
 import modder.hub.dexeditor.utils.EditorPositionManager;
@@ -1058,6 +1059,8 @@ public class DexEditorActivity extends BaseActivity {
             menu.findItem(R.id.smali2java).setVisible(isSmali).setEnabled(Build.VERSION.SDK_INT > 23);
             MenuItem viewSmaliItem = menu.findItem(R.id.view_smali);
             if (viewSmaliItem != null) viewSmaliItem.setVisible(isJava);
+            MenuItem convertJavaItem = menu.findItem(R.id.convert_java_to_smali);
+            if (convertJavaItem != null) convertJavaItem.setVisible(isJava);
             menu.findItem(R.id.smali_instruction).setVisible(isSmali);
 
             MenuItem jumpToLine = menu.findItem(R.id.jumpToLine);
@@ -1312,6 +1315,10 @@ public class DexEditorActivity extends BaseActivity {
                 }
                 return true;
             }
+            else if (id == R.id.convert_java_to_smali) {
+                if (tab.type == 1) convertJavaToSmali(editorFragment);
+                return true;
+            }
         }
         return super.onOptionsItemSelected(item);
     }
@@ -1521,6 +1528,85 @@ public class DexEditorActivity extends BaseActivity {
                 AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
                     pd.dismiss();
                     Notify_MT.Notify(DexEditorActivity.this, getString(R.string.error), e.toString(), getString(R.string.close));
+                });
+            }
+        });
+    }
+
+    /**
+     * Compile the current Java editor buffer, disassemble the generated class,
+     * and ask the user before staging it into the pending Smali map.
+     */
+    private void convertJavaToSmali(UnifiedEditorFragment fragment) {
+        if (fragment == null || classTree == null || currentTabIndex < 0
+                || currentTabIndex >= tabs.size()) {
+            MpFeedback.show(this, "No Java class is open.", null);
+            return;
+        }
+        final EditorTab tab = tabs.get(currentTabIndex);
+        if (tab.type != 1) {
+            MpFeedback.show(this, "Convert to Smali is available from a Java tab.", null);
+            return;
+        }
+        final String source = fragment.getCode();
+        final String className = tab.className;
+        final AlertCircularProgress progress = new AlertCircularProgress(this);
+        progress.setMessage("Compiling Java and generating Smali...");
+        progress.show();
+
+        AppExecutors.io().execute(() -> {
+            JavaToSmaliCompiler.Result result = null;
+            try {
+                result = JavaToSmaliCompiler.convert(getCacheDir(), className, source,
+                        Collections.emptyList(), null, classTree);
+                final JavaToSmaliCompiler.Result completed = result;
+                AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
+                    progress.dismiss();
+                    TextView preview = new TextView(DexEditorActivity.this);
+                    preview.setText(completed.smali);
+                    preview.setTextIsSelectable(true);
+                    preview.setTypeface(Typeface.MONOSPACE);
+                    preview.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                    int pad = (int) (16 * getResources().getDisplayMetrics().density);
+                    preview.setPadding(pad, pad, pad, pad);
+                    ScrollView scroll = new ScrollView(DexEditorActivity.this);
+                    scroll.addView(preview);
+                    AlertDialog dialog = new AlertDialog.Builder(DexEditorActivity.this)
+                            .setTitle("Review generated Smali")
+                            .setMessage("This output is generated from the edited Java source. Review it before staging; the original class is not changed yet.")
+                            .setView(scroll)
+                            .setPositiveButton("Stage Smali", (d, which) -> {
+                                classTree.getPendingSmaliMap().put(className, completed.smali);
+                                boolean refreshed = false;
+                                for (int i = 0; i < tabs.size(); i++) {
+                                    EditorTab existing = tabs.get(i);
+                                    if (existing.type == 0 && className.equals(existing.className)) {
+                                        existing.content = completed.smali;
+                                        existing.originalContent = completed.smali;
+                                        existing.isModified = false;
+                                        UnifiedEditorFragment existingFragment = getFragmentAtIndex(i);
+                                        if (existingFragment != null) existingFragment.setText(completed.smali);
+                                        showEditor(i);
+                                        refreshed = true;
+                                        break;
+                                    }
+                                }
+                                if (!refreshed) openClassInSmali(className);
+                                MpFeedback.show(DexEditorActivity.this,
+                                        "Generated Smali staged. Save the DEX project to apply it.", null);
+                            })
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .create();
+                    dialog.setOnDismissListener(d -> JavaToSmaliCompiler.cleanup(completed));
+                    dialog.show();
+                });
+            } catch (Throwable error) {
+                if (result != null) JavaToSmaliCompiler.cleanup(result);
+                String message = error.getMessage() != null ? error.getMessage() : error.toString();
+                AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
+                    progress.dismiss();
+                    showErrorDialog("Java-to-Smali conversion failed:\\n" + message
+                            + "\\n\\nIf this source references Android or app classes, the matching android.jar and project classpath are required.");
                 });
             }
         });
@@ -1868,7 +1954,7 @@ public class DexEditorActivity extends BaseActivity {
 
         EditorTab tab = new EditorTab(className, title, subtitle, code, type);
         tab.javaMethodName = javaMethodName;
-        if (type == 1 || type == 2) { // Java or Graph
+        if (type == 2) { // Graph tabs are read-only; Java tabs are editable.
             tab.isReadOnly = true;
         }
         tabs.add(tab);
