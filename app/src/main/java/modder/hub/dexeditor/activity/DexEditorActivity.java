@@ -1549,6 +1549,10 @@ public class DexEditorActivity extends BaseActivity {
             MpFeedback.show(this, "Convert to Smali is available from a Java tab.", null);
             return;
         }
+        if (!TextUtils.isEmpty(tab.javaMethodName)) {
+            showErrorDialog("Method-only Java views cannot be compiled as a complete class. Open the full Java class tab and convert that instead.");
+            return;
+        }
         final String source = fragment.getCode();
         final String className = tab.className;
         final AlertCircularProgress progress = new AlertCircularProgress(this);
