@@ -13,6 +13,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.PrintWriter;
+import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -88,11 +89,11 @@ public final class JavaToSmaliCompiler {
         command.append(' ').append(quote(sourceFile.getAbsolutePath()));
 
         boolean compiled;
-        try (PrintWriter out = new PrintWriter(compilerOutput, true, StandardCharsets.UTF_8);
+        try (PrintWriter out = new PrintWriter(new OutputStreamWriter(compilerOutput, StandardCharsets.UTF_8), true);
              PrintWriter err = new PrintWriter(compilerOutput, true, StandardCharsets.UTF_8)) {
             compiled = BatchCompiler.compile(command.toString(), out, err, null);
         }
-        String diagnostics = compilerOutput.toString(StandardCharsets.UTF_8);
+        String diagnostics = new String(compilerOutput.toByteArray(), StandardCharsets.UTF_8);
         if (!compiled) {
             deleteRecursively(workspace);
             throw new IllegalArgumentException(diagnostics.isEmpty()
