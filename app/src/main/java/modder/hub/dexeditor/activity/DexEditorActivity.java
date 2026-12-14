@@ -92,6 +92,7 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -1605,8 +1606,8 @@ public class DexEditorActivity extends BaseActivity {
                 String message = error.getMessage() != null ? error.getMessage() : error.toString();
                 AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
                     progress.dismiss();
-                    showErrorDialog("Java-to-Smali conversion failed:\\n" + message
-                            + "\\n\\nIf this source references Android or app classes, the matching android.jar and project classpath are required.");
+                    showErrorDialog("Java-to-Smali conversion failed:\n" + message
+                            + "\n\nIf this source references Android or app classes, the matching android.jar and project classpath are required.");
                 });
             }
         });
