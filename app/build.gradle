@@ -21,7 +21,7 @@ android {
     }
     defaultConfig {
         applicationId "com.darknet.tool"
-        minSdk 23
+        minSdk 30
         targetSdk 37
         multiDexEnabled true
         versionCode 14
