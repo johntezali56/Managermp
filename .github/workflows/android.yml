@@ -1,7 +1,7 @@
-# Build a debug-signed MP Manager APK for feature-branch testing.
-# This workflow never publishes or replaces a GitHub Release.
+# Build debug test APKs and, when repository signing secrets are configured,
+# a permanently signed Darknet release APK. Never commits signing material.
 
-name: Build MP-Manager Test APK
+name: Build Darknet APKs
 
 on:
   workflow_dispatch:
@@ -55,28 +55,82 @@ jobs:
       - name: Build debug APK
         run: ./gradlew --no-daemon assembleFullDebug
 
-      - name: Verify APK output
+      - name: Verify debug APK output
         run: |
           APK="app/build/outputs/apk/full/debug/app-full-debug.apk"
           test -s "$APK"
           mkdir -p app/build/outputs/test-apk
-          cp "$APK" "app/build/outputs/test-apk/MP-Manager-feature-debug.apk"
+          cp "$APK" "app/build/outputs/test-apk/Darknet-debug.apk"
           ls -lh app/build/outputs/test-apk/
 
       - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: MP-Manager-feature-debug-apk
-          path: app/build/outputs/test-apk/MP-Manager-feature-debug.apk
+          name: Darknet-feature-debug-apk
+          path: app/build/outputs/test-apk/Darknet-debug.apk
           if-no-files-found: error
           retention-days: 14
 
-      - name: Save installable ZIP in repository
+      - name: Configure permanent release signing
+        if: ${{ secrets.DARKNET_KEYSTORE_BASE64 != '' && secrets.DARKNET_KEYSTORE_PASSWORD != '' && secrets.DARKNET_KEY_ALIAS != '' && secrets.DARKNET_KEY_PASSWORD != '' }}
+        env:
+          DARKNET_KEYSTORE_BASE64: ${{ secrets.DARKNET_KEYSTORE_BASE64 }}
+          DARKNET_KEYSTORE_PASSWORD: ${{ secrets.DARKNET_KEYSTORE_PASSWORD }}
+          DARKNET_KEY_ALIAS: ${{ secrets.DARKNET_KEY_ALIAS }}
+          DARKNET_KEY_PASSWORD: ${{ secrets.DARKNET_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$DARKNET_KEYSTORE_BASE64" | base64 --decode > app/release.keystore
+          test -s app/release.keystore
+          keytool -list -keystore app/release.keystore \
+            -storepass "$DARKNET_KEYSTORE_PASSWORD" \
+            -alias "$DARKNET_KEY_ALIAS" >/dev/null
+          {
+            echo "RELEASE_STORE_FILE=release.keystore"
+            echo "RELEASE_STORE_PASSWORD=$DARKNET_KEYSTORE_PASSWORD"
+            echo "RELEASE_KEY_ALIAS=$DARKNET_KEY_ALIAS"
+            echo "RELEASE_KEY_PASSWORD=$DARKNET_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build permanently signed release APK
+        if: ${{ secrets.DARKNET_KEYSTORE_BASE64 != '' && secrets.DARKNET_KEYSTORE_PASSWORD != '' && secrets.DARKNET_KEY_ALIAS != '' && secrets.DARKNET_KEY_PASSWORD != '' }}
+        run: ./gradlew --no-daemon assembleFullRelease
+
+      - name: Verify release APK signature
+        if: ${{ secrets.DARKNET_KEYSTORE_BASE64 != '' && secrets.DARKNET_KEYSTORE_PASSWORD != '' && secrets.DARKNET_KEY_ALIAS != '' && secrets.DARKNET_KEY_PASSWORD != '' }}
+        run: |
+          APK="app/build/outputs/apk/full/release/app-full-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+          "$APKSIGNER" verify --print-certs "$APK"
+          mkdir -p app/build/outputs/release-apk
+          cp "$APK" app/build/outputs/release-apk/Darknet-release.apk
+
+      - name: Upload permanently signed release APK
+        if: ${{ secrets.DARKNET_KEYSTORE_BASE64 != '' && secrets.DARKNET_KEYSTORE_PASSWORD != '' && secrets.DARKNET_KEY_ALIAS != '' && secrets.DARKNET_KEY_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Darknet-feature-release-apk
+          path: app/build/outputs/release-apk/Darknet-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Report signing setup status
+        if: ${{ always() }}
+        run: |
+          if [ -f app/build/outputs/release-apk/Darknet-release.apk ]; then
+            echo "Permanent signing configured; signed release artifact created."
+          else
+            echo "::notice::Release signing was skipped. Add all four DARKNET_* repository secrets to enable it."
+          fi
+
+      - name: Save installable debug ZIP in repository
         if: success()
         run: |
           mkdir -p builds
           cd app/build/outputs/test-apk
-          zip -j "$GITHUB_WORKSPACE/builds/Darknet-debug-apk.zip" MP-Manager-feature-debug.apk
+          zip -j "$GITHUB_WORKSPACE/builds/Darknet-debug-apk.zip" Darknet-debug.apk
           cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
