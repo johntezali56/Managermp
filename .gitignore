@@ -72,3 +72,6 @@ release-optimization/
 # local-only audit tool (enforcement lives in StringGovernanceTest)
 tools/strings_sync.py
 __pycache__/
+
+# CI/local Darknet release signing material; never commit this file.
+/app/release.keystore
