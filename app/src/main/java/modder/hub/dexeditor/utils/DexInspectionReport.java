@@ -8,7 +8,8 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction;
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction;
 
 import java.util.List;
-import java.util.Locale;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Read-only DEX inspection report built on the same dexlib2 model used by the
@@ -42,6 +43,7 @@ public final class DexInspectionReport {
             int fieldCount = 0;
             long instructionCount = 0;
             long referenceCount = 0;
+            Map<String, Integer> references = new LinkedHashMap<>();
 
             out.append("DEX ").append(dexIndex).append("\n");
             for (ClassDef cls : dex.getClasses()) {
@@ -78,7 +80,12 @@ public final class DexInspectionReport {
                         int methodReferences = 0;
                         for (Instruction instruction : implementation.getInstructions()) {
                             methodInstructions++;
-                            if (instruction instanceof ReferenceInstruction) methodReferences++;
+                            if (instruction instanceof ReferenceInstruction) {
+                                methodReferences++;
+                                String target = ((ReferenceInstruction) instruction).getReference().toString();
+                                references.put(target, references.containsKey(target)
+                                        ? references.get(target) + 1 : 1);
+                            }
                         }
                         instructionCount += methodInstructions;
                         referenceCount += methodReferences;
