@@ -1562,8 +1562,9 @@ public class DexEditorActivity extends BaseActivity {
         AppExecutors.io().execute(() -> {
             JavaToSmaliCompiler.Result result = null;
             try {
+                JavaToSmaliCompiler.Classpath compilerClasspath = JavaToSmaliCompiler.discoverClasspath(getCacheDir());
                 result = JavaToSmaliCompiler.convert(getCacheDir(), className, source,
-                        Collections.emptyList(), null, classTree);
+                        compilerClasspath.jars, compilerClasspath.androidJar, classTree);
                 final JavaToSmaliCompiler.Result completed = result;
                 AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
                     progress.dismiss();
