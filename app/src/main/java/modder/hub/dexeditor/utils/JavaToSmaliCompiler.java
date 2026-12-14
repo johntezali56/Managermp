@@ -9,14 +9,14 @@ import com.android.tools.smali.dexlib2.iface.ClassDef;
 
 import org.eclipse.jdt.core.compiler.batch.BatchCompiler;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.PrintWriter;
-import java.io.OutputStreamWriter;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -29,6 +29,41 @@ public final class JavaToSmaliCompiler {
     public static final int MIN_ANDROID_API = 30;
 
     private JavaToSmaliCompiler() {}
+
+    public static final class Classpath {
+        public final List<File> jars;
+        public final File androidJar;
+
+        Classpath(List<File> jars, File androidJar) {
+            this.jars = jars;
+            this.androidJar = androidJar;
+        }
+    }
+
+    /**
+     * Optional compiler libraries belong in <cacheDir>/java-classpath/.
+     * Place android.jar there for Android framework symbols and dependency
+     * JARs beside it. No files are downloaded or executed from this directory.
+     */
+    public static Classpath discoverClasspath(File cacheDir) {
+        List<File> jars = new ArrayList<>();
+        File root = cacheDir == null ? null : new File(cacheDir, "java-classpath");
+        File androidJar = root == null ? null : new File(root, "android.jar");
+        if (androidJar == null || !androidJar.isFile()) androidJar = null;
+        if (root != null && root.isDirectory()) {
+            File[] files = root.listFiles();
+            if (files != null) {
+                Arrays.sort(files, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+                for (File file : files) {
+                    if (file.isFile() && file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".jar")
+                            && !file.getName().equalsIgnoreCase("android.jar")) {
+                        jars.add(file);
+                    }
+                }
+            }
+        }
+        return new Classpath(jars, androidJar);
+    }
 
     public static final class Result {
         public final String smali;
@@ -70,7 +105,7 @@ public final class JavaToSmaliCompiler {
 
         File sourceFile = new File(packageDir, simpleName + ".java");
         Files.write(sourceFile.toPath(), javaSource.getBytes(StandardCharsets.UTF_8));
-        ByteArrayOutputStream compilerOutput = new ByteArrayOutputStream();
+        StringWriter compilerOutput = new StringWriter();
         StringBuilder command = new StringBuilder("-17 -proc:none -encoding UTF-8 -d ")
                 .append(quote(classOutput.getAbsolutePath()));
 
@@ -89,16 +124,23 @@ public final class JavaToSmaliCompiler {
         command.append(' ').append(quote(sourceFile.getAbsolutePath()));
 
         boolean compiled;
-        try (PrintWriter out = new PrintWriter(new OutputStreamWriter(compilerOutput, StandardCharsets.UTF_8), true);
-             PrintWriter err = new PrintWriter(compilerOutput, true, StandardCharsets.UTF_8)) {
+        try (PrintWriter out = new PrintWriter(compilerOutput);
+             PrintWriter err = new PrintWriter(compilerOutput)) {
             compiled = BatchCompiler.compile(command.toString(), out, err, null);
+            out.flush();
+            err.flush();
         }
-        String diagnostics = new String(compilerOutput.toByteArray(), StandardCharsets.UTF_8);
+        String diagnostics = compilerOutput.toString().trim();
         if (!compiled) {
             deleteRecursively(workspace);
-            throw new IllegalArgumentException(diagnostics.isEmpty()
-                    ? "Java compilation failed. Check the source and its classpath."
-                    : diagnostics);
+            String detail = diagnostics.isEmpty()
+                    ? "The Java compiler returned no diagnostic details."
+                    : diagnostics;
+            if (androidJar == null || !androidJar.isFile()) {
+                detail += "\n\nAndroid framework classes are unavailable. Add the matching Android SDK platform android.jar to "
+                        + new File(cacheDir, "java-classpath/android.jar").getAbsolutePath() + ".";
+            }
+            throw new IllegalArgumentException(detail);
         }
 
         D8Command.Builder d8 = D8Command.builder()
@@ -107,6 +149,13 @@ public final class JavaToSmaliCompiler {
                 .setOutput(dexOutput.toPath(), OutputMode.DexIndexed);
         if (androidJar != null && androidJar.isFile()) {
             d8.addLibraryFiles(androidJar.toPath());
+        }
+        if (classpath != null) {
+            for (File entry : classpath) {
+                if (entry != null && entry.isFile() && !entry.equals(androidJar)) {
+                    d8.addLibraryFiles(entry.toPath());
+                }
+            }
         }
         try {
             D8.run(d8.build());
