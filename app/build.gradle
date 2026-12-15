@@ -116,7 +116,7 @@ android {
         unitTests.all {
             maxHeapSize = "4g"
             systemProperty "darknet.android.platform.jar",
-                    file("${androidComponents.sdkComponents.sdkDirectory.get().asFile}/platforms/android-37/android.jar").absolutePath
+                    android.bootClasspath.find { it.name == "android.jar" }.absolutePath
         }
     }
 
@@ -478,7 +478,7 @@ def generatedJavaPlatformAssets = layout.buildDirectory.dir("generated/java-plat
 android.sourceSets.main.assets.srcDir(generatedJavaPlatformAssets.get().asFile)
 
 tasks.register("bundleJavaPlatformClasspath") {
-    def platformJar = file("${androidComponents.sdkComponents.sdkDirectory.get().asFile}/platforms/android-37/android.jar")
+    def platformJar = android.bootClasspath.find { it.name == "android.jar" }
     inputs.file(platformJar)
     outputs.file(generatedJavaPlatformAssets.map { it.file("java-classpath/android.jar.gz") })
     doLast {
