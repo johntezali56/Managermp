@@ -345,8 +345,15 @@ Caller: `DexEditorActivity` invokes `discoverClasspath(getCacheDir())` immediate
 - Do not report #46 or any later run as successful until its final conclusion is checked.
 
 
-## 11. Java-to-Smali platform classpath implementation (in progress)
-- CI runs #47–#49 exposed AGP source-set/SDK-path configuration issues; the build now obtains the actual compile platform JAR from the Android Gradle Plugin boot classpath instead of assuming a platform folder name.\n- Added an Android platform classpath installer that expands the bundled, compressed compileSdk 37 `android.jar` into `cache/java-classpath/android.jar`, validates the archive and required Java/SSL signatures, and replaces corrupt cache files atomically.
-- The Java-to-Smali entry point now provisions the platform archive before compiler classpath discovery.
-- Dependency JAR discovery rejects invalid archives instead of passing arbitrary files to ECJ.
-- Remaining before this fix is complete: generate/use stubs for classes already loaded in the active DEX project (including `com.offline.server.*`), add focused unit tests for provisioning/discovery and `OfflineServer$2.java`, run CI, and verify the resulting APK.
+## 11. Java-to-Smali classpath fix (implementation in progress; device verification pending)
+- The build now finds an installed Android SDK platform archive dynamically and generates a compressed `android.jar` asset. It checks for `java.lang.Object`, `String`, `Error`, `HostnameVerifier`, and `SSLSession`.
+- At first Java-to-Smali use, the app expands the bundled platform archive into `cache/java-classpath/android.jar`, validates it, and replaces a missing or corrupt cached copy through a temporary file and rename.
+- `discoverClasspath()` validates the platform JAR and optional dependency JARs.
+- Active DEX project classes are now exposed to ECJ as compile-only JVM class signatures: each path in `ClassTree.paths` is converted to a temporary no-code class directory through dex2jar. ECJ receives that directory as a classpath entry; D8 receives it as a library input. The live DEX project is not modified.
+- Unit tests cover missing/corrupt platform-cache recovery, dependency-JAR discovery, and ECJ compilation of `OfflineServer$2.java` using `HostnameVerifier`, `SSLSession`, and a separately compiled `OfflineServer` dependency.
+- Pending: current CI completion, an end-to-end regression that exercises the DEX-to-classpath conversion itself, and device testing of the resulting APK. No APK with this fix has been verified yet.
+
+### Current CI state
+- Earlier runs #47–#51 failed while resolving the generated Android SDK asset source/path. Those failures are being corrected; do not treat them as successful builds.
+- Latest code commit before this handoff edit: `6cd357e66a5bce8514fb9e0b21a18e15ee65ba69`.
+- Check the newest Actions run for the handoff commit before reporting build status.
