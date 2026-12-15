@@ -1,58 +1,92 @@
-# <img src="./app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="48"> MP Manager
-
-A free dual pane, Material Design file manager for Android with focus on APKs and the goal to be an open source alternative to MT Manager
+# Darknet
 
 <p align="center">
-  <img src="./images/Ss1.png" width="200" alt="MP Manager screenshot"> <img src="./images/Ss2.png" width="200" alt="MP Manager screenshot">
+  <img src="./app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="72" alt="Darknet app icon">
 </p>
 
-[![GitHub Release](https://img.shields.io/github/v/release/johntezali56/Managermp?style=for-the-badge&logo=github&label=Download&color=purple)](https://github.com/AbdurazaaqMohammed/MP-Manager/releases)
+<p align="center">
+  <strong>Darknet</strong><br>
+  Android file manager and APK/reverse-engineering toolkit.
+</p>
 
-[![Telegram Discussion](https://img.shields.io/badge/Telegram%20Discussion-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/MP_Manager_Discussion)
+<p align="center">
+  <a href="https://github.com/johntezali56/Managermp/releases">
+    <img src="https://img.shields.io/github/v/release/johntezali56/Managermp?style=for-the-badge&logo=github&label=Latest%20release" alt="Latest release">
+  </a>
+  <a href="https://github.com/johntezali56/Managermp/actions/workflows/android.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/johntezali56/Managermp/android.yml?branch=main&style=for-the-badge&logo=githubactions&label=Build" alt="Build status">
+  </a>
+</p>
 
+Darknet is an Android application for managing files and working with APKs, DEX, resources, and code. The project is maintained in this repository and its Android application uses the package ID `com.darknet.tool`.
 
-MP Manager can browse and manage local, root and network storage in two panes and supports a variety of APK functions; signing, decompiling, DEX, resource editing, patching and dumping. Full documentation with screenshots is available on the [website](https://johntezali56.github.io/Managermp.html).
+## Main capabilities
 
-## Features
+- **File management:** dual-pane browsing, archive access, search, checksums, and storage access.
+- **APK tools:** APK install/sign/build workflows, decompilation, manifest and resource tools, APK inspection, and privacy-related checks.
+- **Code and editors:** text and hex editing, structured formatters, AXML support, DEX browsing/editing, and Java/Smali editor tooling.
+- **Network access:** FTP/SFTP, WebDAV, SMB, and related file-transfer features.
+- **Additional tools:** SQLite/database tools, command shell, Logcat, image/media viewers, and plugin/tool-pack support.
 
-| Area | Highlights | Docs |
-|---|---|---|
-| File Manager | Dual pane navigation, advanced search (including inside archives), archives browsed as folders (ZIP, RAR, zst, backups), recycle bin, checksums, root / Shizuku / Dhizuku access | [File Manager](https://johntezali56.github.io/Managermp/file-manager.html) |
-| Network | FTP and SFTP servers, FTP and SFTP clients, FTPS, WebDAV and SMB clients, server discovery, encrypted saved profiles | [Network](https://johntezali56.github.io/Managermp/Managermp/network.html) |
-| Media | Audio and videjohntezali56/Managermpiting, PDF viewer, SVG rendering and native Lottie preview | [Media](https://abdurazaaqmohammed.github.io/Managermp/media.html) |
-| APK Tools | Install and sign APKs, decompile and build, privacy audit and sanitization, APK protection detection, JADX decompilation, multi-DEX browsing, dex and ARSC editors, manifest quick edit, AAPT2 optimization, LSPatch integrated mode, IL2CPP dumper, Jiagu unpacker, native library patcher | [APK Tools](https://abdurazaaqmohammed.github.io/mpmanager/apk-tools.html) |
-| Editors | Text editor with syntax highlighting and AXML decoding, custom syntax import and export, JSON translation mode, structured code formatter, hex editor, compare text, archives, resources and dex files | [Editors](https://abdurazaaqmohammed.github.io/mpmanager/editors.html) |
-| Tools | Command Shell, Smart App Ops, SetEdit, SQLite viewer and editor, partition dumper, boot image tools, ARM64 disassembler, File Crypto and Decryption, Web Preview Studio, Logcat reader, OCR, Tasks panel, theme editor, plugins and tool packs | [Tools](https://abdurazaaqmohammed.github.io/mpmanager/tools.html) |
-| AI and MCP | Built-in MCP server: let AI tools drive the app's file, ZIP and APK engines with a strict access policy | [AI and MCP](https://abdurazaaqmohammed.github.io/mpmanager/ai-mcp.html) |
+The repository's `docs/` directory contains technical notes and feature-specific documentation. Useful starting points:
 
-See [CHANGELOG.md](CHANGELOG.md) for changes planned after release 1.1.2.
+- [Third-party plugin guide](docs/THIRD_PARTY_PLUGINS.md)
+- [Xposed/LSPatch integration notes](docs/XPOSED_PATCHER.md)
+- [Release optimization notes](docs/RELEASE_OPTIMIZATION.md)
+- [Database editor documentation](DATABASE_EDITOR.md)
 
 ## Download
 
-Grab the latest APK from [Releases](https://github.com/AbdurazaaqMohammed/MP-Manager/releases). Minimum Android version is 6.0.
+Download published APKs from **[Darknet Releases](https://github.com/johntezali56/Managermp/releases)**.
+
+The current Android minimum is **Android 11 (API 30)**. The application ID is `com.darknet.tool`.
+
+## Build from source
+
+Requirements:
+
+- Android SDK with Android platform 37
+- Android NDK `29.0.14206865`
+- CMake `3.22.1`
+- JDK 21
+
+Build the full and lite debug APKs:
+
+```bash
+chmod +x gradlew
+./gradlew --no-daemon assembleFullDebug assembleLiteDebug
+```
+
+Run the unit tests:
+
+```bash
+./gradlew --no-daemon testFullDebugUnitTest testLiteDebugUnitTest
+```
+
+The APK outputs are:
+
+- `app/build/outputs/apk/full/debug/app-full-debug.apk`
+- `app/build/outputs/apk/lite/debug/app-lite-debug.apk`
+
+The **full** flavor includes the integrated LSPatch engine; the **lite** flavor omits it.
+
+## CI builds and signing
+
+GitHub Actions builds and tests the full and lite variants on pushes to `main` and through manual workflow dispatch. A permanently signed release APK is also built when all four repository secrets are configured:
+
+- `DARKNET_KEYSTORE_BASE64`
+- `DARKNET_KEYSTORE_PASSWORD`
+- `DARKNET_KEY_ALIAS`
+- `DARKNET_KEY_PASSWORD`
+
+Keep the signing keystore and passwords private. Updates intended to install over an existing Darknet installation must use the same signing key.
+
+Workflow: [Build Darknet APKs](.github/workflows/android.yml).
 
 ## Contributing
 
-Pull requests are welcome. To extend MP Manager, start with the [third-party plugin guide](docs/THIRD_PARTY_PLUGINS.md) and the [standalone plugin template](samples/plugin-template/). Plugins can be built in their own repositories using the small [plugin SDK](plugin-sdk/); no host signing key or in-process code loading is required.
-
-## Translations
-
-The app supports English and 16 translated languages: Russian, Simplified Chinese, Spanish, Indonesian, Arabic, Persian, Thai, Turkish, Vietnamese, German, French, Hindi, Italian, Japanese, Korean and Portuguese. New translations are welcome via pull request.
-
-## Why is AI used to develop MP Manager?
-
-I had the idea for MP Manager almost 10 years ago and I planned and developed it for years with little progress. I did not even post it on GitHub for a long time because the app barely worked at all. With AI, I was able to advance the app massively in a short time.
-
-While some people use arguments like "AI only helps unskilled people" as insults, I believe MP Manager is an example of how AI can be used by regular people to create working alternatives to paid/closed source software. Big corporations love AI because they can save huge money from it, but they **want you and me** to hate AI because it allows regular people to not only save money, but create our own alternatives catered to our needs.
-
-So far I didn't spend any money on AI in development of MP Manager. You can use AI to directly contribute to the development of MP Manager yourself.
-Some free AI services have referral program that can give me more free usage, you can help me by sign up for these programs with my referral code/link:
-  * [WorkBuddy](https://workbuddy.ai/invite?code=KGGFX6GZ) gives free monthly credits and limited free promotions with models like DeepSeek 4.1 Flash, GLM5.3 Flash, MiniMax M3.1 Flash and more available.
-    * You have to download the program and send at least one message (no charge) for me to get credits.
-  * [ZCode](https://zcode.z.ai/invite/CW3JK87H) offers GLM 5.3/Flash with regular free promotions like 500 million free tokens on weekends.
-    * You have to download the program and complete onboarding (no charge) for me to get credits.
-* If the app gets more pull requests it may become eligible for the free [Claude for Open Source](https://claude.com/contact-sales/claude-for-oss) program
+Changes and bug reports are welcome through GitHub issues and pull requests. Review the relevant documentation under `docs/` before changing build, signing, plugin, or runtime components.
 
 ## License
 
-MP Manager is licensed under the [GNU GPL v3](LICENSE).
+Darknet is distributed under the [GNU General Public License v3](LICENSE).
