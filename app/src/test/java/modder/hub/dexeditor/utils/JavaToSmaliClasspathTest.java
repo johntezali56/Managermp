@@ -71,4 +71,31 @@ public class JavaToSmaliClasspathTest {
         assertTrue("ECJ diagnostics: " + diagnostics, success);
         assertTrue(new File(output, "com/offline/server/OfflineServer$2.class").isFile());
     }
+
+    @Test public void discoverClasspathFindsValidPlatformAndDependencyJars() throws Exception {
+        File root = Files.createTempDirectory("darknet-discovery").toFile();
+        File classpathDir = new File(root, "java-classpath");
+        assertTrue(classpathDir.mkdirs());
+        File androidJar = new File(classpathDir, "android.jar");
+        try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(androidJar))) {
+            for (String entry : REQUIRED) {
+                zip.putNextEntry(new ZipEntry(entry));
+                zip.write(new byte[] {0});
+                zip.closeEntry();
+            }
+        }
+        File dependency = new File(classpathDir, "project-dependency.jar");
+        try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(dependency))) {
+            zip.putNextEntry(new ZipEntry("com/offline/server/Dependency.class"));
+            zip.write(new byte[] {0});
+            zip.closeEntry();
+        }
+        Files.write(new File(classpathDir, "broken.jar").toPath(), "not a jar".getBytes(StandardCharsets.UTF_8));
+
+        JavaToSmaliCompiler.Classpath discovered = JavaToSmaliCompiler.discoverClasspath(root);
+        assertEquals(androidJar.getCanonicalFile(), discovered.androidJar.getCanonicalFile());
+        assertEquals(1, discovered.jars.size());
+        assertEquals(dependency.getCanonicalFile(), discovered.jars.get(0).getCanonicalFile());
+    }
+
 }
