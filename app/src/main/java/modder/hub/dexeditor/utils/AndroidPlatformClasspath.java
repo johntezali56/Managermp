@@ -63,7 +63,7 @@ public final class AndroidPlatformClasspath {
     }
 
     public static boolean isValid(File jar) {
-        if (jar == null || !jar.isFile() || jar.length() < 1024) return false;
+        if (jar == null || !jar.isFile() || jar.length() < 64) return false;
         try (ZipFile zip = new ZipFile(jar)) {
             for (String required : REQUIRED) {
                 ZipEntry entry = zip.getEntry(required);
