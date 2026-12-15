@@ -1,5 +1,6 @@
 package modder.hub.dexeditor.utils;
 
+import com.googlecode.d2j.dex.Dex2jar;
 import com.android.tools.r8.D8;
 import com.android.tools.r8.D8Command;
 import com.android.tools.r8.OutputMode;
@@ -118,6 +119,8 @@ public final class JavaToSmaliCompiler {
         if (AndroidPlatformClasspath.isValid(androidJar)) {
             classpathEntries.add(androidJar.getAbsolutePath());
         }
+        File projectClasses = buildProjectDexClasspath(workspace, classTree);
+        if (projectClasses != null) classpathEntries.add(projectClasses.getAbsolutePath());
         if (!classpathEntries.isEmpty()) {
             command.append(" -classpath ").append(quote(join(classpathEntries)));
         }
@@ -157,6 +160,7 @@ public final class JavaToSmaliCompiler {
                 }
             }
         }
+        if (projectClasses != null) d8.addLibraryFiles(projectClasses.toPath());
         try {
             D8.run(d8.build());
         } catch (Throwable error) {
@@ -192,6 +196,29 @@ public final class JavaToSmaliCompiler {
         if (result != null && result.workspace != null) deleteRecursively(result.workspace);
     }
 
+    /** Creates no-code JVM class signatures from the active DEX project for ECJ and D8. */
+    private static File buildProjectDexClasspath(File workspace, ClassTree classTree) throws Exception {
+        if (classTree.paths == null || classTree.paths.isEmpty()) return null;
+        File output = new File(workspace, "project-dex-classpath");
+        if (!output.mkdirs() && !output.isDirectory()) {
+            throw new IllegalStateException("Cannot create temporary project classpath directory.");
+        }
+        int converted = 0;
+        for (String path : classTree.paths) {
+            if (path == null || path.trim().isEmpty()) continue;
+            File dexFile = new File(path);
+            if (!dexFile.isFile()) continue;
+            try {
+                Dex2jar.from(dexFile).noCode(true).to(output.toPath());
+                converted++;
+            } catch (Throwable error) {
+                deleteRecursively(output);
+                throw new IllegalArgumentException("Could not create compile-only project class signatures from "
+                        + dexFile.getName() + ": " + error.getMessage(), error);
+            }
+        }
+        return converted == 0 ? null : output;
+    }
     private static boolean isJar(File file) {
         try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(file)) {
             return zip.size() > 0;
