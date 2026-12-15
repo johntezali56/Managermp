@@ -68,6 +68,10 @@ public class JavaToSmaliClasspathTest {
                 new FileInputStream(compressed))));
     }
 
+    @Test public void dex2jarHasAsmCommonsRuntimeDependency() throws Exception {
+        assertNotNull(Class.forName("org.objectweb.asm.commons.ClassRemapper"));
+    }
+
     @Test public void ecjCompilesAndroidSslApiWithoutJdkModuleConflicts() throws Exception {
         File platform = new File(System.getProperty("darknet.android.platform.jar"));
         assertTrue("compileSdk android.jar missing or invalid", AndroidPlatformClasspath.isValid(platform));
