@@ -4,6 +4,20 @@ plugins {
 
 apply from: rootProject.file('gradle/optional-codecs.gradle')
 
+// Resolve the installed Android platform archive from the SDK manager's actual
+// platform directory; preview/future SDK directory names are not assumed.
+def darknetAndroidPlatformJar = {
+    def sdkRoot = System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
+    if (!sdkRoot) throw new GradleException("ANDROID_HOME/ANDROID_SDK_ROOT is not set.")
+    def candidates = fileTree(new File(sdkRoot, "platforms")).matching { include "*/android.jar" }.files
+            .sort { a, b -> a.parentFile.name <=> b.parentFile.name }
+    if (candidates.isEmpty()) {
+        throw new GradleException("No Android SDK platform android.jar was found under " + sdkRoot)
+    }
+    candidates.last()
+}
+
+
 // R8 code optimizations are opt-in: they shrink the release by ~1.16 MiB in
 // local 1.1.4 measurements but have not been validated against every
 // runtime-loaded tool pack. See proguard-no-optimize.pro.
@@ -20,8 +34,8 @@ android {
         abortOnError = false
     }
     defaultConfig {
-        applicationId "io.github.abdurazaaqmohammed.MPManager"
-        minSdk 23
+        applicationId "com.darknet.tool"
+        minSdk 30
         targetSdk 37
         multiDexEnabled true
         versionCode 14
@@ -115,6 +129,8 @@ android {
     testOptions {
         unitTests.all {
             maxHeapSize = "4g"
+            systemProperty "darknet.android.platform.jar",
+                    darknetAndroidPlatformJar().absolutePath
         }
     }
 
@@ -304,7 +320,43 @@ androidComponents {
     }
 }
 
+// ECJ 3.39's batch FileSystem references javax.lang.model.SourceVersion.
+// Android does not provide the Java compiler API, so ship a minimal runtime
+// enum shim containing the RELEASE_* constants used by ECJ. Compile it with
+// --release 8 in an isolated task to avoid javac's java.compiler module clash.
+def ecjAndroidStubClasses = layout.buildDirectory.dir('generated/ecj-android-stubs/classes')
+def compileEcjAndroidStubs = tasks.register('compileEcjAndroidStubs', JavaCompile) {
+    source fileTree('src/ecjAndroidStubs/java') { include '**/*.java' }
+    destinationDirectory.set(ecjAndroidStubClasses)
+    classpath = files()
+    options.release.set(8)
+    options.encoding = 'UTF-8'
+}
+def ecjAndroidStubJar = tasks.register('ecjAndroidStubJar', Jar) {
+    dependsOn compileEcjAndroidStubs
+    archiveFileName = 'ecj-android-runtime-stubs.jar'
+    destinationDirectory.set(layout.buildDirectory.dir('generated/ecj-android-stubs'))
+    from ecjAndroidStubClasses
+}
+
+tasks.register('verifyEcjAndroidStub') {
+    dependsOn ecjAndroidStubJar
+    doLast {
+        def jarFile = ecjAndroidStubJar.get().archiveFile.get().asFile
+        if (!jarFile.isFile()) throw new GradleException('ECJ Android runtime stub JAR was not generated.')
+        def zip = new java.util.zip.ZipFile(jarFile)
+        try {
+            if (zip.getEntry('javax/lang/model/SourceVersion.class') == null) {
+                throw new GradleException('ECJ Android runtime stub is missing javax.lang.model.SourceVersion.')
+            }
+        } finally {
+            zip.close()
+        }
+    }
+}
+
 dependencies {
+    implementation files(ecjAndroidStubJar.flatMap { it.archiveFile }).builtBy(ecjAndroidStubJar)
     implementation project(':sdk')
     implementation project(':apkkit')
     implementation project(':zero-symbol-input-view')
@@ -344,12 +396,16 @@ dependencies {
     implementation 'io.github.skylot:jadx-plugins-api:1.4.7'
     implementation 'io.github.skylot:jadx-dex-input:1.4.7'
     implementation 'io.github.skylot:jadx-java-input:1.4.7'
+    // On-device Java source compilation and class-file to DEX conversion.
+    implementation 'org.eclipse.jdt:ecj:3.39.0'
+    implementation 'com.android.tools:r8:8.13.19'
     // Jasm: JVM class-file disassembly and frame-preserving editing. BSD-3-Clause.
     // 9.8 is already on the graph transitively through dex2jar; declaring the
     // same version here keeps a single ASM line instead of a mixed classpath.
     implementation 'org.ow2.asm:asm:9.8'
     implementation 'org.ow2.asm:asm-tree:9.8'
     implementation 'org.ow2.asm:asm-util:9.8'
+    implementation 'org.ow2.asm:asm-commons:9.8'
     implementation('de.femtopedia.dex2jar:dex2jar:2.4.28') {
         exclude group: 'de.femtopedia.dex2jar', module: 'd2j-external'
         exclude group: 'org.antlr', module: 'antlr-runtime'
@@ -429,3 +485,50 @@ dependencies {
 // emits size/duplicate/alignment/signature reports and keeps source untouched.
 // See docs/RELEASE_OPTIMIZATION.md. ABI splits are opt-in with -Pmp.abiSplits=true.
 apply from: rootProject.file('gradle/release-optimization.gradle')
+
+
+// Bundle the compileSdk platform signatures for the on-device ECJ compiler.
+// The compressed asset is expanded atomically into cache/java-classpath/android.jar.
+def generatedJavaPlatformAssets = layout.buildDirectory.dir("generated/java-platform-assets")
+android.sourceSets.main.assets.srcDir(generatedJavaPlatformAssets.get().asFile)
+
+tasks.register("bundleJavaPlatformClasspath") {
+    def platformJar = darknetAndroidPlatformJar()
+    inputs.file(platformJar)
+    outputs.file(generatedJavaPlatformAssets.map { it.file("java-classpath/android.jar.gz") })
+    doLast {
+        if (!platformJar.isFile()) {
+            throw new GradleException("compileSdk 37 android.jar is missing: ${platformJar}")
+        }
+        def output = generatedJavaPlatformAssets.get().file("java-classpath/android.jar.gz").asFile
+        output.parentFile.mkdirs()
+        platformJar.withInputStream { input ->
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(output)).withCloseable { gzip ->
+                input.transferTo(gzip)
+            }
+        }
+        def zip = new java.util.zip.ZipFile(platformJar)
+        try {
+            ["java/lang/Object.class", "java/lang/String.class", "java/lang/Error.class",
+             "javax/net/ssl/HostnameVerifier.class", "javax/net/ssl/SSLSession.class"].each { entry ->
+                if (zip.getEntry(entry) == null) {
+                    throw new GradleException("compileSdk android.jar is missing required compiler signature: ${entry}")
+                }
+            }
+        } finally {
+            zip.close()
+        }
+    }
+}
+tasks.matching { it.name == "preBuild" }.configureEach {
+    dependsOn("bundleJavaPlatformClasspath")
+}
+
+// Asset merging can run alongside preBuild in parallel variant builds. Make
+// the generated Android platform archive an explicit input prerequisite of
+// every variant asset-merge task so it is present in both full and lite APKs.
+tasks.configureEach {
+    if (name.startsWith("merge") && name.endsWith("Assets")) {
+        dependsOn("bundleJavaPlatformClasspath")
+    }
+}

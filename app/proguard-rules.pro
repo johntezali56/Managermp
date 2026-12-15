@@ -267,3 +267,7 @@
 # The API parcelles AIDL types across the binder to the Dhizuku server app;
 # field-based reflection keeps the request-permission bundle intact.
 -keep class com.rosan.dhizuku.** { *; }
+
+# ECJ's Android-only javax.lang.model.SourceVersion shim is loaded by name.
+-keep class javax.lang.model.** { *; }
+-keep class org.eclipse.jdt.internal.compiler.batch.** { *; }

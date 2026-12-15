@@ -1,20 +1,21 @@
-# Build MP-Manager APK
-# Note: Offline project rules reside locally at /storage/emulated/0/Download/apks/Pref/Antigravity/project_rules.md
-# (These offline/CI configuration notes are strictly local to our test repo and must be excluded from any future upstream PR).
-# Always review project rules before any build unless already reviewed in the current session.
-# Rule 3 & 5: Builds are triggered strictly and manually via workflow_dispatch API.
+# Build and validate Darknet debug variants and, when configured, the permanently signed release APK.
+# Signing material is decoded only inside the runner and is never committed.
 
-name: Build MP-Manager APK
+name: Build Darknet APKs
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/java-edit-compile-smali
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
 
     steps:
       - name: Checkout source
@@ -29,6 +30,16 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # setup-gradle caches Gradle/Maven dependencies. This cache reuses the
+      # pinned Android NDK and CMake packages across fresh GitHub runners.
+      - name: Cache Android NDK and CMake
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
+            ${{ env.ANDROID_HOME }}/cmake/3.22.1
+          key: ${{ runner.os }}-android-tools-ndk-29.0.14206865-cmake-3.22.1
+
       - name: Grant execute permission
         run: chmod +x gradlew
 
@@ -36,10 +47,8 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-
           old = "android.R.attr.colorPrimaryContainer"
           new = "com.google.android.material.R.attr.colorPrimary"
-
           count = 0
           for path in Path(".").rglob("*.java"):
               source = path.read_text()
@@ -48,63 +57,204 @@ jobs:
                   path.write_text(updated)
                   count += source.count(old)
                   print(f"Patched: {path}")
-
           print(f"Total replacements: {count}")
           PY
 
-      - name: Build APK
-        env:
-          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS || secrets.KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD || secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleFullRelease
+      - name: Run full and lite unit tests
+        run: ./gradlew --no-daemon testFullDebugUnitTest testLiteDebugUnitTest
 
-      - name: Rename Built APK
-        run: |
-          BUILD_DATE=$(TZ=Africa/Cairo date +'%-d-%-m-%y')
-          OUT_DIR="app/build/outputs/named-apk"
-          mkdir -p "$OUT_DIR"
-          mapfile -t apks < <(find app/build/outputs/apk -type f -name '*.apk' | sort)
-          if (( ${#apks[@]} == 0 )); then
-            echo "No APK files were produced" >&2
-            exit 1
-          fi
-          if (( ${#apks[@]} == 1 )); then
-            cp "${apks[0]}" "$OUT_DIR/MP ${BUILD_DATE}.apk"
-          else
-            idx=1
-            for apk in "${apks[@]}"; do
-              cp "$apk" "$OUT_DIR/MP ${BUILD_DATE}-${idx}.apk"
-              idx=$((idx + 1))
-            done
-          fi
-          ls -lh "$OUT_DIR"
-
-      - name: Upload APK
+      - name: Upload unit-test reports for diagnosis
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: MP-Manager-APK
-          path: app/build/outputs/named-apk/*.apk
-          if-no-files-found: error
+          name: Darknet-unit-test-reports
+          path: |
+            app/build/test-results/testFullDebugUnitTest/*.xml
+            app/build/test-results/testLiteDebugUnitTest/*.xml
+            app/build/reports/tests/testFullDebugUnitTest/**
+            app/build/reports/tests/testLiteDebugUnitTest/**
+          if-no-files-found: warn
+          retention-days: 7
 
-      - name: Publish Release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build full and lite debug APKs
+        run: ./gradlew --no-daemon assembleFullDebug assembleLiteDebug
+
+      - name: Verify debug APK package IDs and inspect native payloads
         run: |
-          mapfile -t apk_files < <(find app/build/outputs/named-apk -type f -name '*.apk' -print)
-          if (( ${#apk_files[@]} == 0 )); then
-            echo "No APK files were produced" >&2
+          set -euo pipefail
+          FULL="app/build/outputs/apk/full/debug/app-full-debug.apk"
+          LITE="app/build/outputs/apk/lite/debug/app-lite-debug.apk"
+          test -s "$FULL"
+          test -s "$LITE"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$AAPT"
+          mkdir -p app/build/outputs/test-apk
+          for APK in "$FULL" "$LITE"; do
+            APP_ID="$("$AAPT" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -n 1)"
+            test "$APP_ID" = "com.darknet.tool"
+            echo "Verified package $APP_ID in $APK"
+            unzip -Z1 "$APK" | grep '\.so$' | sort || true
+            # Verify ECJ and its Android runtime shim are present in DEX.
+            DEX_DIR="$(mktemp -d)"
+            unzip -j "$APK" "classes*.dex" -d "$DEX_DIR" >/dev/null
+            cat "$DEX_DIR"/*.dex | strings | grep -Fq "Ljavax/lang/model/SourceVersion;"
+            cat "$DEX_DIR"/*.dex | strings | grep -Fq "Lorg/eclipse/jdt/internal/compiler/batch/FileSystem;"
+            rm -rf "$DEX_DIR"
+            echo "Verified ECJ FileSystem and SourceVersion descriptors in $APK DEX"
+          done
+          # LSPatch is intentionally full-flavor-only.
+          if unzip -Z1 "$FULL" | grep -qi 'lspatch'; then
+            echo "Full flavor LSPatch entries: present"
+          else
+            echo "::warning::No LSPatch-named entry found in full APK; inspect flavor asset packaging."
+          fi
+          if unzip -Z1 "$LITE" | grep -qi 'lspatch'; then
+            echo "::error::Lite APK unexpectedly contains LSPatch entries."
             exit 1
           fi
-          gh release delete continuous -y --cleanup-tag || true
-          gh release create continuous "${apk_files[@]}" \
-            --title "MP-Manager (Continuous Build)" \
-            --notes "Continuous release build of MP-Manager."
+          cp "$FULL" app/build/outputs/test-apk/Darknet-full-debug.apk
+          cp "$LITE" app/build/outputs/test-apk/Darknet-lite-debug.apk
+          (cd app/build/outputs/test-apk && sha256sum *.apk > SHA256SUMS.txt)
+          cat app/build/outputs/test-apk/SHA256SUMS.txt
 
-          if [[ "${{ github.ref }}" == refs/tags/stage-* ]]; then
-            STAGE_TAG="${{ github.ref_name }}"
-            gh release delete "$STAGE_TAG" -y --cleanup-tag || true
-            gh release create "$STAGE_TAG" "${apk_files[@]}" \
-              --title "MP-Manager $STAGE_TAG: Privacy Engine Build" \
-              --notes "Automated release build for $STAGE_TAG."
+      - name: Audit editor, native tools, storage, updater, and Darknet branding
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path("app/src")
+          files = [p for p in root.rglob("*") if p.is_file()]
+          java = [p for p in files if p.suffix == ".java"]
+          all_text = {}
+          for p in java:
+              try:
+                  all_text[p] = p.read_text(errors="ignore")
+              except OSError:
+                  pass
+
+          checks = []
+          def file_check(label, predicate):
+              matches = [str(p) for p in files if predicate(p)]
+              checks.append((label, bool(matches), ", ".join(matches[:5]) or "not found"))
+
+          def text_check(label, token):
+              matches = [str(p) for p, text in all_text.items() if token in text]
+              checks.append((label, bool(matches), ", ".join(matches[:5]) or "not found"))
+
+          file_check("Java-to-Smali compiler source", lambda p: p.name == "JavaToSmaliCompiler.java")
+          file_check("Unified editor fragment source", lambda p: p.name == "UnifiedEditorFragment.java")
+          file_check("Native RE runtime/archive assets", lambda p: "native-re" in p.name.lower() or "ghidra" in str(p).lower())
+          file_check("IL2CPP Dumper native/assets", lambda p: "il2cppdumper" in str(p).lower())
+          file_check("LSPatch full-flavor assets", lambda p: "lspatch" in str(p).lower() and "full" in str(p).lower())
+          file_check("Zstandard JNI library/source", lambda p: "zstd" in p.name.lower())
+          file_check("AAPT2 JNI library/source", lambda p: "aapt2" in p.name.lower())
+          text_check("SAF tree-picker API", "ACTION_OPEN_DOCUMENT_TREE")
+          text_check("Persisted SAF permission API", "takePersistableUriPermission")
+          text_check("Android PackageInstaller API", "PackageInstaller")
+          text_check("Update checksum verification references", "SHA-256")
+          text_check("Native RE facade reference", "NativeReLibraries")
+
+          manifest = Path("app/src/main/AndroidManifest.xml").read_text(errors="ignore")
+          gradle = Path("app/build.gradle").read_text(errors="ignore")
+          checks.append(("Darknet manifest label", 'android:label="Darknet"' in manifest, "AndroidManifest.xml"))
+          checks.append(("Darknet application ID", 'applicationId "com.darknet.tool"' in gradle, "app/build.gradle"))
+
+          lines = ["# Darknet CI feature inventory", "", "This is a source/package presence audit, not proof of device runtime operation.", "",
+                   "| Area | Found | Evidence |", "|---|---:|---|"]
+          for label, ok, evidence in checks:
+              lines.append(f"| {label} | {'yes' if ok else 'not detected'} | {evidence} |")
+          Path("Darknet-feature-audit.md").write_text("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          PY
+
+      - name: Upload full and lite debug APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: Darknet-feature-debug-apks
+          path: |
+            app/build/outputs/test-apk/Darknet-full-debug.apk
+            app/build/outputs/test-apk/Darknet-lite-debug.apk
+            app/build/outputs/test-apk/SHA256SUMS.txt
+            Darknet-feature-audit.md
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Check release signing secrets
+        id: signing
+        env:
+          DARKNET_KEYSTORE_BASE64: ${{ secrets.DARKNET_KEYSTORE_BASE64 }}
+          DARKNET_KEYSTORE_PASSWORD: ${{ secrets.DARKNET_KEYSTORE_PASSWORD }}
+          DARKNET_KEY_ALIAS: ${{ secrets.DARKNET_KEY_ALIAS }}
+          DARKNET_KEY_PASSWORD: ${{ secrets.DARKNET_KEY_PASSWORD }}
+        run: |
+          if [ -n "$DARKNET_KEYSTORE_BASE64" ] && [ -n "$DARKNET_KEYSTORE_PASSWORD" ] && [ -n "$DARKNET_KEY_ALIAS" ] && [ -n "$DARKNET_KEY_PASSWORD" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Configure permanent release signing
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          DARKNET_KEYSTORE_BASE64: ${{ secrets.DARKNET_KEYSTORE_BASE64 }}
+          DARKNET_KEYSTORE_PASSWORD: ${{ secrets.DARKNET_KEYSTORE_PASSWORD }}
+          DARKNET_KEY_ALIAS: ${{ secrets.DARKNET_KEY_ALIAS }}
+          DARKNET_KEY_PASSWORD: ${{ secrets.DARKNET_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$DARKNET_KEYSTORE_BASE64" | base64 --decode > app/release.keystore
+          test -s app/release.keystore
+          keytool -list -keystore app/release.keystore \
+            -storepass "$DARKNET_KEYSTORE_PASSWORD" \
+            -alias "$DARKNET_KEY_ALIAS" >/dev/null
+          {
+            echo "RELEASE_STORE_FILE=release.keystore"
+            echo "RELEASE_STORE_PASSWORD=$DARKNET_KEYSTORE_PASSWORD"
+            echo "RELEASE_KEY_ALIAS=$DARKNET_KEY_ALIAS"
+            echo "RELEASE_KEY_PASSWORD=$DARKNET_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build permanently signed release APK
+        if: steps.signing.outputs.configured == 'true'
+        run: ./gradlew --no-daemon assembleFullRelease
+
+      - name: Verify release package and signing certificate
+        if: steps.signing.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/full/release/app-full-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          test -x "$AAPT"
+          "$APKSIGNER" verify --verbose "$APK"
+          mkdir -p app/build/outputs/release-apk
+          "$APKSIGNER" verify --print-certs "$APK" > app/build/outputs/release-apk/release-certificate.txt
+          APP_ID="$("$AAPT" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -n 1)"
+          test "$APP_ID" = "com.darknet.tool"
+          cp "$APK" app/build/outputs/release-apk/Darknet-release.apk
+          (cd app/build/outputs/release-apk && sha256sum Darknet-release.apk > SHA256SUMS.txt)
+          cat app/build/outputs/release-apk/SHA256SUMS.txt
+          cat app/build/outputs/release-apk/release-certificate.txt
+
+      - name: Upload permanently signed release APK and verification data
+        if: steps.signing.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Darknet-feature-release-apk
+          path: |
+            app/build/outputs/release-apk/Darknet-release.apk
+            app/build/outputs/release-apk/SHA256SUMS.txt
+            app/build/outputs/release-apk/release-certificate.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Report signing setup status
+        if: ${{ always() }}
+        run: |
+          if [ -f app/build/outputs/release-apk/Darknet-release.apk ]; then
+            echo "Permanent signing configured; signed release artifact created."
+          else
+            echo "::notice::Release signing was skipped. Add all four DARKNET_* repository secrets to enable it."
           fi

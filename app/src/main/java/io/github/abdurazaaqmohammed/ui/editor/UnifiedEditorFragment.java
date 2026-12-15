@@ -493,7 +493,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
             DexEditorActivity.EditorTab tab = ((DexEditorActivity) activity)
                     .getTabForClassName(className, type == TYPE_JAVA ? 1 : 0);
             if (tab != null && editor != null) {
-                if (type == TYPE_JAVA) editor.setEditable(false);
+                if (type == TYPE_JAVA) editor.setEditable(true);
                 else editor.setEditable(!tab.isReadOnly);
             }
         }
@@ -912,7 +912,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 }
             }
             if (tab != null) {
-                if (type == TYPE_JAVA) editor.setEditable(false);
+                if (type == TYPE_JAVA) editor.setEditable(true);
                 else editor.setEditable(!tab.isReadOnly);
                 if (tab.pendingLine >= 0) {
                     pendingInFlight = true;
@@ -1157,7 +1157,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
                 DexEditorActivity.EditorTab tab =
                         ((DexEditorActivity) activity).getTabForClassName(className, type == TYPE_JAVA ? 1 : 0);
                 if (tab != null) {
-                    if (type == TYPE_JAVA) editor.setEditable(false);
+                    if (type == TYPE_JAVA) editor.setEditable(true);
                     else editor.setEditable(!tab.isReadOnly);
                 }
             }

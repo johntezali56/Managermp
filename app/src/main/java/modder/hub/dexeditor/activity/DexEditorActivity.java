@@ -92,6 +92,7 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -156,6 +157,8 @@ import modder.hub.dexeditor.smali.SmaliHelper;
 import modder.hub.dexeditor.smali.SmaliInstructionHelper;
 import modder.hub.dexeditor.smali.SmaliMethodBody;
 import modder.hub.dexeditor.utils.ClassTree;
+import modder.hub.dexeditor.utils.JavaToSmaliCompiler;
+import modder.hub.dexeditor.utils.AndroidPlatformClasspath;
 import modder.hub.dexeditor.utils.DexBatchExporter;
 import modder.hub.dexeditor.utils.EditorHelper;
 import modder.hub.dexeditor.utils.EditorPositionManager;
@@ -1058,6 +1061,8 @@ public class DexEditorActivity extends BaseActivity {
             menu.findItem(R.id.smali2java).setVisible(isSmali).setEnabled(Build.VERSION.SDK_INT > 23);
             MenuItem viewSmaliItem = menu.findItem(R.id.view_smali);
             if (viewSmaliItem != null) viewSmaliItem.setVisible(isJava);
+            MenuItem convertJavaItem = menu.findItem(R.id.convert_java_to_smali);
+            if (convertJavaItem != null) convertJavaItem.setVisible(isJava);
             menu.findItem(R.id.smali_instruction).setVisible(isSmali);
 
             MenuItem jumpToLine = menu.findItem(R.id.jumpToLine);
@@ -1097,6 +1102,49 @@ public class DexEditorActivity extends BaseActivity {
     }
 
 
+    private void showDexInspectionReport() {
+        if (classTree == null) {
+            MpFeedback.show(this, "No DEX project is loaded.", null);
+            return;
+        }
+        AppExecutors.io().execute(() -> {
+            final String report;
+            try {
+                report = modder.hub.dexeditor.utils.DexInspectionReport.build(classTree);
+            } catch (Throwable error) {
+                AppExecutors.runOnUiIfAlive(this, () ->
+                        showErrorDialog("DEX inspection failed: "
+                                + (error.getMessage() != null ? error.getMessage() : error.toString())));
+                return;
+            }
+            AppExecutors.runOnUiIfAlive(this, () -> {
+                android.widget.TextView text = new android.widget.TextView(this);
+                text.setText(report);
+                text.setTextIsSelectable(true);
+                text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                int pad = (int) TypedValue.applyDimension(
+                        TypedValue.COMPLEX_UNIT_DIP, 16, getResources().getDisplayMetrics());
+                text.setPadding(pad, pad, pad, pad);
+                android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+                scroll.addView(text);
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle("DEX Inspector")
+                        .setView(scroll)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .setNeutralButton("Copy report", (dialog, which) -> {
+                            android.content.ClipboardManager clipboard =
+                                    (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                            if (clipboard != null) {
+                                clipboard.setPrimaryClip(android.content.ClipData.newPlainText(
+                                        "DEX inspection report", report));
+                                MpFeedback.show(this, "DEX report copied.", null);
+                            }
+                        })
+                        .show();
+            });
+        });
+    }
+
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (drawerToggle.onOptionsItemSelected(item)) {
@@ -1105,6 +1153,10 @@ public class DexEditorActivity extends BaseActivity {
 
         int id = item.getItemId();
 
+        if (id == R.id.action_dex_inspector) {
+            showDexInspectionReport();
+            return true;
+        }
         if (id == R.id.resolve_resource_ids) {
             resolveResourceIdsInCurrentSmali();
             return true;
@@ -1263,6 +1315,10 @@ public class DexEditorActivity extends BaseActivity {
                 if (currentTabIndex >= 0 && currentTabIndex < tabs.size()) {
                     openClassInSmali(tabs.get(currentTabIndex).className);
                 }
+                return true;
+            }
+            else if (id == R.id.convert_java_to_smali) {
+                if (tab.type == 1) convertJavaToSmali(editorFragment);
                 return true;
             }
         }
@@ -1474,6 +1530,102 @@ public class DexEditorActivity extends BaseActivity {
                 AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
                     pd.dismiss();
                     Notify_MT.Notify(DexEditorActivity.this, getString(R.string.error), e.toString(), getString(R.string.close));
+                });
+            }
+        });
+    }
+
+    /**
+     * Compile the current Java editor buffer, disassemble the generated class,
+     * and ask the user before staging it into the pending Smali map.
+     */
+    private void convertJavaToSmali(UnifiedEditorFragment fragment) {
+        if (fragment == null || classTree == null || currentTabIndex < 0
+                || currentTabIndex >= tabs.size()) {
+            MpFeedback.show(this, "No Java class is open.", null);
+            return;
+        }
+        final EditorTab tab = tabs.get(currentTabIndex);
+        if (tab.type != 1) {
+            MpFeedback.show(this, "Convert to Smali is available from a Java tab.", null);
+            return;
+        }
+        if (!TextUtils.isEmpty(tab.javaMethodName)) {
+            showErrorDialog("Method-only Java views cannot be compiled as a complete class. Open the full Java class tab and convert that instead.");
+            return;
+        }
+        final String source = fragment.getCode();
+        final String className = tab.className;
+        final AlertCircularProgress progress = new AlertCircularProgress(this);
+        progress.setMessage("Compiling Java and generating Smali...");
+        progress.show();
+
+        AppExecutors.io().execute(() -> {
+            JavaToSmaliCompiler.Result result = null;
+            try {
+                File platformJar;
+                try (InputStream platformAsset = getAssets().open("java-classpath/android.jar")) {
+                    platformJar = AndroidPlatformClasspath.provision(getCacheDir(), platformAsset);
+                }
+                JavaToSmaliCompiler.Classpath compilerClasspath = JavaToSmaliCompiler.discoverClasspath(getCacheDir());
+                result = JavaToSmaliCompiler.convert(getCacheDir(), className, source,
+                        compilerClasspath.jars, compilerClasspath.androidJar, classTree);
+                final JavaToSmaliCompiler.Result completed = result;
+                AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
+                    progress.dismiss();
+                    TextView preview = new TextView(DexEditorActivity.this);
+                    preview.setText(completed.smali);
+                    preview.setTextIsSelectable(true);
+                    preview.setTypeface(Typeface.MONOSPACE);
+                    preview.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                    int pad = (int) (16 * getResources().getDisplayMetrics().density);
+                    preview.setPadding(pad, pad, pad, pad);
+                    ScrollView scroll = new ScrollView(DexEditorActivity.this);
+                    scroll.addView(preview);
+                    AlertDialog dialog = new AlertDialog.Builder(DexEditorActivity.this)
+                            .setTitle("Review generated Smali")
+                            .setMessage("This output is generated from the edited Java source. Review it before staging; the original class is not changed yet.")
+                            .setView(scroll)
+                            .setPositiveButton("Stage Smali", (d, which) -> {
+                                classTree.getPendingSmaliMap().put(className, completed.smali);
+                                boolean refreshed = false;
+                                for (int i = 0; i < tabs.size(); i++) {
+                                    EditorTab existing = tabs.get(i);
+                                    if (existing.type == 0 && className.equals(existing.className)) {
+                                        existing.content = completed.smali;
+                                        existing.originalContent = completed.smali;
+                                        existing.isModified = false;
+                                        UnifiedEditorFragment existingFragment = getFragmentAtIndex(i);
+                                        if (existingFragment != null) existingFragment.setText(completed.smali);
+                                        showEditor(i);
+                                        refreshed = true;
+                                        break;
+                                    }
+                                }
+                                if (!refreshed) openClassInSmali(className);
+                                MpFeedback.show(DexEditorActivity.this,
+                                        "Generated Smali staged. Save the DEX project to apply it.", null);
+                            })
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .create();
+                    dialog.setOnDismissListener(d -> JavaToSmaliCompiler.cleanup(completed));
+                    dialog.show();
+                });
+            } catch (Throwable error) {
+                if (result != null) JavaToSmaliCompiler.cleanup(result);
+                // Preserve the complete cause chain in Logcat. The short message
+                // alone hid LinkageError details such as missing Android runtime
+                // classes, making device-only compiler failures hard to diagnose.
+                android.util.Log.e("DarknetJavaToSmali",
+                        "Java-to-Smali conversion failed", error);
+                String message = error.getMessage() != null ? error.getMessage() : error.toString();
+                String stackTrace = android.util.Log.getStackTraceString(error);
+                AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
+                    progress.dismiss();
+                    showErrorDialog("Java-to-Smali conversion failed:\n" + message
+                            + "\n\nFull stack trace (also in Logcat under DarknetJavaToSmali):\n"
+                            + stackTrace
+                            + "\n\nIf this source references Android or app classes, the matching android.jar and project classpath are required.");
                 });
             }
         });
@@ -1821,7 +1973,7 @@ public class DexEditorActivity extends BaseActivity {
 
         EditorTab tab = new EditorTab(className, title, subtitle, code, type);
         tab.javaMethodName = javaMethodName;
-        if (type == 1 || type == 2) { // Java or Graph
+        if (type == 2) { // Graph tabs are read-only; Java tabs are editable.
             tab.isReadOnly = true;
         }
         tabs.add(tab);
