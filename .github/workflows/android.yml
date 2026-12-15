@@ -97,6 +97,56 @@ jobs:
           (cd app/build/outputs/test-apk && sha256sum *.apk > SHA256SUMS.txt)
           cat app/build/outputs/test-apk/SHA256SUMS.txt
 
+      - name: Audit editor, native tools, storage, updater, and Darknet branding
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path("app/src")
+          files = [p for p in root.rglob("*") if p.is_file()]
+          java = [p for p in files if p.suffix == ".java"]
+          all_text = {}
+          for p in java:
+              try:
+                  all_text[p] = p.read_text(errors="ignore")
+              except OSError:
+                  pass
+
+          checks = []
+          def file_check(label, predicate):
+              matches = [str(p) for p in files if predicate(p)]
+              checks.append((label, bool(matches), ", ".join(matches[:5]) or "not found"))
+
+          def text_check(label, token):
+              matches = [str(p) for p, text in all_text.items() if token in text]
+              checks.append((label, bool(matches), ", ".join(matches[:5]) or "not found"))
+
+          file_check("Java-to-Smali compiler source", lambda p: p.name == "JavaToSmaliCompiler.java")
+          file_check("Unified editor fragment source", lambda p: p.name == "UnifiedEditorFragment.java")
+          file_check("Native RE runtime/archive assets", lambda p: "native-re" in p.name.lower() or "ghidra" in str(p).lower())
+          file_check("IL2CPP Dumper native/assets", lambda p: "il2cppdumper" in str(p).lower())
+          file_check("LSPatch full-flavor assets", lambda p: "lspatch" in str(p).lower() and "full" in str(p).lower())
+          file_check("Zstandard JNI library/source", lambda p: "zstd" in p.name.lower())
+          file_check("AAPT2 JNI library/source", lambda p: "aapt2" in p.name.lower())
+          text_check("SAF tree-picker API", "ACTION_OPEN_DOCUMENT_TREE")
+          text_check("Persisted SAF permission API", "takePersistableUriPermission")
+          text_check("Android PackageInstaller API", "PackageInstaller")
+          text_check("Update checksum verification references", "SHA-256")
+          text_check("Native RE facade reference", "NativeReLibraries")
+
+          manifest = Path("app/src/main/AndroidManifest.xml").read_text(errors="ignore")
+          gradle = Path("app/build.gradle").read_text(errors="ignore")
+          checks.append(("Darknet manifest label", 'android:label="Darknet"' in manifest, "AndroidManifest.xml"))
+          checks.append(("Darknet application ID", 'applicationId "com.darknet.tool"' in gradle, "app/build.gradle"))
+
+          lines = ["# Darknet CI feature inventory", "", "This is a source/package presence audit, not proof of device runtime operation.", "",
+                   "| Area | Found | Evidence |", "|---|---:|---|"]
+          for label, ok, evidence in checks:
+              lines.append(f"| {label} | {'yes' if ok else 'not detected'} | {evidence} |")
+          Path("Darknet-feature-audit.md").write_text("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          PY
+
       - name: Upload full and lite debug APKs
         uses: actions/upload-artifact@v4
         with:
@@ -105,6 +155,7 @@ jobs:
             app/build/outputs/test-apk/Darknet-full-debug.apk
             app/build/outputs/test-apk/Darknet-lite-debug.apk
             app/build/outputs/test-apk/SHA256SUMS.txt
+            Darknet-feature-audit.md
           if-no-files-found: error
           retention-days: 14
 
