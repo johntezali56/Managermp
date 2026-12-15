@@ -343,3 +343,10 @@ Caller: `DexEditorActivity` invokes `discoverClasspath(getCacheDir())` immediate
 - Workflow #45: success, commit `c52654ab61b736cfd1b12033dc1ea53f4792f1e3`; this validates build/tests and DEX packaging checks, not runtime compilation.
 - Workflow #46: in progress at the time of this update, triggered by the handoff-only commit `5a395a912e0c4b8e3a31a6d6e5b1351c3c5dc6e4`.
 - Do not report #46 or any later run as successful until its final conclusion is checked.
+
+
+## 11. Java-to-Smali platform classpath implementation (in progress)
+- Added an Android platform classpath installer that expands the bundled, compressed compileSdk 37 `android.jar` into `cache/java-classpath/android.jar`, validates the archive and required Java/SSL signatures, and replaces corrupt cache files atomically.
+- The Java-to-Smali entry point now provisions the platform archive before compiler classpath discovery.
+- Dependency JAR discovery rejects invalid archives instead of passing arbitrary files to ECJ.
+- Remaining before this fix is complete: generate/use stubs for classes already loaded in the active DEX project (including `com.offline.server.*`), add focused unit tests for provisioning/discovery and `OfflineServer$2.java`, run CI, and verify the resulting APK.

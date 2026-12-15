@@ -157,7 +157,7 @@ import modder.hub.dexeditor.smali.SmaliHelper;
 import modder.hub.dexeditor.smali.SmaliInstructionHelper;
 import modder.hub.dexeditor.smali.SmaliMethodBody;
 import modder.hub.dexeditor.utils.ClassTree;
-import modder.hub.dexeditor.utils.JavaToSmaliCompiler;
+import modder.hub.dexeditor.utils.JavaToSmaliCompiler;\nimport modder.hub.dexeditor.utils.AndroidPlatformClasspath;
 import modder.hub.dexeditor.utils.DexBatchExporter;
 import modder.hub.dexeditor.utils.EditorHelper;
 import modder.hub.dexeditor.utils.EditorPositionManager;
@@ -1562,6 +1562,10 @@ public class DexEditorActivity extends BaseActivity {
         AppExecutors.io().execute(() -> {
             JavaToSmaliCompiler.Result result = null;
             try {
+                File platformJar;
+                try (InputStream platformAsset = getAssets().open("java-classpath/android.jar.gz")) {
+                    platformJar = AndroidPlatformClasspath.provision(getCacheDir(), platformAsset);
+                }
                 JavaToSmaliCompiler.Classpath compilerClasspath = JavaToSmaliCompiler.discoverClasspath(getCacheDir());
                 result = JavaToSmaliCompiler.convert(getCacheDir(), className, source,
                         compilerClasspath.jars, compilerClasspath.androidJar, classTree);

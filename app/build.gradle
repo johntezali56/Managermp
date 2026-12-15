@@ -468,3 +468,41 @@ dependencies {
 // emits size/duplicate/alignment/signature reports and keeps source untouched.
 // See docs/RELEASE_OPTIMIZATION.md. ABI splits are opt-in with -Pmp.abiSplits=true.
 apply from: rootProject.file('gradle/release-optimization.gradle')
+
+
+// Bundle the compileSdk platform signatures for the on-device ECJ compiler.
+// The compressed asset is expanded atomically into cache/java-classpath/android.jar.
+def generatedJavaPlatformAssets = layout.buildDirectory.dir("generated/java-platform-assets")
+android.sourceSets.main.assets.srcDir(generatedJavaPlatformAssets)
+
+tasks.register("bundleJavaPlatformClasspath") {
+    def platformJar = file("${android.sdkDirectory}/platforms/android-37/android.jar")
+    inputs.file(platformJar)
+    outputs.file(generatedJavaPlatformAssets.map { it.file("java-classpath/android.jar.gz") })
+    doLast {
+        if (!platformJar.isFile()) {
+            throw new GradleException("compileSdk 37 android.jar is missing: ${platformJar}")
+        }
+        def output = generatedJavaPlatformAssets.get().file("java-classpath/android.jar.gz").asFile
+        output.parentFile.mkdirs()
+        platformJar.withInputStream { input ->
+            new java.util.zip.GZIPOutputStream(new FileOutputStream(output)).withCloseable { gzip ->
+                input.transferTo(gzip)
+            }
+        }
+        def zip = new java.util.zip.ZipFile(platformJar)
+        try {
+            ["java/lang/Object.class", "java/lang/String.class", "java/lang/Error.class",
+             "javax/net/ssl/HostnameVerifier.class", "javax/net/ssl/SSLSession.class"].each { entry ->
+                if (zip.getEntry(entry) == null) {
+                    throw new GradleException("compileSdk android.jar is missing required compiler signature: ${entry}")
+                }
+            }
+        } finally {
+            zip.close()
+        }
+    }
+}
+tasks.matching { it.name == "preBuild" }.configureEach {
+    dependsOn("bundleJavaPlatformClasspath")
+}
