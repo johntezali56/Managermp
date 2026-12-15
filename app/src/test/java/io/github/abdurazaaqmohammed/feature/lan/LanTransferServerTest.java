@@ -414,7 +414,7 @@ public class LanTransferServerTest {
             peer.setReceiveBufferSize(1024);
             peer.connect(new InetSocketAddress(HOST, server.port()), 2_000);
             peer.setSoTimeout(2_000);
-            await(() -> pool.getActiveCount() == 1, "download worker admitted");
+            await(() -> !acceptedSockets().isEmpty(), "download socket accepted");
             List<Socket> owned = acceptedSockets();
             assertEquals(1, owned.size());
             owned.get(0).setSendBufferSize(1024);
