@@ -405,6 +405,7 @@ dependencies {
     implementation 'org.ow2.asm:asm:9.8'
     implementation 'org.ow2.asm:asm-tree:9.8'
     implementation 'org.ow2.asm:asm-util:9.8'
+    implementation 'org.ow2.asm:asm-commons:9.8'
     implementation('de.femtopedia.dex2jar:dex2jar:2.4.28') {
         exclude group: 'de.femtopedia.dex2jar', module: 'd2j-external'
         exclude group: 'org.antlr', module: 'antlr-runtime'
