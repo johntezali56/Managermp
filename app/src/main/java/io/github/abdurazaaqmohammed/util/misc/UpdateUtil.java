@@ -55,6 +55,7 @@ public class UpdateUtil {
     /** An Darknet release: newest first, tag, APK asset and changelog. */
     private static final class AppRelease {
         String version;
+        String tag;
         String apkName;
         String apkUrl;
         String changelog;
@@ -78,22 +79,8 @@ public class UpdateUtil {
                     if (toast) Extensions.showMessage(context, R.string.no_update_found);
                     return;
                 }
-                char[] curr = TextUtils.isEmpty(currentVer) ? new char[] { '1', '0', '9' }
-                        : currentVer.replace(".", "").toCharArray();
-                char[] latest = release.version.replace(".", "").toCharArray();
-                boolean newVer = false;
-                int maxLength = Math.max(curr.length, latest.length);
-                for (int i = 0; i < maxLength; i++) {
-                    char currChar = i < curr.length ? curr[i] : '0';
-                    char latestChar = i < latest.length ? latest[i] : '0';
-
-                    if (latestChar > currChar) {
-                        newVer = true;
-                        break;
-                    } else if (latestChar < currChar) {
-                        break;
-                    }
-                }
+                String installedVersion = TextUtils.isEmpty(currentVer) ? "0" : currentVer;
+                boolean newVer = compareVersions(release.version, installedVersion) > 0;
                 if (!newVer) {
                     if (toast) Extensions.showMessage(context, R.string.no_update_found);
                     return;
@@ -130,7 +117,7 @@ public class UpdateUtil {
                                             })
                                     .setNegativeButton("Go to GitHub Release", (dialog, which) -> context
                                             .startActivity(new Intent(Intent.ACTION_VIEW).setData(Uri.parse(
-                                                    "https://github.com/AbdurazaaqMohammed/Darknet/releases/tag/" + release.version))))
+                                                    "https://github.com/johntezali56/Managermp/releases/tag/" + release.tag))))
                                     .setNeutralButton(rss.getString(android.R.string.cancel), null).create();
                     alertDialog.setOnDismissListener(dialog -> prefs.edit()
                             .putString(PREF_LAST_VER_CHECKED, release.version).apply());
@@ -171,6 +158,7 @@ public class UpdateUtil {
                 if (!name.toLowerCase().startsWith(APP_APK_PREFIX) || url.isEmpty()) continue;
                 AppRelease out = new AppRelease();
                 out.version = tagMatcher.group(1);
+                out.tag = tag;
                 out.apkName = name;
                 out.apkUrl = url;
                 out.changelog = release.optString("body", "");
@@ -180,6 +168,22 @@ public class UpdateUtil {
         return null;
     }
 
+    /** Compare dotted numeric versions without collapsing multi-digit components. */
+    private static int compareVersions(String left, String right) {
+        String[] a = left.split("\\.");
+        String[] b = right.split("\\.");
+        int length = Math.max(a.length, b.length);
+        for (int i = 0; i < length; i++) {
+            long av = i < a.length ? parseVersionPart(a[i]) : 0;
+            long bv = i < b.length ? parseVersionPart(b[i]) : 0;
+            if (av != bv) return Long.compare(av, bv);
+        }
+        return 0;
+    }
+
+    private static long parseVersionPart(String value) {
+        try { return Long.parseLong(value); } catch (NumberFormatException ignored) { return 0; }
+    }
     private static String read(HttpURLConnection conn) throws IOException {
         try (InputStream inputStream = conn.getInputStream();
              InputStreamReader in = new InputStreamReader(inputStream);
@@ -193,7 +197,7 @@ public class UpdateUtil {
 
     @NonNull
     private static HttpURLConnection getHttpURLConnection() throws IOException {
-        HttpURLConnection conn = (HttpURLConnection) new URL("https://api.github.com/repos/AbdurazaaqMohammed/Darknet/releases").openConnection();
+        HttpURLConnection conn = (HttpURLConnection) new URL("https://api.github.com/repos/johntezali56/Managermp/releases").openConnection();
         conn.setRequestMethod("GET");
         conn.setRequestProperty("User-Agent",
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 Edg/128.0.0.0");
