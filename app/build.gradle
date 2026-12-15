@@ -304,7 +304,42 @@ androidComponents {
     }
 }
 
+// ECJ 3.39's batch FileSystem references javax.lang.model.SourceVersion.
+// Android does not provide the Java compiler API, so ship a minimal runtime
+// enum shim containing the RELEASE_* constants used by ECJ. Compile it with
+// --release 8 in an isolated task to avoid javac's java.compiler module clash.
+def ecjAndroidStubClasses = layout.buildDirectory.dir('generated/ecj-android-stubs/classes')
+def compileEcjAndroidStubs = tasks.register('compileEcjAndroidStubs', JavaCompile) {
+    source fileTree('src/ecjAndroidStubs/java') { include '**/*.java' }
+    destinationDirectory.set(ecjAndroidStubClasses)
+    options.release.set(8)
+    options.encoding = 'UTF-8'
+}
+def ecjAndroidStubJar = tasks.register('ecjAndroidStubJar', Jar) {
+    dependsOn compileEcjAndroidStubs
+    archiveFileName = 'ecj-android-runtime-stubs.jar'
+    destinationDirectory.set(layout.buildDirectory.dir('generated/ecj-android-stubs'))
+    from ecjAndroidStubClasses
+}
+
+tasks.register('verifyEcjAndroidStub') {
+    dependsOn ecjAndroidStubJar
+    doLast {
+        def jarFile = ecjAndroidStubJar.get().archiveFile.get().asFile
+        if (!jarFile.isFile()) throw new GradleException('ECJ Android runtime stub JAR was not generated.')
+        def zip = new java.util.zip.ZipFile(jarFile)
+        try {
+            if (zip.getEntry('javax/lang/model/SourceVersion.class') == null) {
+                throw new GradleException('ECJ Android runtime stub is missing javax.lang.model.SourceVersion.')
+            }
+        } finally {
+            zip.close()
+        }
+    }
+}
+
 dependencies {
+    implementation files(ecjAndroidStubJar.flatMap { it.archiveFile }).builtBy(ecjAndroidStubJar)
     implementation project(':sdk')
     implementation project(':apkkit')
     implementation project(':zero-symbol-input-view')

@@ -255,3 +255,11 @@ Important distinction: the current `.github/workflows/android.yml` explicitly ca
 7. Compare the new APK with the baseline, verify package and signing certificate, and test it as an in-place update over the installed Darknet app.
 
 A successful CI build alone does not prove the Java compiler or native tools work on the phone. Keep build success, signature verification, and real-device feature tests as separate results.
+
+### Java-to-Smali ECJ Android runtime compatibility (2026-12-15)
+
+The on-device crash was traced to ECJ 3.39.0 FileSystem static initialization: it calls SourceVersion.valueOf("RELEASE_12"), but Android does not ship javax.lang.model.SourceVersion. The Java source classpath (android.jar and app/dependency JARs) cannot supply this compiler-runtime class.
+
+A narrowly scoped compatibility shim is being added at app/src/ecjAndroidStubs/java/javax/lang/model/SourceVersion.java. It contains only the enum constants ECJ needs and deliberately avoids JDK-only methods such as Runtime.version(). Gradle compiles it in an isolated --release 8 task, packages it as a runtime JAR, verifies the expected class entry, and R8 is instructed to keep it. This is a targeted fix for the reported NoClassDefFoundError; it does not yet prove full Java 17 compilation or successful device conversion.
+
+Required validation: CI build, inspect APK DEX for the shim, then run a real on-device Java-to-Smali conversion with an Android framework class and an app/dependency class reference. If ECJ accesses additional javax.lang.model APIs, add only the exact required compatibility surface and test it.
