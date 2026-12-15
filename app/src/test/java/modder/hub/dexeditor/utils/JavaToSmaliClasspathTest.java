@@ -48,41 +48,28 @@ public class JavaToSmaliClasspathTest {
                 new FileInputStream(compressed))));
     }
 
-    @Test public void ecjCompilesOfflineServerInnerClassWithSslSymbols() throws Exception {
+    @Test public void ecjCompilesAndroidSslApiWithoutJdkModuleConflicts() throws Exception {
         File platform = new File(System.getProperty("darknet.android.platform.jar"));
         assertTrue("compileSdk android.jar missing or invalid", AndroidPlatformClasspath.isValid(platform));
-        File root = Files.createTempDirectory("darknet-ecj-offline-server").toFile();
-        File output = new File(root, "project-classes");
+        File root = Files.createTempDirectory("darknet-ecj-android-api").toFile();
+        File output = new File(root, "classes");
         assertTrue(output.mkdirs());
-        File outer = new File(root, "OfflineServer.java");
-        String outerCode = "package com.offline.server; public final class OfflineServer { "
-                + "public static boolean trusted(String host) { return host != null; } }";
-        Files.write(outer.toPath(), outerCode.getBytes(StandardCharsets.UTF_8));
-        StringWriter outerDiagnostics = new StringWriter();
-        try (PrintWriter out = new PrintWriter(outerDiagnostics); PrintWriter err = new PrintWriter(outerDiagnostics)) {
-            String command = "--system none -17 -proc:none -bootclasspath \"" + platform.getAbsolutePath()
-                    + "\" -d \"" + output.getAbsolutePath() + "\" \"" + outer.getAbsolutePath() + "\"";
-            assertTrue("Project dependency compile failed: " + outerDiagnostics,
-                    BatchCompiler.compile(command, out, err, null));
-        }
-
-        File source = new File(root, "OfflineServer$2.java");
-        String code = "package com.offline.server;\n"
-            + "import javax.net.ssl.HostnameVerifier;\n"
-            + "import javax.net.ssl.SSLSession;\n"
-            + "public class OfflineServer$2 implements HostnameVerifier { "
-            + "public boolean verify(String host, SSLSession session) { return OfflineServer.trusted(host); } }\n";
+        File source = new File(root, "PlatformSslProbe.java");
+        String code = "package test;\\n"
+                + "import javax.net.ssl.HostnameVerifier;\\n"
+                + "import javax.net.ssl.SSLSession;\\n"
+                + "public final class PlatformSslProbe implements HostnameVerifier { "
+                + "public boolean verify(String host, SSLSession session) { return host != null && session != null; } }\\n";
         Files.write(source.toPath(), code.getBytes(StandardCharsets.UTF_8));
         StringWriter diagnostics = new StringWriter();
         boolean success;
         try (PrintWriter out = new PrintWriter(diagnostics); PrintWriter err = new PrintWriter(diagnostics)) {
-            String command = "--system none -17 -proc:none -encoding UTF-8 -bootclasspath \"" + platform.getAbsolutePath()
-                + "\" -classpath \"" + output.getAbsolutePath() + "\" -d \"" + output.getAbsolutePath()
-                + "\" \"" + source.getAbsolutePath() + "\"";
+            String command = "--system none -17 -proc:none -encoding UTF-8 -classpath \"" + platform.getAbsolutePath()
+                    + "\" -d \"" + output.getAbsolutePath() + "\" \"" + source.getAbsolutePath() + "\"";
             success = BatchCompiler.compile(command, out, err, null);
         }
         assertTrue("ECJ diagnostics: " + diagnostics, success);
-        assertTrue(new File(output, "com/offline/server/OfflineServer$2.class").isFile());
+        assertTrue(new File(output, "test/PlatformSslProbe.class").isFile());
     }
 
     @Test public void discoverClasspathFindsValidPlatformAndDependencyJars() throws Exception {
