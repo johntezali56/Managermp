@@ -173,3 +173,85 @@ Before calling the next build ready:
 7. Build, sign with the existing secure key, install over the current app, and test before sharing.
 
 **Do not mark the work complete until the installed-app upgrade test and all requested feature tests have passed.**
+
+
+## 9. Work already completed — preserve it; do not start over
+
+The next session must continue from the current feature branch and existing build state. Do not recreate the Android project, re-import the upstream MP Manager project, reset the branch, or discard the existing Java editor/compiler work.
+
+### Current source baseline
+
+- Repository: `johntezali56/Managermp`
+- Branch: `feature/java-edit-compile-smali`
+- Latest handoff commit: `d84ab4e6aa2365c1bde6f277fed441f9546ee821`
+- Latest successful signed build source commit: `74045d920b89717cacc405fcbd6266853192e289` (workflow run #28).
+- A debug APK ZIP was subsequently saved to the branch by the workflow at commit `661b3e040dff707d6739c3e7a6d04acd2a2cc10b`.
+- Keep `main` untouched and preserve all later feature-branch commits.
+
+### Latest known installable build artifact
+
+GitHub Actions workflow: **Build Darknet APKs**  
+Workflow file: `.github/workflows/android.yml`
+
+Latest confirmed successful run at handoff preparation:
+- Run number: **28**
+- Run ID: `49366052010`
+- Result: **success**
+- Run page: https://github.com/johntezali56/Managermp/actions/runs/49366052010
+- Release artifact: `Darknet-feature-release-apk`
+- Debug artifact: `Darknet-feature-debug-apk`
+- Release artifact archive size reported by GitHub: **30,141,293 bytes** (this is the compressed artifact ZIP size, not the APK's extracted file size).
+- Debug artifact archive size reported by GitHub: **49,928,078 bytes**.
+- The release build step, permanent signing configuration, and APK signature verification all passed in this run. The previously recorded extracted release APK name is `Darknet-release.apk`; a prior inspection reported about **60.5 MB**, but re-check the exact extracted size before reporting it as the current APK size.
+- Run #28 artifact records were not expired when checked.
+
+**Baseline rule:** Before editing code, retrieve/download the existing `Darknet-feature-release-apk` artifact from run #28 and preserve it as the known-good comparison/install test APK. Also preserve the matching debug artifact. Do not overwrite or delete these baseline artifacts. If a newer successful run exists when work resumes, inspect its commit, artifacts, package, and signing result first and use that newer verified release as the baseline.
+
+Artifact page: https://github.com/johntezali56/Managermp/actions/runs/49366052010  
+Do not invent a direct APK download URL. Use the workflow run's Artifacts section or the GitHub Actions artifact download action available to the owner.
+
+### Confirmed implementation milestones already in the branch
+
+These are existing changes; inspect and extend them instead of recreating them:
+
+- Darknet application identity and release naming are configured for package `com.darknet.tool`.
+- GitHub Actions workflow builds the full debug APK and, when the four signing secrets are configured, the permanently signed full release APK.
+- Release signing secrets are integrated; CI decodes the existing keystore only in the runner, checks the alias, signs the release, runs `apksigner verify`, prints certificate details, and uploads the signed APK artifact.
+- Gradle setup caching and Android NDK/CMake caching were added to reduce repeat setup/download work.
+- Java decompiler tabs were made editable.
+- A Java-to-Smali editor action and review flow were wired using ECJ → D8 → Baksmali/dexlib2, with temporary output and review-before-integration behavior.
+- Compiler diagnostics/import handling, temporary-file cleanup on D8 failure, and rejection of incomplete method-only decompiler snippets were improved.
+- First device-test findings were recorded in the repository.
+- A Capstone JNI package-symbol correction was committed, but its associated CI run failed; treat it as unverified until the actual device/native test passes.
+- Java compiler classpath/optional JAR handling was attempted in later commits, but the associated CI runs failed and the on-device `javax/lang/model/SourceVersion` error is still reported. Do not mark Java-to-Smali fixed.
+
+### Existing workflow/tool reuse — no repeated downloads
+
+**Do not download the tools again just because a new session starts.** The repository and existing Actions workflow are the source of truth for tool provisioning.
+
+Before adding any download step or fetching a tool archive:
+1. Inspect the existing workflow `.github/workflows/android.yml`, all other workflow files, Gradle configuration, CMake configuration, project asset directories, and any existing tool ZIPs/native libraries.
+2. Reuse the tools and native assets already checked into the repository or already extracted in the current build workspace.
+3. Reuse the existing Gradle dependency cache and the workflow's Android NDK/CMake cache. The current workflow uses `gradle/actions/setup-gradle@v4` and caches:
+   - `${ANDROID_HOME}/ndk/29.0.14206865`
+   - `${ANDROID_HOME}/cmake/3.22.1`
+   with cache key `Linux-android-tools-ndk-29.0.14206865-cmake-3.22.1` (the actual key is generated with the runner OS prefix).
+4. Reuse existing Maven/Gradle dependencies, Android SDK/build-tools, NDK, CMake, and all project-provided native/tool archives. Do not add unconditional curl/wget downloads or re-fetch the same release ZIPs on every run.
+5. For Ghidra, Capstone, IL2CPP Dumper, LSPatch, Zstandard, and AAPT2 JNI, inspect their current repository paths and the existing build/run workflow's download, extraction, cache, and ABI-selection logic first. Reuse any existing asset/archive/cache and verify it with the existing checksum or file metadata.
+6. If an asset is genuinely missing or corrupt, identify the exact missing file and ABI, explain why the existing copy cannot be reused, and fetch only that missing item. Cache it for later runs and verify its SHA-256. Never redownload the entire tool bundle to replace one missing file.
+7. Keep setup idempotent: a second workflow run should use the cached/downloaded tool files and should not repeat large downloads when the cache is valid.
+8. Run the existing workflow for builds and tests; do not create a parallel workflow that repeats the same provisioning. If workflow edits are required, extend the existing workflow and preserve its signing, verification, and artifact-upload steps.
+
+Important distinction: the current `.github/workflows/android.yml` explicitly caches Gradle dependencies plus the Android NDK/CMake packages. It does not, in the inspected version, show a dedicated named cache for every reverse-engineering tool bundle. Therefore inspect the existing project assets and other workflow scripts before assuming a tool is absent; do not claim a tool is cached unless its path/cache is confirmed.
+
+### Correct continuation sequence
+
+1. Check the current branch head and working tree; fetch/preserve the latest source without resetting or force-pushing.
+2. Check whether a newer successful workflow run than #28 exists. If yes, inspect it and its artifacts; otherwise use run #28 as the known-good release baseline.
+3. Preserve the baseline APKs and record their package, version, file size, and signing certificate SHA-256.
+4. Reuse the current source tree, tool assets, Gradle/Maven caches, Android SDK, NDK, and CMake cache. Do not start from a fresh clone unless the existing workspace is unavailable or damaged.
+5. Reproduce and fix the reported failures one at a time; keep the baseline artifact unchanged for comparison.
+6. Run the existing **Build Darknet APKs** workflow. Confirm its run completed successfully and download the new artifact only after checking the run and artifact metadata.
+7. Compare the new APK with the baseline, verify package and signing certificate, and test it as an in-place update over the installed Darknet app.
+
+A successful CI build alone does not prove the Java compiler or native tools work on the phone. Keep build success, signature verification, and real-device feature tests as separate results.
