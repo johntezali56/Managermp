@@ -107,7 +107,7 @@ public final class JavaToSmaliCompiler {
         File sourceFile = new File(packageDir, simpleName + ".java");
         Files.write(sourceFile.toPath(), javaSource.getBytes(StandardCharsets.UTF_8));
         StringWriter compilerOutput = new StringWriter();
-        StringBuilder command = new StringBuilder("--system none -17 -proc:none -encoding UTF-8 -d ")
+        StringBuilder command = new StringBuilder("-17 -proc:none -encoding UTF-8 -d ")
                 .append(quote(classOutput.getAbsolutePath()));
 
         // With Java 17 compliance, ECJ requires Android APIs on the regular

@@ -64,7 +64,7 @@ public class JavaToSmaliClasspathTest {
         StringWriter diagnostics = new StringWriter();
         boolean success;
         try (PrintWriter out = new PrintWriter(diagnostics); PrintWriter err = new PrintWriter(diagnostics)) {
-            String command = "--system none -17 -proc:none -encoding UTF-8 -classpath \"" + platform.getAbsolutePath()
+            String command = " -17 -proc:none -encoding UTF-8 -classpath \"" + platform.getAbsolutePath()
                     + "\" -d \"" + output.getAbsolutePath() + "\" \"" + source.getAbsolutePath() + "\"";
             success = BatchCompiler.compile(command, out, err, null);
         }
