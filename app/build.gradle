@@ -115,6 +115,8 @@ android {
     testOptions {
         unitTests.all {
             maxHeapSize = "4g"
+            systemProperty "darknet.android.platform.jar",
+                    file("${android.sdkDirectory}/platforms/android-37/android.jar").absolutePath
         }
     }
 
