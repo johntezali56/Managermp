@@ -1,6 +1,7 @@
 <resources>
     <string name="hex_diff_cancelled">Comparison cancelled</string>
     <string name="app_name" translatable="false">MP Manager</string>
+    <string name="about_app_name" translatable="false">Darknet MP</string>
     <string name="success_saved">File saved successfully to %s</string>
     <string name="enable_logs" >Save logs</string>
     <string name="xposed_patcher_lite_title">LSPatch</string>
@@ -258,7 +259,7 @@
         <item>@string/ftp_security_sftp</item>
     </string-array>
     <string name="screen_capture_permission_needed_for_color_picker">Screen capture permission needed for color picker</string>
-    <string name="tg">Telegram</string>
+    <string name="tg">Telegram Channel</string>
     <string name="developer">Developer</string>
     <string name="enter_name">Enter name</string>
     <string name="failed_to_create_folder">Failed to create folder %1$s</string>
