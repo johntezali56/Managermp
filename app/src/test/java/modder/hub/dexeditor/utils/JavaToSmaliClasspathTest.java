@@ -55,11 +55,11 @@ public class JavaToSmaliClasspathTest {
         File output = new File(root, "classes");
         assertTrue(output.mkdirs());
         File source = new File(root, "PlatformSslProbe.java");
-        String code = "package test;\\n"
-                + "import javax.net.ssl.HostnameVerifier;\\n"
-                + "import javax.net.ssl.SSLSession;\\n"
+        String code = "package test;\n"
+                + "import javax.net.ssl.HostnameVerifier;\n"
+                + "import javax.net.ssl.SSLSession;\n"
                 + "public final class PlatformSslProbe implements HostnameVerifier { "
-                + "public boolean verify(String host, SSLSession session) { return host != null && session != null; } }\\n";
+                + "public boolean verify(String host, SSLSession session) { return host != null && session != null; } }\n";
         Files.write(source.toPath(), code.getBytes(StandardCharsets.UTF_8));
         StringWriter diagnostics = new StringWriter();
         boolean success;
