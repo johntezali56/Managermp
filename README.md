@@ -70,19 +70,6 @@ The APK outputs are:
 
 The **full** flavor includes the integrated LSPatch engine; the **lite** flavor omits it.
 
-## CI builds and signing
-
-GitHub Actions builds and tests the full and lite variants on pushes to `main` and through manual workflow dispatch. A permanently signed release APK is also built when all four repository secrets are configured:
-
-- `DARKNET_KEYSTORE_BASE64`
-- `DARKNET_KEYSTORE_PASSWORD`
-- `DARKNET_KEY_ALIAS`
-- `DARKNET_KEY_PASSWORD`
-
-Keep the signing keystore and passwords private. Updates intended to install over an existing Darknet installation must use the same signing key.
-
-Workflow: [Build Darknet APKs](.github/workflows/android.yml).
-
 ## Contributing
 
 Changes and bug reports are welcome through GitHub issues and pull requests. Review the relevant documentation under `docs/` before changing build, signing, plugin, or runtime components.
