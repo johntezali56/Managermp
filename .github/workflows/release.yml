@@ -1,0 +1,91 @@
+name: Publish Darknet release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Cache Android NDK and CMake
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
+            ${{ env.ANDROID_HOME }}/cmake/3.22.1
+          key: ${{ runner.os }}-android-release-ndk-29.0.14206865-cmake-3.22.1
+
+      - name: Prepare signing key
+        env:
+          DARKNET_KEYSTORE_BASE64: ${{ secrets.DARKNET_KEYSTORE_BASE64 }}
+          DARKNET_KEYSTORE_PASSWORD: ${{ secrets.DARKNET_KEYSTORE_PASSWORD }}
+          DARKNET_KEY_ALIAS: ${{ secrets.DARKNET_KEY_ALIAS }}
+          DARKNET_KEY_PASSWORD: ${{ secrets.DARKNET_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in DARKNET_KEYSTORE_BASE64 DARKNET_KEYSTORE_PASSWORD DARKNET_KEY_ALIAS DARKNET_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then echo "::error::Missing required secret: $name"; exit 1; fi
+          done
+          printf '%s' "$DARKNET_KEYSTORE_BASE64" | base64 --decode > app/release.keystore
+          test -s app/release.keystore
+          keytool -list -keystore app/release.keystore -storepass "$DARKNET_KEYSTORE_PASSWORD" -alias "$DARKNET_KEY_ALIAS" >/dev/null
+          {
+            echo "RELEASE_STORE_FILE=release.keystore"
+            echo "RELEASE_STORE_PASSWORD=$DARKNET_KEYSTORE_PASSWORD"
+            echo "RELEASE_KEY_ALIAS=$DARKNET_KEY_ALIAS"
+            echo "RELEASE_KEY_PASSWORD=$DARKNET_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build signed full release APK
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          TAG="${GITHUB_REF_NAME#v}"
+          VERSION="$(sed -n 's/^[[:space:]]*versionName "\([^"]*\)"/\1/p' app/build.gradle | head -n 1)"
+          test "$TAG" = "$VERSION" || { echo "::error::Tag $GITHUB_REF_NAME does not match app version $VERSION"; exit 1; }
+          ./gradlew --no-daemon assembleFullRelease
+
+      - name: Verify APK and prepare release files
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/full/release/app-full-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          test -x "$AAPT"
+          "$APKSIGNER" verify --verbose "$APK"
+          APP_ID="$("$AAPT" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -n 1)"
+          test "$APP_ID" = "com.darknet.tool"
+          mkdir -p release-files
+          cp "$APK" "release-files/darknet-${GITHUB_REF_NAME#v}.apk"
+          (cd release-files && sha256sum *.apk > SHA256SUMS.txt)
+          "$APKSIGNER" verify --print-certs "$APK" > release-files/release-certificate.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Darknet ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            release-files/darknet-*.apk
+            release-files/SHA256SUMS.txt
+            release-files/release-certificate.txt
