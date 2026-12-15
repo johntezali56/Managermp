@@ -85,9 +85,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="48dp"
-            app:icon="@drawable/paypal"
-            app:iconGravity="textStart"
-            android:text="@string/donate" />
+            android:text="@string/developer" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/aboutSettings"
