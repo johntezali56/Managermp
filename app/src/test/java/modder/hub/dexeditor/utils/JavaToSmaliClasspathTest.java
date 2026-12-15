@@ -60,7 +60,7 @@ public class JavaToSmaliClasspathTest {
         Files.write(outer.toPath(), outerCode.getBytes(StandardCharsets.UTF_8));
         StringWriter outerDiagnostics = new StringWriter();
         try (PrintWriter out = new PrintWriter(outerDiagnostics); PrintWriter err = new PrintWriter(outerDiagnostics)) {
-            String command = "-17 -proc:none -classpath \"" + platform.getAbsolutePath()
+            String command = "--system none -17 -proc:none -bootclasspath \"" + platform.getAbsolutePath()
                     + "\" -d \"" + output.getAbsolutePath() + "\" \"" + outer.getAbsolutePath() + "\"";
             assertTrue("Project dependency compile failed: " + outerDiagnostics,
                     BatchCompiler.compile(command, out, err, null));
@@ -76,8 +76,8 @@ public class JavaToSmaliClasspathTest {
         StringWriter diagnostics = new StringWriter();
         boolean success;
         try (PrintWriter out = new PrintWriter(diagnostics); PrintWriter err = new PrintWriter(diagnostics)) {
-            String command = "-17 -proc:none -encoding UTF-8 -classpath \"" + platform.getAbsolutePath()
-                + File.pathSeparator + output.getAbsolutePath() + "\" -d \"" + output.getAbsolutePath()
+            String command = "--system none -17 -proc:none -encoding UTF-8 -bootclasspath \"" + platform.getAbsolutePath()
+                + "\" -classpath \"" + output.getAbsolutePath() + "\" -d \"" + output.getAbsolutePath()
                 + "\" \"" + source.getAbsolutePath() + "\"";
             success = BatchCompiler.compile(command, out, err, null);
         }
