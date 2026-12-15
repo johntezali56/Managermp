@@ -1880,7 +1880,7 @@ Dizeler yapılandırdığınız harici hizmete gönderilir.</string>
     <string name="edpref_custom_prompt_summary">Yapay zeka yanıtı oluşturmadan önce istemi düzenleyin</string>
     <string name="edpref_get_api_key">API Anahtarı Al</string>
     <string name="edpref_get_api_key_summary">API anahtarınızı almak için Gemini web sitesini ziyaret edin</string>
-    <string name="donate">Bağış Yap</string>
+    <string name="developer">Geliştirici</string>
     <string name="setup">Kurulum</string>
     <string name="recycle_bin">Geri dönüşüm kutusu</string>
     <string name="ask">Sor</string>

@@ -547,7 +547,7 @@
     <string name="docs_no_picker">در این دستگاه انتخابگر پرونده سیستمی در دسترس نیست</string>
     <string name="docs_tool_subtitle">مکان‌های SAF را در پنجره مرور کنید، مثلاً اطلاعات یک برنامه وصله شده</string>
     <string name="docs_tool_title">ارائه‌دهندگان اسناد</string>
-    <string name="donate">حمایت مالی</string>
+    <string name="developer">توسعه‌دهنده</string>
     <string name="done">انجام شد</string>
     <string name="done_organizing_sidebar">سازماندهی تمام شد</string>
     <string name="dont_decode_dex">پرونده DEX رمزگشایی نشود</string>

@@ -1600,7 +1600,7 @@ androidx/
     <string name="edpref_custom_prompt_summary">แก้ไขพรอมต์ก่อนสร้างคำตอบ AI</string>
     <string name="edpref_get_api_key">รับ API Key</string>
     <string name="edpref_get_api_key_summary">ไปเว็บ Gemini เพื่อรับ API key ของคุณ</string>
-    <string name="donate">บริจาค</string>
+    <string name="developer">นักพัฒนา</string>
     <!-- Missing strings synced from values/strings.xml -->
     <string name="mtime_edit_title">แก้ไขเวลาแก้ไขล่าสุด</string>
     <string name="mtime_option_picker">ตัวเลือกวันและเวลา</string>

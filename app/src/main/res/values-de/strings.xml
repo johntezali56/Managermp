@@ -1863,7 +1863,7 @@ Die Strings werden an den von dir konfigurierten externen Dienst gesendet.</stri
 <string name="edpref_custom_prompt_summary">Prompt vor dem Generieren der KI-Antwort bearbeiten</string>
 <string name="edpref_get_api_key">API-Schlüssel holen</string>
 <string name="edpref_get_api_key_summary">Besuche die Gemini-Website, um deinen API-Schlüssel zu erhalten</string>
-<string name="donate">Spenden</string>
+<string name="developer">Entwickler</string>
 <string name="setup">Einrichtung</string>
 <string name="recycle_bin">Papierkorb</string>
 <string name="ask">Fragen</string>

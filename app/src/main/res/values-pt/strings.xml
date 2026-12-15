@@ -1857,7 +1857,7 @@
 <string name="edpref_custom_prompt_summary">Editar o prompt antes de gerar a resposta da IA</string>
 <string name="edpref_get_api_key">Obter chave de API</string>
 <string name="edpref_get_api_key_summary">Visite o site do Gemini para obter a sua chave de API</string>
-<string name="donate">Doar</string>
+<string name="developer">Desenvolvedor</string>
 <string name="setup">Configuração</string>
 <string name="recycle_bin">Reciclagem</string>
 <string name="ask">Perguntar</string>

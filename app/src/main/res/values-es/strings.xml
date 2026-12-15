@@ -1592,7 +1592,7 @@ Layout Inspector
     <string name="edpref_custom_prompt_summary">Editar la pregunta antes de generar la respuesta de la IA</string>
     <string name="edpref_get_api_key">Obtener clave de API</string>
     <string name="edpref_get_api_key_summary">Visita el sitio web de Gemini para obtener tu clave de API</string>
-    <string name="donate">Donar</string>
+    <string name="developer">Desarrollador</string>
     <!-- Missing strings synced from values/strings.xml -->
     <string name="mtime_edit_title">Editar última modificación</string>
     <string name="mtime_option_picker">Selector de fecha y hora</string>

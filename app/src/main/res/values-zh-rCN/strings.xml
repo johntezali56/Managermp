@@ -1770,7 +1770,7 @@ Layout Inspector
     <string name="edpref_custom_prompt_summary">在生成 AI 回复前编辑提示词</string>
     <string name="edpref_get_api_key">获取 API 密钥</string>
     <string name="edpref_get_api_key_summary">访问 Gemini 网站获取您的 API 密钥</string>
-    <string name="donate">捐赠</string>
+    <string name="developer">开发者</string>
     <!-- Missing strings synced from values/strings.xml -->
     <string name="mtime_edit_title">编辑最后修改时间</string>
     <string name="mtime_option_picker">日期和时间选择器</string>

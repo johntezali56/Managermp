@@ -1846,7 +1846,7 @@
     <string name="edpref_custom_prompt_summary">Chỉnh sửa lời nhắc trước khi tạo phản hồi AI</string>
     <string name="edpref_get_api_key">Lấy khóa API</string>
     <string name="edpref_get_api_key_summary">Truy cập trang web Gemini để lấy khóa API của bạn</string>
-    <string name="donate">Ủng hộ</string>
+    <string name="developer">Nhà phát triển</string>
     <string name="setup">Thiết lập</string>
     <string name="recycle_bin">Thùng rác</string>
     <string name="ask">Hỏi</string>

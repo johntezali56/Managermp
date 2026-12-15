@@ -1863,7 +1863,7 @@
 <string name="edpref_custom_prompt_summary">AI उत्तर बनाने से पहले प्रॉम्प्ट संपादित करें</string>
 <string name="edpref_get_api_key">API कुंजी लाएँ</string>
 <string name="edpref_get_api_key_summary">अपनी API कुंजी के लिए Gemini वेबसाइट देखें</string>
-<string name="donate">दान करें</string>
+<string name="developer">डेवलपर</string>
 <string name="setup">सेटअप</string>
 <string name="recycle_bin">रीसायकल बिन</string>
 <string name="ask">पूछें</string>

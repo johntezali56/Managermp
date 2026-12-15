@@ -1693,7 +1693,7 @@
     <string name="edpref_custom_prompt_summary">Edit prompt sebelum menghasilkan respons AI</string>
     <string name="edpref_get_api_key">Dapatkan Kunci API</string>
     <string name="edpref_get_api_key_summary">Kunjungi situs web Gemini untuk mendapatkan kunci API Anda</string>
-    <string name="donate">Donasi</string>
+    <string name="developer">Pengembang</string>
     <string name="setup">Penyiapan</string>
     <string name="recycle_bin">Tong sampah</string>
     <string name="ask">Tanya</string>

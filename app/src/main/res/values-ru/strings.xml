@@ -1569,7 +1569,7 @@
     <string name="edpref_custom_prompt_summary">Редактировать запрос перед генерацией ответа ИИ</string>
     <string name="edpref_get_api_key">Получить API-ключ</string>
     <string name="edpref_get_api_key_summary">Посетите сайт Gemini, чтобы получить API-ключ</string>
-    <string name="donate">Поддержать</string>
+    <string name="developer">Разработчик</string>
     <!-- Missing strings synced from values/strings.xml -->
     <string name="mtime_edit_title">Изменить дату изменения</string>
     <string name="mtime_option_picker">Выбор даты и времени</string>

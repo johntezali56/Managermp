@@ -1754,7 +1754,7 @@
     <string name="edpref_auto_complete_new_line_only_summary">إظهار الاقتراحات في بداية الأسطر البرمجية فقط لتقليل التشتيت</string>
     <string name="edpref_completion_on_enter">إدراج الاقتراح بالضغط على Enter</string>
     <string name="edpref_completion_on_enter_summary">إدراج الاقتراح المحدد تلقائياً عند الضغط على مفتاح Enter</string>
-    <string name="donate">تبرع</string>
+    <string name="developer">مطور</string>
     <string name="recycle_bin_reason_overwrite">مستبدل</string>
     <string name="recycle_bin_reason_delete">محذوف</string>
     <string name="recycle_bin_options">خيارات سلة المحذوفات</string>

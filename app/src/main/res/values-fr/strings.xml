@@ -1863,7 +1863,7 @@ Les chaînes sont envoyées au service externe que vous avez configuré.</string
 <string name="edpref_custom_prompt_summary">Modifier le prompt avant de générer la réponse de l’IA</string>
 <string name="edpref_get_api_key">Obtenir une clé d’API</string>
 <string name="edpref_get_api_key_summary">Visitez le site de Gemini pour obtenir votre clé d’API</string>
-<string name="donate">Faire un don</string>
+<string name="developer">Développeur</string>
 <string name="setup">Configuration</string>
 <string name="recycle_bin">Corbeille</string>
 <string name="ask">Demander</string>

@@ -1857,7 +1857,7 @@
 <string name="edpref_custom_prompt_summary">AI応答の生成前にプロンプトを編集します</string>
 <string name="edpref_get_api_key">APIキーを取得</string>
 <string name="edpref_get_api_key_summary">GeminiのウェブサイトにアクセスしてAPIキーを取得します</string>
-<string name="donate">寄付</string>
+<string name="developer">開発者</string>
 <string name="setup">セットアップ</string>
 <string name="recycle_bin">ごみ箱</string>
 <string name="ask">確認する</string>

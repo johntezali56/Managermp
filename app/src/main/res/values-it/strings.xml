@@ -1863,7 +1863,7 @@ Le stringhe vengono inviate al servizio esterno che hai configurato.</string>
 <string name="edpref_custom_prompt_summary">Modifica il prompt prima di generare la risposta IA</string>
 <string name="edpref_get_api_key">Ottieni chiave API</string>
 <string name="edpref_get_api_key_summary">Visita il sito di Gemini per ottenere la tua chiave API</string>
-<string name="donate">Dona</string>
+<string name="developer">Sviluppatore</string>
 <string name="setup">Configurazione</string>
 <string name="recycle_bin">Cestino</string>
 <string name="ask">Chiedi</string>
