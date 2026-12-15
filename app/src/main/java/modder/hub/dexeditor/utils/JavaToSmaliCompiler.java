@@ -57,7 +57,7 @@ public final class JavaToSmaliCompiler {
                 Arrays.sort(files, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
                 for (File file : files) {
                     if (file.isFile() && file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".jar")
-                            && !file.getName().equalsIgnoreCase("android.jar")) {
+                            && !file.getName().equalsIgnoreCase("android.jar") && isJar(file)) {
                         jars.add(file);
                     }
                 }
@@ -107,17 +107,17 @@ public final class JavaToSmaliCompiler {
         File sourceFile = new File(packageDir, simpleName + ".java");
         Files.write(sourceFile.toPath(), javaSource.getBytes(StandardCharsets.UTF_8));
         StringWriter compilerOutput = new StringWriter();
-        StringBuilder command = new StringBuilder("-17 -proc:none -encoding UTF-8 -d ")
+        StringBuilder command = new StringBuilder("--system none -17 -proc:none -encoding UTF-8 -d ")
                 .append(quote(classOutput.getAbsolutePath()));
+        if (AndroidPlatformClasspath.isValid(androidJar)) {
+            command.append(" -bootclasspath ").append(quote(androidJar.getAbsolutePath()));
+        }
 
         List<String> classpathEntries = new ArrayList<>();
         if (classpath != null) {
             for (File entry : classpath) {
                 if (entry != null && entry.isFile() && isJar(entry)) classpathEntries.add(entry.getAbsolutePath());
             }
-        }
-        if (AndroidPlatformClasspath.isValid(androidJar)) {
-            classpathEntries.add(androidJar.getAbsolutePath());
         }
         File projectClasses = buildProjectDexClasspath(workspace, classTree);
         if (projectClasses != null) classpathEntries.add(projectClasses.getAbsolutePath());
