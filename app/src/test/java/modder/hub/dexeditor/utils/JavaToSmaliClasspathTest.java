@@ -61,10 +61,15 @@ public class JavaToSmaliClasspathTest {
                 + "public final class PlatformSslProbe implements HostnameVerifier { "
                 + "public boolean verify(String host, SSLSession session) { return host != null && session != null; } }\n";
         Files.write(source.toPath(), code.getBytes(StandardCharsets.UTF_8));
+        File ecjProperties = new File(root, "ecj.properties");
+        Files.write(ecjProperties.toPath(),
+                "org.eclipse.jdt.core.compiler.ignoreUnnamedModuleForSplitPackage=enabled\\n"
+                        .getBytes(StandardCharsets.UTF_8));
         StringWriter diagnostics = new StringWriter();
         boolean success;
         try (PrintWriter out = new PrintWriter(diagnostics); PrintWriter err = new PrintWriter(diagnostics)) {
-            String command = " -17 -proc:none -encoding UTF-8 -classpath \"" + platform.getAbsolutePath()
+            String command = "-properties \"" + ecjProperties.getAbsolutePath()
+                    + "\" -17 -proc:none -encoding UTF-8 -classpath \"" + platform.getAbsolutePath()
                     + "\" -d \"" + output.getAbsolutePath() + "\" \"" + source.getAbsolutePath() + "\"";
             success = BatchCompiler.compile(command, out, err, null);
         }

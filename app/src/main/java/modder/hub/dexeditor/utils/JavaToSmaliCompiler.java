@@ -106,8 +106,17 @@ public final class JavaToSmaliCompiler {
 
         File sourceFile = new File(packageDir, simpleName + ".java");
         Files.write(sourceFile.toPath(), javaSource.getBytes(StandardCharsets.UTF_8));
+        // ECJ otherwise reports Android javax.net.ssl types as split between
+        // the unnamed module (android.jar) and java.base on the host runtime.
+        // This ECJ 3.39 option preserves Android platform resolution.
+        File ecjProperties = new File(workspace, "ecj.properties");
+        Files.write(ecjProperties.toPath(),
+                "org.eclipse.jdt.core.compiler.ignoreUnnamedModuleForSplitPackage=enabled\\n"
+                        .getBytes(StandardCharsets.UTF_8));
         StringWriter compilerOutput = new StringWriter();
-        StringBuilder command = new StringBuilder("-17 -proc:none -encoding UTF-8 -d ")
+        StringBuilder command = new StringBuilder("-properties ")
+                .append(quote(ecjProperties.getAbsolutePath()))
+                .append(" -17 -proc:none -encoding UTF-8 -d ")
                 .append(quote(classOutput.getAbsolutePath()));
 
         // With Java 17 compliance, ECJ requires Android APIs on the regular
