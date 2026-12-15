@@ -1608,10 +1608,18 @@ public class DexEditorActivity extends BaseActivity {
                 });
             } catch (Throwable error) {
                 if (result != null) JavaToSmaliCompiler.cleanup(result);
+                // Preserve the complete cause chain in Logcat. The short message
+                // alone hid LinkageError details such as missing Android runtime
+                // classes, making device-only compiler failures hard to diagnose.
+                android.util.Log.e("DarknetJavaToSmali",
+                        "Java-to-Smali conversion failed", error);
                 String message = error.getMessage() != null ? error.getMessage() : error.toString();
+                String stackTrace = android.util.Log.getStackTraceString(error);
                 AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
                     progress.dismiss();
                     showErrorDialog("Java-to-Smali conversion failed:\n" + message
+                            + "\n\nFull stack trace (also in Logcat under DarknetJavaToSmali):\n"
+                            + stackTrace
                             + "\n\nIf this source references Android or app classes, the matching android.jar and project classpath are required.");
                 });
             }
