@@ -27,6 +27,18 @@ public class JavaToSmaliClasspathTest {
         return compressed;
     }
 
+    private File createRawFixture(File root, String name) throws Exception {
+        File raw = new File(root, name);
+        try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(raw))) {
+            for (String entry : REQUIRED) {
+                zip.putNextEntry(new ZipEntry(entry));
+                zip.write(new byte[] {0});
+                zip.closeEntry();
+            }
+        }
+        return raw;
+    }
+
     @Test public void provisionsMissingPlatformJarAndCachesIt() throws Exception {
         File root = Files.createTempDirectory("darknet-classpath").toFile();
         File compressed = createFixture(root, "fixture.gz");
@@ -36,6 +48,14 @@ public class JavaToSmaliClasspathTest {
         File cached = AndroidPlatformClasspath.provision(root, new ByteArrayInputStream(new byte[0]));
         assertEquals(installed.getCanonicalFile(), cached.getCanonicalFile());
         assertEquals(length, cached.length());
+    }
+
+    @Test public void provisionsRawAndroidAssetAndCachesIt() throws Exception {
+        File root = Files.createTempDirectory("darknet-classpath-raw").toFile();
+        File raw = createRawFixture(root, "android.jar");
+        File installed = AndroidPlatformClasspath.provision(root, new FileInputStream(raw));
+        assertTrue(AndroidPlatformClasspath.isValid(installed));
+        assertEquals(raw.length(), installed.length());
     }
 
     @Test public void replacesCorruptCachedPlatformJar() throws Exception {

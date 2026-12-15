@@ -1564,7 +1564,7 @@ public class DexEditorActivity extends BaseActivity {
             JavaToSmaliCompiler.Result result = null;
             try {
                 File platformJar;
-                try (InputStream platformAsset = getAssets().open("java-classpath/android.jar.gz")) {
+                try (InputStream platformAsset = getAssets().open("java-classpath/android.jar")) {
                     platformJar = AndroidPlatformClasspath.provision(getCacheDir(), platformAsset);
                 }
                 JavaToSmaliCompiler.Classpath compilerClasspath = JavaToSmaliCompiler.discoverClasspath(getCacheDir());

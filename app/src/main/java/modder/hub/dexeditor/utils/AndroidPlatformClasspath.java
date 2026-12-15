@@ -1,7 +1,7 @@
 package modder.hub.dexeditor.utils;
 
+import java.io.BufferedInputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -21,8 +21,14 @@ public final class AndroidPlatformClasspath {
 
     private AndroidPlatformClasspath() {}
 
-    public static File provision(File cacheDir, InputStream compressedAsset) throws IOException {
-        if (cacheDir == null || compressedAsset == null) {
+    /**
+     * Installs the Android platform archive from the APK asset. AAPT2 expands
+     * generated .gz assets and removes the suffix, so production APKs contain
+     * a raw android.jar. Accept gzip too for compatibility with direct callers
+     * and tests that provide the pre-packaging generated asset.
+     */
+    public static File provision(File cacheDir, InputStream bundledAsset) throws IOException {
+        if (cacheDir == null || bundledAsset == null) {
             throw new IOException("The bundled Android platform classpath is unavailable.");
         }
         File root = new File(cacheDir, "java-classpath");
@@ -36,15 +42,22 @@ public final class AndroidPlatformClasspath {
         if (temporary.exists() && !temporary.delete()) {
             throw new IOException("Cannot remove an incomplete Android classpath file.");
         }
-        try (InputStream input = new GZIPInputStream(compressedAsset);
+        try (BufferedInputStream buffered = new BufferedInputStream(bundledAsset);
              FileOutputStream output = new FileOutputStream(temporary)) {
+            buffered.mark(2);
+            int first = buffered.read();
+            int second = buffered.read();
+            buffered.reset();
+            InputStream source = first == 0x1f && second == 0x8b
+                    ? new GZIPInputStream(buffered) : buffered;
             byte[] buffer = new byte[32768];
             int count;
-            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+            while ((count = source.read(buffer)) != -1) output.write(buffer, 0, count);
             output.getFD().sync();
+            if (source != buffered) source.close();
         } catch (IOException error) {
             temporary.delete();
-            throw new IOException("Unable to unpack the bundled Android platform classpath: "
+            throw new IOException("Unable to install the bundled Android platform classpath: "
                     + error.getMessage(), error);
         }
         if (!isValid(temporary)) {
