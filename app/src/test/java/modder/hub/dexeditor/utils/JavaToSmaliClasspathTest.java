@@ -67,11 +67,11 @@ public class JavaToSmaliClasspathTest {
         }
 
         File source = new File(root, "OfflineServer$2.java");
-        String code = "package com.offline.server;\\n"
-            + "import javax.net.ssl.HostnameVerifier;\\n"
-            + "import javax.net.ssl.SSLSession;\\n"
+        String code = "package com.offline.server;\n"
+            + "import javax.net.ssl.HostnameVerifier;\n"
+            + "import javax.net.ssl.SSLSession;\n"
             + "public class OfflineServer$2 implements HostnameVerifier { "
-            + "public boolean verify(String host, SSLSession session) { return OfflineServer.trusted(host); } }\\n";
+            + "public boolean verify(String host, SSLSession session) { return OfflineServer.trusted(host); } }\n";
         Files.write(source.toPath(), code.getBytes(StandardCharsets.UTF_8));
         StringWriter diagnostics = new StringWriter();
         boolean success;
