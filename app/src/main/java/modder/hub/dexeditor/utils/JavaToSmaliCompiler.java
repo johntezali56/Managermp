@@ -109,11 +109,13 @@ public final class JavaToSmaliCompiler {
         StringWriter compilerOutput = new StringWriter();
         StringBuilder command = new StringBuilder("--system none -17 -proc:none -encoding UTF-8 -d ")
                 .append(quote(classOutput.getAbsolutePath()));
-        if (AndroidPlatformClasspath.isValid(androidJar)) {
-            command.append(" -bootclasspath ").append(quote(androidJar.getAbsolutePath()));
-        }
 
+        // With Java 17 compliance, ECJ requires Android APIs on the regular
+        // classpath; -bootclasspath is unsupported for Java 9 and later.
         List<String> classpathEntries = new ArrayList<>();
+        if (AndroidPlatformClasspath.isValid(androidJar)) {
+            classpathEntries.add(androidJar.getAbsolutePath());
+        }
         if (classpath != null) {
             for (File entry : classpath) {
                 if (entry != null && entry.isFile() && isJar(entry)) classpathEntries.add(entry.getAbsolutePath());
