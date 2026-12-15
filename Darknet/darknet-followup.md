@@ -140,7 +140,7 @@ The release pipeline must publish the signed APK and a checksum file, and the up
 
 - Keep app name **Darknet**, package `com.darknet.tool`, and Darknet icon/theme.
 - Search for leftover MP Manager branding, hardcoded `mpmanager` directories, old icons, and misleading feature labels.
-- Use a dedicated Darknet-named app workspace/storage directory where Android permits it; migrate existing user files safely and do not delete old data without consent.
+- Use a dedicated `Darknet/` public-storage directory for Darknet-owned extraction/output features where shared storage is appropriate; migrate existing user files safely and do not delete old data without consent.
 - New handoff notes, Darknet-specific configuration, and project assets should live under root `Darknet/`, not in an MP Manager-named folder.
 - Keep upstream-derived source/license notices intact where required; branding changes do not remove license obligations.
 
@@ -268,3 +268,42 @@ Required validation: CI build, inspect APK DEX for the shim, then run a real on-
 ### ECJ shim build validation follow-up (2026-12-15)
 
 CI run #44 failed before tests/build because Gradle 9.4.1 requires JavaCompile.classpath to be explicitly configured. The isolated ECJ shim compile task now sets an empty classpath (`files()`), which is correct because the enum has no external dependencies. Release rules now keep all `javax.lang.model.**` shim types and ECJ's batch compiler internals. The APK verification step checks each debug variant's DEX for both `Ljavax/lang/model/SourceVersion;` and `Lorg/eclipse/jdt/internal/compiler/batch/FileSystem;`. This verifies packaging/preservation, not successful device execution; device conversion remains required.
+
+
+## 10. Latest clarification and verified build result (2026-12-15)
+
+### Storage-folder clarification — authoritative
+The device screenshot shows the existing public folder at `/storage/emulated/0/MP Manager/`. That is an existing folder on the user's phone; it is **not** the desired output directory for Darknet's APK extraction feature.
+
+The user's explicit requirement is:
+- When the user taps **Extract APK**, the extracted APK contents/output must go to `/storage/emulated/0/Darknet/`, not `/storage/emulated/0/MP Manager/`.
+- Keep the existing `MP Manager/` folder untouched; do not rename it, delete it, or create new Darknet feature output inside it.
+- Inspect the Extract APK implementation and central storage/path helpers before changing anything. Use the app's existing SAF/storage permission model and handle Android scoped-storage restrictions correctly.
+- Do not globally replace every `MP Manager` or `MPManager` reference: package/resource namespaces and existing user data may legitimately retain those identifiers. Change only the extraction destination and any clearly related Darknet-owned output paths required by the feature.
+- Add a regression test that verifies Extract APK resolves to the Darknet directory and never falls back to the MP Manager directory.
+
+### Workflow #45 — completed successfully
+- Workflow: **Build Darknet APKs**
+- Run number: **45**
+- Run ID: `49457162807`
+- Commit built: `c52654ab61b736cfd1b12033dc1ea53f4792f1e3`
+- Result: **success**
+- Run page: https://github.com/johntezali56/Managermp/actions/runs/49457162807
+- Full and lite unit tests: passed.
+- Full and lite debug APK builds and package/native-payload checks: passed.
+- Permanent release signing configuration: passed.
+- Signed release APK build: passed.
+- Release package and signing-certificate verification: passed.
+- Artifacts available (not expired at time of check):
+  - `Darknet-feature-release-apk` — artifact ID `16841806186`
+  - `Darknet-feature-debug-apks` — artifact ID `16841725871`
+  - `Darknet-unit-test-reports` — artifact ID `16841480780`
+
+Watch/download from the run page's **Artifacts** section. The signed release artifact is the update-ready candidate; still perform the real-device Java-to-Smali conversion test before declaring that compiler issue fixed. CI success and signing verification do not establish runtime feature correctness.
+
+### Immediate next steps
+1. Download and inspect the #45 artifacts; preserve them as the latest successful build baseline.
+2. Test Java-to-Smali conversion on the device, including framework and app-class references; record any remaining runtime exception.
+3. Fix the Extract APK output path to `/storage/emulated/0/Darknet/` only, with SAF/scoped-storage-safe behavior and regression coverage.
+4. Continue the editor saved-state/Binder-size crash investigation and the per-tool native diagnostics.
+5. Update this handoff with each verified change and the next concrete action. Do not mark device-only tests complete based solely on CI.
