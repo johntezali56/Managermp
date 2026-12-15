@@ -1262,7 +1262,6 @@ Layout Inspector
     <string name="right_menu_hide_headers">Right menu hide headers</string>
     
     <string name="plugin_create_shortcut">Create shortcut</string>
-    <string name="plugin_expand">Expand</string>
     <string name="plugin_shortcut_done">Shortcut request sent</string>
     <string name="plugin_shortcut_unsupported">Launcher does not allow shortcuts</string>
     <string name="plugin_shortcut_old_android">Shortcuts need Android 8 or newer</string>
@@ -1357,25 +1356,13 @@ Strings are sent to the external service you configured.</string>
     <string name="arsc_translation_applied">Applied %1$d string change(s)</string>
     <string name="accent_follow_material">Follow material color</string>
     <string name="accent_custom_value">Custom (%1$s)</string>
-    <string name="tools_hub_refresh_packs">Refresh packs</string>
-    <string name="tools_hub_refreshing">Refreshing pack catalog…</string>
-    <string name="tools_hub_updated">Catalog updated</string>
-    <string name="tools_hub_refresh_failed">Could not refresh, keeping cached catalog</string>
     <string name="tools_hub_status">Status:</string>
     <string name="tools_hub_trusted">Trusted</string>
     <string name="tools_hub_not_trusted">Not trusted</string>
     <string name="tools_hub_app_info">App info</string>
     <string name="tools_hub_disable">Disable</string>
     <string name="tools_hub_trust">Trust</string>
-    <string name="tools_hub_tool_packs">Tool packs</string>
-    <string name="tools_hub_remove_msg">Remove this pack and its %1$d tools?</string>
     <string name="tools_hub_remove">Remove</string>
-    <string name="tools_hub_update">Update</string>
-    <string name="tools_hub_open">Open</string>
-    <string name="tools_hub_get">Get</string>
-    <string name="tools_hub_pick_apk">Pick %1$s.apk</string>
-    <string name="tools_hub_not_apk">Not an APK file</string>
-    <string name="tools_hub_installed_toast">%1$s installed</string>
     <string name="tools_hub_certificate">Certificate (SHA-256):</string>
     <string name="tools_hub_cert_unavailable">(unavailable)</string>
     <string name="plugin_hook_actions">Plugin actions</string>
