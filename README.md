@@ -6,21 +6,20 @@ A free dual pane, Material Design file manager for Android with focus on APKs an
   <img src="./images/Ss1.png" width="200" alt="MP Manager screenshot"> <img src="./images/Ss2.png" width="200" alt="MP Manager screenshot">
 </p>
 
-[![GitHub Release](https://img.shields.io/github/v/release/AbdurazaaqMohammed/MP-Manager?style=for-the-badge&logo=github&label=Download&color=purple)](https://github.com/AbdurazaaqMohammed/MP-Manager/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/johntezali56/Managermp?style=for-the-badge&logo=github&label=Download&color=purple)](https://github.com/AbdurazaaqMohammed/MP-Manager/releases)
 
 [![Telegram Discussion](https://img.shields.io/badge/Telegram%20Discussion-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/MP_Manager_Discussion)
 
-[![Donate](https://img.shields.io/badge/Donate-0079C1?style=for-the-badge&logo=paypal)](https://paypal.me/AbdurazaaqMohammed)
 
-MP Manager can browse and manage local, root and network storage in two panes and supports a variety of APK functions; signing, decompiling, DEX, resource editing, patching and dumping. Full documentation with screenshots is available on the [website](https://abdurazaaqmohammed.github.io/mpmanager.html).
+MP Manager can browse and manage local, root and network storage in two panes and supports a variety of APK functions; signing, decompiling, DEX, resource editing, patching and dumping. Full documentation with screenshots is available on the [website](https://johntezali56.github.io/Managermp.html).
 
 ## Features
 
 | Area | Highlights | Docs |
 |---|---|---|
-| File Manager | Dual pane navigation, advanced search (including inside archives), archives browsed as folders (ZIP, RAR, zst, backups), recycle bin, checksums, root / Shizuku / Dhizuku access | [File Manager](https://abdurazaaqmohammed.github.io/mpmanager/file-manager.html) |
-| Network | FTP and SFTP servers, FTP and SFTP clients, FTPS, WebDAV and SMB clients, server discovery, encrypted saved profiles | [Network](https://abdurazaaqmohammed.github.io/mpmanager/network.html) |
-| Media | Audio and video player with background mini player, image editor, EXIF editing, PDF viewer, SVG rendering and native Lottie preview | [Media](https://abdurazaaqmohammed.github.io/mpmanager/media.html) |
+| File Manager | Dual pane navigation, advanced search (including inside archives), archives browsed as folders (ZIP, RAR, zst, backups), recycle bin, checksums, root / Shizuku / Dhizuku access | [File Manager](https://johntezali56.github.io/Managermp/file-manager.html) |
+| Network | FTP and SFTP servers, FTP and SFTP clients, FTPS, WebDAV and SMB clients, server discovery, encrypted saved profiles | [Network](https://johntezali56.github.io/Managermp/Managermp/network.html) |
+| Media | Audio and videjohntezali56/Managermpiting, PDF viewer, SVG rendering and native Lottie preview | [Media](https://abdurazaaqmohammed.github.io/Managermp/media.html) |
 | APK Tools | Install and sign APKs, decompile and build, privacy audit and sanitization, APK protection detection, JADX decompilation, multi-DEX browsing, dex and ARSC editors, manifest quick edit, AAPT2 optimization, LSPatch integrated mode, IL2CPP dumper, Jiagu unpacker, native library patcher | [APK Tools](https://abdurazaaqmohammed.github.io/mpmanager/apk-tools.html) |
 | Editors | Text editor with syntax highlighting and AXML decoding, custom syntax import and export, JSON translation mode, structured code formatter, hex editor, compare text, archives, resources and dex files | [Editors](https://abdurazaaqmohammed.github.io/mpmanager/editors.html) |
 | Tools | Command Shell, Smart App Ops, SetEdit, SQLite viewer and editor, partition dumper, boot image tools, ARM64 disassembler, File Crypto and Decryption, Web Preview Studio, Logcat reader, OCR, Tasks panel, theme editor, plugins and tool packs | [Tools](https://abdurazaaqmohammed.github.io/mpmanager/tools.html) |
