@@ -89,7 +89,7 @@
            android:name="io.github.ratul.topactivity.App"
            android:icon="@drawable/ic_darknet_launcher"
             android:supportsRtl="true"
-           android:label="Darknet">
+           android:label="Darknet MP">
         <activity
             android:theme="@style/Theme.MPManager.SplashActivity"
             android:name="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
@@ -122,7 +122,7 @@
         <activity-alias
             android:name=".LauncherDefault"
             android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
-            android:label="Darknet"
+            android:label="Darknet MP"
             android:icon="@drawable/ic_darknet_launcher"
             android:enabled="true"
             android:exported="true">
@@ -134,7 +134,7 @@
         <activity-alias
             android:name=".LauncherCrimson"
             android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
-            android:label="Darknet"
+            android:label="Darknet MP"
             android:icon="@mipmap/ic_launcher_crimson"
             android:enabled="false"
             android:exported="true">
@@ -146,7 +146,7 @@
         <activity-alias
             android:name=".LauncherEmerald"
             android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
-            android:label="Darknet"
+            android:label="Darknet MP"
             android:icon="@mipmap/ic_launcher_emerald"
             android:enabled="false"
             android:exported="true">
@@ -158,7 +158,7 @@
         <activity-alias
             android:name=".LauncherAmber"
             android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
-            android:label="Darknet"
+            android:label="Darknet MP"
             android:icon="@mipmap/ic_launcher_amber"
             android:enabled="false"
             android:exported="true">
@@ -170,7 +170,7 @@
         <activity-alias
             android:name=".LauncherViolet"
             android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
-            android:label="Darknet"
+            android:label="Darknet MP"
             android:icon="@mipmap/ic_launcher_violet"
             android:enabled="false"
             android:exported="true">
@@ -182,7 +182,7 @@
         <activity-alias
             android:name=".LauncherMono"
             android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
-            android:label="Darknet"
+            android:label="Darknet MP"
             android:icon="@mipmap/ic_launcher_mono"
             android:enabled="false"
             android:exported="true">
