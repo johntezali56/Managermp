@@ -63,6 +63,19 @@ jobs:
       - name: Run full and lite unit tests
         run: ./gradlew --no-daemon testFullDebugUnitTest testLiteDebugUnitTest
 
+      - name: Upload unit-test reports for diagnosis
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Darknet-unit-test-reports
+          path: |
+            app/build/test-results/testFullDebugUnitTest/*.xml
+            app/build/test-results/testLiteDebugUnitTest/*.xml
+            app/build/reports/tests/testFullDebugUnitTest/**
+            app/build/reports/tests/testLiteDebugUnitTest/**
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Build full and lite debug APKs
         run: ./gradlew --no-daemon assembleFullDebug assembleLiteDebug
 
