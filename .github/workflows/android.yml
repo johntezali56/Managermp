@@ -63,22 +63,130 @@ jobs:
           print(f"Total replacements: {count}")
           PY
 
-      - name: Build debug APK
-        run: ./gradlew --no-daemon assembleFullDebug
+      - name: Run full and lite unit tests
+        run: ./gradlew --no-daemon testFullDebugUnitTest testLiteDebugUnitTest
 
-      - name: Verify debug APK output
+      - name: Build full and lite debug APKs
+        run: ./gradlew --no-daemon assembleFullDebug assembleLiteDebug
+
+      - name: Verify debug APKs and audit packaged native libraries
         run: |
-          APK="app/build/outputs/apk/full/debug/app-full-debug.apk"
-          test -s "$APK"
-          mkdir -p app/build/outputs/test-apk
-          cp "$APK" "app/build/outputs/test-apk/Darknet-debug.apk"
-          ls -lh app/build/outputs/test-apk/
+          set -euo pipefail
+          FULL="app/build/outputs/apk/full/debug/app-full-debug.apk"
+          LITE="app/build/outputs/apk/lite/debug/app-lite-debug.apk"
+          test -s "$FULL"
+          test -s "$LITE"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$AAPT"
+          for APK in "$FULL" "$LITE"; do
+            APP_ID="$("$AAPT" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" | head -n 1)"
+            test "$APP_ID" = "com.darknet.tool"
+            echo "Verified package $APP_ID in $APK"
+            echo "Native libraries in $APK:"
+            unzip -Z1 "$APK" | grep -E '^lib/[^/]+/[^/]+\\.so
 
-      - name: Upload installable debug APK
+      - name: Check release signing secrets
+        id: signing
+        env:
+          DARKNET_KEYSTORE_BASE64: ${{ secrets.DARKNET_KEYSTORE_BASE64 }}
+          DARKNET_KEYSTORE_PASSWORD: ${{ secrets.DARKNET_KEYSTORE_PASSWORD }}
+          DARKNET_KEY_ALIAS: ${{ secrets.DARKNET_KEY_ALIAS }}
+          DARKNET_KEY_PASSWORD: ${{ secrets.DARKNET_KEY_PASSWORD }}
+        run: |
+          if [ -n "$DARKNET_KEYSTORE_BASE64" ] && [ -n "$DARKNET_KEYSTORE_PASSWORD" ] && [ -n "$DARKNET_KEY_ALIAS" ] && [ -n "$DARKNET_KEY_PASSWORD" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Configure permanent release signing
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          DARKNET_KEYSTORE_BASE64: ${{ secrets.DARKNET_KEYSTORE_BASE64 }}
+          DARKNET_KEYSTORE_PASSWORD: ${{ secrets.DARKNET_KEYSTORE_PASSWORD }}
+          DARKNET_KEY_ALIAS: ${{ secrets.DARKNET_KEY_ALIAS }}
+          DARKNET_KEY_PASSWORD: ${{ secrets.DARKNET_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$DARKNET_KEYSTORE_BASE64" | base64 --decode > app/release.keystore
+          test -s app/release.keystore
+          keytool -list -keystore app/release.keystore \
+            -storepass "$DARKNET_KEYSTORE_PASSWORD" \
+            -alias "$DARKNET_KEY_ALIAS" >/dev/null
+          {
+            echo "RELEASE_STORE_FILE=release.keystore"
+            echo "RELEASE_STORE_PASSWORD=$DARKNET_KEYSTORE_PASSWORD"
+            echo "RELEASE_KEY_ALIAS=$DARKNET_KEY_ALIAS"
+            echo "RELEASE_KEY_PASSWORD=$DARKNET_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build permanently signed release APK
+        if: steps.signing.outputs.configured == 'true'
+        run: ./gradlew --no-daemon assembleFullRelease
+
+      - name: Verify release APK signature
+        if: steps.signing.outputs.configured == 'true'
+        run: |
+          APK="app/build/outputs/apk/full/release/app-full-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+          "$APKSIGNER" verify --print-certs "$APK" | tee app/build/outputs/release-certificate.txt
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          APP_ID="$("$AAPT" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" | head -n 1)"
+          test "$APP_ID" = "com.darknet.tool"
+          mkdir -p app/build/outputs/release-apk
+          cp "$APK" app/build/outputs/release-apk/Darknet-release.apk
+          (cd app/build/outputs/release-apk && sha256sum Darknet-release.apk > SHA256SUMS.txt)
+          cp app/build/outputs/release-certificate.txt app/build/outputs/release-apk/
+
+      - name: Upload permanently signed release APK
+        if: steps.signing.outputs.configured == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Darknet-feature-debug-apk
-          path: app/build/outputs/test-apk/Darknet-debug.apk
+          name: Darknet-feature-release-apk
+          path: |
+            app/build/outputs/release-apk/Darknet-release.apk
+            app/build/outputs/release-apk/SHA256SUMS.txt
+            app/build/outputs/release-apk/release-certificate.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Report signing setup status
+        if: ${{ always() }}
+        run: |
+          if [ -f app/build/outputs/release-apk/Darknet-release.apk ]; then
+            echo "Permanent signing configured; signed release artifact created."
+          else
+            echo "::notice::Release signing was skipped. Add all four DARKNET_* repository secrets to enable it."
+          fi
+
+ | sort || true
+          done
+          # The full flavor must contain the LSPatch pack; lite must omit it.
+          if unzip -Z1 "$FULL" | grep -qi 'lspatch'; then
+            echo "Full flavor LSPatch assets: present"
+          else
+            echo "::warning::No LSPatch-named entry found in the full APK; inspect flavor asset packaging."
+          fi
+          if unzip -Z1 "$LITE" | grep -qi 'lspatch'; then
+            echo "::error::Lite APK unexpectedly contains LSPatch assets."
+            exit 1
+          fi
+          mkdir -p app/build/outputs/test-apk
+          cp "$FULL" app/build/outputs/test-apk/Darknet-full-debug.apk
+          cp "$LITE" app/build/outputs/test-apk/Darknet-lite-debug.apk
+          (cd app/build/outputs/test-apk && sha256sum *.apk > SHA256SUMS.txt)
+          cat app/build/outputs/test-apk/SHA256SUMS.txt
+
+      - name: Upload full and lite debug APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: Darknet-feature-debug-apks
+          path: |
+            app/build/outputs/test-apk/Darknet-full-debug.apk
+            app/build/outputs/test-apk/Darknet-lite-debug.apk
+            app/build/outputs/test-apk/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
 
