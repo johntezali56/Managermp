@@ -263,3 +263,8 @@ The on-device crash was traced to ECJ 3.39.0 FileSystem static initialization: i
 A narrowly scoped compatibility shim is being added at app/src/ecjAndroidStubs/java/javax/lang/model/SourceVersion.java. It contains only the enum constants ECJ needs and deliberately avoids JDK-only methods such as Runtime.version(). Gradle compiles it in an isolated --release 8 task, packages it as a runtime JAR, verifies the expected class entry, and R8 is instructed to keep it. This is a targeted fix for the reported NoClassDefFoundError; it does not yet prove full Java 17 compilation or successful device conversion.
 
 Required validation: CI build, inspect APK DEX for the shim, then run a real on-device Java-to-Smali conversion with an Android framework class and an app/dependency class reference. If ECJ accesses additional javax.lang.model APIs, add only the exact required compatibility surface and test it.
+
+
+### ECJ shim build validation follow-up (2026-12-15)
+
+CI run #44 failed before tests/build because Gradle 9.4.1 requires JavaCompile.classpath to be explicitly configured. The isolated ECJ shim compile task now sets an empty classpath (`files()`), which is correct because the enum has no external dependencies. Release rules now keep all `javax.lang.model.**` shim types and ECJ's batch compiler internals. The APK verification step checks each debug variant's DEX for both `Ljavax/lang/model/SourceVersion;` and `Lorg/eclipse/jdt/internal/compiler/batch/FileSystem;`. This verifies packaging/preservation, not successful device execution; device conversion remains required.

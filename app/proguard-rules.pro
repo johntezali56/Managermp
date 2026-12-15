@@ -269,4 +269,5 @@
 -keep class com.rosan.dhizuku.** { *; }
 
 # ECJ's Android-only javax.lang.model.SourceVersion shim is loaded by name.
--keep class javax.lang.model.SourceVersion { *; }
+-keep class javax.lang.model.** { *; }
+-keep class org.eclipse.jdt.internal.compiler.batch.** { *; }

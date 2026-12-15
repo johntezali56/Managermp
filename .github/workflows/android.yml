@@ -94,6 +94,13 @@ jobs:
             test "$APP_ID" = "com.darknet.tool"
             echo "Verified package $APP_ID in $APK"
             unzip -Z1 "$APK" | grep '\.so$' | sort || true
+            # Verify ECJ and its Android runtime shim are present in DEX.
+            DEX_DIR="$(mktemp -d)"
+            unzip -j "$APK" "classes*.dex" -d "$DEX_DIR" >/dev/null
+            cat "$DEX_DIR"/*.dex | strings | grep -Fq "Ljavax/lang/model/SourceVersion;"
+            cat "$DEX_DIR"/*.dex | strings | grep -Fq "Lorg/eclipse/jdt/internal/compiler/batch/FileSystem;"
+            rm -rf "$DEX_DIR"
+            echo "Verified ECJ FileSystem and SourceVersion descriptors in $APK DEX"
           done
           # LSPatch is intentionally full-flavor-only.
           if unzip -Z1 "$FULL" | grep -qi 'lspatch'; then

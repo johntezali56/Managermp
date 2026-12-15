@@ -312,6 +312,7 @@ def ecjAndroidStubClasses = layout.buildDirectory.dir('generated/ecj-android-stu
 def compileEcjAndroidStubs = tasks.register('compileEcjAndroidStubs', JavaCompile) {
     source fileTree('src/ecjAndroidStubs/java') { include '**/*.java' }
     destinationDirectory.set(ecjAndroidStubClasses)
+    classpath = files()
     options.release.set(8)
     options.encoding = 'UTF-8'
 }
