@@ -1,7 +1,7 @@
 # Darknet
 
 <p align="center">
-  <img src="./app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="72" alt="Darknet app icon">
+  <img src="./app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="90" alt="Darknet app icon">
 </p>
 
 <p align="center">
