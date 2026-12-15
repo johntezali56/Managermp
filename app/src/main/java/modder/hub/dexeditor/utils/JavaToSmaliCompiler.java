@@ -9,6 +9,10 @@ import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile;
 import com.android.tools.smali.dexlib2.iface.ClassDef;
 
 import org.eclipse.jdt.core.compiler.batch.BatchCompiler;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.commons.ClassRemapper;
+import org.objectweb.asm.commons.Remapper;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -89,13 +93,22 @@ public final class JavaToSmaliCompiler {
         if (simpleName.isEmpty() || javaSource == null || javaSource.trim().isEmpty()) {
             throw new IllegalArgumentException("The Java source is empty or the class name is invalid.");
         }
+        if (JavaSourceLayout.isPseudoJavaFallback(javaSource)) {
+            throw new IllegalArgumentException("This is Darknet's readable JADX fallback, not compilable Java. "
+                    + "The class can still be viewed and edited in Smali mode, but Java-to-Smali requires "
+                    + "successful JADX decompilation.");
+        }
+        JavaSourceLayout.Layout sourceLayout = JavaSourceLayout.analyze(javaSource, internalName);
+        if (sourceLayout.sourceInternalName == null || sourceLayout.sourceInternalName.isEmpty()) {
+            throw new IllegalArgumentException("No top-level Java class, interface, enum, record, or annotation "
+                    + "declaration was found.");
+        }
 
         File workspace = new File(cacheDir, "java-to-smali-" + System.nanoTime());
         File sourceRoot = new File(workspace, "src");
         File classOutput = new File(workspace, "classes");
         File dexOutput = new File(workspace, "dex");
-        File packageDir = new File(sourceRoot, internalName.contains("/")
-                ? internalName.substring(0, internalName.lastIndexOf('/')) : "");
+        File packageDir = new File(sourceRoot, sourceLayout.packagePath);
         if (!packageDir.mkdirs() && !packageDir.isDirectory()) {
             throw new IllegalStateException("Unable to create the temporary Java workspace.");
         }
@@ -104,7 +117,7 @@ public final class JavaToSmaliCompiler {
             throw new IllegalStateException("Unable to create compiler output folders.");
         }
 
-        File sourceFile = new File(packageDir, simpleName + ".java");
+        File sourceFile = new File(packageDir, sourceLayout.sourceFileName);
         Files.write(sourceFile.toPath(), javaSource.getBytes(StandardCharsets.UTF_8));
         // ECJ otherwise reports Android javax.net.ssl types as split between
         // the unnamed module (android.jar) and java.base on the host runtime.
@@ -157,6 +170,12 @@ public final class JavaToSmaliCompiler {
             throw new IllegalArgumentException(detail);
         }
 
+        // JADX may legally emit a different Java top-level name than the original
+        // DEX descriptor (especially for obfuscated/renamed classes). Re-map the
+        // compiled class and its nested classes before D8 so the selected DEX
+        // identity is preserved. This does not touch project DEX-to-JAR creation.
+        remapCompiledClasses(classOutput, sourceLayout.sourceInternalName, internalName);
+
         D8Command.Builder d8 = D8Command.builder()
                 .addProgramFiles(classOutput.toPath())
                 .setMinApiLevel(MIN_ANDROID_API)
@@ -201,6 +220,86 @@ public final class JavaToSmaliCompiler {
         deleteRecursively(workspace);
         throw new IllegalArgumentException("The compiled DEX does not contain " + expectedDescriptor
                 + ". Check that the Java package and class name match the selected class.");
+    }
+
+    static void remapCompiledClasses(File classOutput, String sourceInternalName,
+                                     String targetInternalName) throws Exception {
+        if (sourceInternalName.equals(targetInternalName)) return;
+        File remappedRoot = new File(classOutput.getParentFile(), "remapped-classes");
+        if (!remappedRoot.mkdirs() && !remappedRoot.isDirectory()) {
+            throw new IllegalStateException("Unable to create remapped class output.");
+        }
+        final String sourcePrefix = sourceInternalName + "$";
+        final String targetPrefix = targetInternalName + "$";
+        final Remapper remapper = new Remapper() {
+            @Override
+            public String map(String internalName) {
+                if (sourceInternalName.equals(internalName)) return targetInternalName;
+                if (internalName.startsWith(sourcePrefix)) {
+                    return targetPrefix + internalName.substring(sourcePrefix.length());
+                }
+                return internalName;
+            }
+        };
+        List<File> classFiles = new ArrayList<>();
+        collectClassFiles(classOutput, classFiles);
+        if (classFiles.isEmpty()) {
+            deleteRecursively(remappedRoot);
+            throw new IllegalArgumentException("ECJ produced no class files for the selected Java type.");
+        }
+        for (File input : classFiles) {
+            byte[] bytes = Files.readAllBytes(input.toPath());
+            ClassReader reader = new ClassReader(bytes);
+            ClassWriter writer = new ClassWriter(0);
+            reader.accept(new ClassRemapper(writer, remapper), 0);
+            String relative = classOutput.toPath().relativize(input.toPath()).toString();
+            String mappedRelative = relative;
+            String sourcePath = sourceInternalName.replace('/', File.separatorChar);
+            String targetPath = targetInternalName.replace('/', File.separatorChar);
+            if (mappedRelative.equals(sourcePath + ".class")) {
+                mappedRelative = targetPath + ".class";
+            } else if (mappedRelative.startsWith(sourcePath + "$")) {
+                mappedRelative = targetPath + mappedRelative.substring(sourcePath.length());
+            }
+            File output = new File(remappedRoot, mappedRelative);
+            File parent = output.getParentFile();
+            if (!parent.mkdirs() && !parent.isDirectory()) {
+                throw new IllegalStateException("Unable to create remapped package directory.");
+            }
+            Files.write(output.toPath(), writer.toByteArray());
+        }
+        deleteRecursively(classOutput);
+        if (!classOutput.mkdirs()) {
+            throw new IllegalStateException("Unable to recreate compiler output directory.");
+        }
+        copyDirectory(remappedRoot, classOutput);
+        deleteRecursively(remappedRoot);
+    }
+
+    private static void collectClassFiles(File root, List<File> result) {
+        File[] children = root.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            if (child.isDirectory()) collectClassFiles(child, result);
+            else if (child.getName().endsWith(".class")) result.add(child);
+        }
+    }
+
+    private static void copyDirectory(File source, File target) throws Exception {
+        File[] children = source.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            File destination = new File(target, child.getName());
+            if (child.isDirectory()) {
+                if (!destination.mkdirs() && !destination.isDirectory()) {
+                    throw new IllegalStateException("Unable to copy remapped class directory.");
+                }
+                copyDirectory(child, destination);
+            } else {
+                Files.copy(child.toPath(), destination.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
     }
 
     public static void cleanup(Result result) {
