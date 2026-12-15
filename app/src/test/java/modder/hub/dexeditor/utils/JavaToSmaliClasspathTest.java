@@ -15,8 +15,8 @@ public class JavaToSmaliClasspathTest {
     };
 
     private File createFixture(File root, String name) throws Exception {
-        File gzipFile = new File(root, name);
-        try (GZIPOutputStream gzip = new GZIPOutputStream(new FileOutputStream(gzipFile));
+        File compressed = new File(root, name);
+        try (GZIPOutputStream gzip = new GZIPOutputStream(new FileOutputStream(compressed));
              ZipOutputStream zip = new ZipOutputStream(gzip)) {
             for (String entry : REQUIRED) {
                 zip.putNextEntry(new ZipEntry(entry));
@@ -24,12 +24,12 @@ public class JavaToSmaliClasspathTest {
                 zip.closeEntry();
             }
         }
-        return gzipFile;
+        return compressed;
     }
 
     @Test public void provisionsMissingPlatformJarAndCachesIt() throws Exception {
         File root = Files.createTempDirectory("darknet-classpath").toFile();
-        File compressed = createFixture(root, "fixture.jar.gz");
+        File compressed = createFixture(root, "fixture.gz");
         File installed = AndroidPlatformClasspath.provision(root, new FileInputStream(compressed));
         assertTrue(AndroidPlatformClasspath.isValid(installed));
         long length = installed.length();
@@ -44,8 +44,8 @@ public class JavaToSmaliClasspathTest {
         assertTrue(directory.mkdirs());
         Files.write(new File(directory, "android.jar").toPath(), "bad".getBytes(StandardCharsets.UTF_8));
         File compressed = createFixture(root, "valid.gz");
-        File installed = AndroidPlatformClasspath.provision(root, new FileInputStream(compressed));
-        assertTrue(AndroidPlatformClasspath.isValid(installed));
+        assertTrue(AndroidPlatformClasspath.isValid(AndroidPlatformClasspath.provision(root,
+                new FileInputStream(compressed))));
     }
 
     @Test public void ecjCompilesOfflineServerInnerClassWithSslSymbols() throws Exception {

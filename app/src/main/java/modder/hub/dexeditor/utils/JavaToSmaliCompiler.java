@@ -49,7 +49,7 @@ public final class JavaToSmaliCompiler {
         List<File> jars = new ArrayList<>();
         File root = cacheDir == null ? null : new File(cacheDir, "java-classpath");
         File androidJar = root == null ? null : new File(root, "android.jar");
-        if (androidJar == null || !androidJar.isFile()) androidJar = null;
+        if (!AndroidPlatformClasspath.isValid(androidJar)) androidJar = null;
         if (root != null && root.isDirectory()) {
             File[] files = root.listFiles();
             if (files != null) {
@@ -112,10 +112,10 @@ public final class JavaToSmaliCompiler {
         List<String> classpathEntries = new ArrayList<>();
         if (classpath != null) {
             for (File entry : classpath) {
-                if (entry != null && entry.isFile()) classpathEntries.add(entry.getAbsolutePath());
+                if (entry != null && entry.isFile() && isJar(entry)) classpathEntries.add(entry.getAbsolutePath());
             }
         }
-        if (androidJar != null && androidJar.isFile()) {
+        if (AndroidPlatformClasspath.isValid(androidJar)) {
             classpathEntries.add(androidJar.getAbsolutePath());
         }
         if (!classpathEntries.isEmpty()) {
@@ -136,7 +136,7 @@ public final class JavaToSmaliCompiler {
             String detail = diagnostics.isEmpty()
                     ? "The Java compiler returned no diagnostic details."
                     : diagnostics;
-            if (androidJar == null || !androidJar.isFile()) {
+            if (!AndroidPlatformClasspath.isValid(androidJar)) {
                 detail += "\n\nAndroid framework classes are unavailable. Add the matching Android SDK platform android.jar to "
                         + new File(cacheDir, "java-classpath/android.jar").getAbsolutePath() + ".";
             }
@@ -190,6 +190,14 @@ public final class JavaToSmaliCompiler {
 
     public static void cleanup(Result result) {
         if (result != null && result.workspace != null) deleteRecursively(result.workspace);
+    }
+
+    private static boolean isJar(File file) {
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(file)) {
+            return zip.size() > 0;
+        } catch (Exception invalid) {
+            return false;
+        }
     }
 
     private static String toInternalName(String descriptor) {
