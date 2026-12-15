@@ -522,3 +522,12 @@ tasks.register("bundleJavaPlatformClasspath") {
 tasks.matching { it.name == "preBuild" }.configureEach {
     dependsOn("bundleJavaPlatformClasspath")
 }
+
+// Asset merging can run alongside preBuild in parallel variant builds. Make
+// the generated Android platform archive an explicit input prerequisite of
+// every variant asset-merge task so it is present in both full and lite APKs.
+tasks.configureEach {
+    if (name.startsWith("merge") && name.endsWith("Assets")) {
+        dependsOn("bundleJavaPlatformClasspath")
+    }
+}
