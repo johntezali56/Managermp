@@ -111,7 +111,7 @@ public final class JavaToSmaliCompiler {
         // This ECJ 3.39 option preserves Android platform resolution.
         File ecjProperties = new File(workspace, "ecj.properties");
         Files.write(ecjProperties.toPath(),
-                "org.eclipse.jdt.core.compiler.ignoreUnnamedModuleForSplitPackage=enabled\\n"
+                "org.eclipse.jdt.core.compiler.ignoreUnnamedModuleForSplitPackage=enabled\n"
                         .getBytes(StandardCharsets.UTF_8));
         StringWriter compilerOutput = new StringWriter();
         StringBuilder command = new StringBuilder("-properties ")

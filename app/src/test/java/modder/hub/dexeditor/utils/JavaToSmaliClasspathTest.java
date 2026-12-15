@@ -63,7 +63,7 @@ public class JavaToSmaliClasspathTest {
         Files.write(source.toPath(), code.getBytes(StandardCharsets.UTF_8));
         File ecjProperties = new File(root, "ecj.properties");
         Files.write(ecjProperties.toPath(),
-                "org.eclipse.jdt.core.compiler.ignoreUnnamedModuleForSplitPackage=enabled\\n"
+                "org.eclipse.jdt.core.compiler.ignoreUnnamedModuleForSplitPackage=enabled\n"
                         .getBytes(StandardCharsets.UTF_8));
         StringWriter diagnostics = new StringWriter();
         boolean success;
