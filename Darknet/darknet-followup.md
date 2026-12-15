@@ -307,3 +307,39 @@ Watch/download from the run page's **Artifacts** section. The signed release art
 3. Fix the Extract APK output path to `/storage/emulated/0/Darknet/` only, with SAF/scoped-storage-safe behavior and regression coverage.
 4. Continue the editor saved-state/Binder-size crash investigation and the per-tool native diagnostics.
 5. Update this handoff with each verified change and the next concrete action. Do not mark device-only tests complete based solely on CI.
+
+
+## 10. Latest on-device Java-to-Smali failure — 2026-12-15
+
+The first ECJ runtime shim build (#45, commit `c52654ab61b736cfd1b12033dc1ea53f4792f1e3`) passed CI, but the user's device test still fails. Do not call Java-to-Smali fixed.
+
+### Exact device findings
+
+The attempted compile of `com/offline/server/OfflineServer$2.java` reports:
+- `java.lang.Object`, `java.lang.Error`, and `java.lang.String` cannot be resolved.
+- `javax.net.ssl.HostnameVerifier` and `javax.net.ssl.SSLSession` cannot be resolved.
+- ECJ reports implicit `Object()` is undefined.
+- The UI then displays a generic hint that Android framework classes are unavailable and asks for `/data/user/0/com.darknet.tool/cache/java-classpath/android.jar`.
+
+### Root cause confirmed in current source
+
+`JavaToSmaliCompiler.discoverClasspath(File)` only looks for a manually placed `<cacheDir>/java-classpath/android.jar` and optional adjacent JARs. The normal app install does not provision that file. When absent, `convert()` builds an ECJ command with no `-classpath` at all, so even core Java symbols are unresolved. This is not evidence that the SourceVersion shim failed; it is a separate compiler input/classpath defect.
+
+Caller: `DexEditorActivity` invokes `discoverClasspath(getCacheDir())` immediately before `convert()`. There is currently no SDK import/download/provisioning UI in this call path.
+
+### Required next implementation
+
+1. Provide a reliable, versioned Android platform stub JAR matching the app's chosen compile SDK (currently compileSdk 37). Prefer generating a compressed copy from the Android SDK platform already installed on the CI runner and packaging it as a generated app asset, then extracting it to the private cache on first use. Do not rely on the end user's having Android SDK files installed.
+2. Verify that the bundled platform JAR contains `java/lang/Object.class`, `java/lang/String.class`, `java/lang/Error.class`, `javax/net/ssl/HostnameVerifier.class`, and `javax/net/ssl/SSLSession.class`. Validate the archive and its pinned/build identity before use.
+3. In `discoverClasspath()`, provision/extract the bundled JAR atomically, validate it, and fail with a precise provisioning error rather than invoking ECJ with an empty classpath.
+4. Preserve optional dependency JAR support. Add a deliberate way to supply project dependency JARs; a platform `android.jar` alone does not contain app-specific classes.
+5. Investigate how the active DEX project's classes can be exposed as ECJ compile-time symbols. Do not pass raw DEX files as ECJ JARs. If conversion/stub generation is needed, implement and test it explicitly.
+6. Add tests for the five required platform classes, missing/corrupt asset, atomic extraction, a source using `javax.net.ssl`, and a source referencing an app/project class. Verify both full and lite APKs contain the generated compressed stub asset.
+7. Keep ECJ's `SourceVersion` Android shim and R8 keep rules unless a tested replacement makes them unnecessary.
+8. Rebuild, inspect APK asset contents, install on the user's device, and retest the exact `OfflineServer$2` conversion. CI success alone is not a device-runtime pass.
+
+### CI status at this handoff update
+
+- Workflow #45: success, commit `c52654ab61b736cfd1b12033dc1ea53f4792f1e3`; this validates build/tests and DEX packaging checks, not runtime compilation.
+- Workflow #46: in progress at the time of this update, triggered by the handoff-only commit `5a395a912e0c4b8e3a31a6d6e5b1351c3c5dc6e4`.
+- Do not report #46 or any later run as successful until its final conclusion is checked.
