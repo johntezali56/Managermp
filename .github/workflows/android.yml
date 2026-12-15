@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - feature/java-edit-compile-smali
+      - main
 
 permissions:
   contents: read
