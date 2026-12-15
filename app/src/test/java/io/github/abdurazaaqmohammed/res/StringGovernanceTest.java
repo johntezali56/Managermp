@@ -224,8 +224,6 @@ public class StringGovernanceTest {
         Set<String> unused = new HashSet<>(defaultKeys(res));
         unused.removeAll(refs);
         unused.removeAll(REFERENCE_ALLOWLIST);
-        System.out.println("StringGovernanceTest unused default string keys: "
-                + String.join(", ", unused.stream().sorted().toArray(String[]::new)));
         // Flavor-only keys referenced from app/src/full|lite are covered by the
         // app/src walk above; anything left here is genuinely dead weight.
         assertTrue("unreferenced default strings shipped to every user (delete them or "
