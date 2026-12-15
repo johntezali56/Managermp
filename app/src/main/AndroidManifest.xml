@@ -91,7 +91,12 @@
             android:supportsRtl="true"
            android:label="Darknet">
         <activity
-            android:theme="@style/Theme.MPManager.Splash"
+            android:theme="@style/Theme.MPManager.SplashActivity"
+            android:name="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
+            android:exported="false"
+            android:noHistory="true" />
+        <activity
+            android:theme="@style/Theme.MyApp.System"
             android:name="io.github.abdurazaaqmohammed.ui.main.MainActivity"
             android:launchMode="singleTop"
             android:alwaysRetainTaskState="true"
@@ -116,7 +121,7 @@
         -->
         <activity-alias
             android:name=".LauncherDefault"
-            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.MainActivity"
+            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
             android:label="Darknet"
             android:icon="@drawable/ic_darknet_launcher"
             android:enabled="true"
@@ -128,7 +133,7 @@
         </activity-alias>
         <activity-alias
             android:name=".LauncherCrimson"
-            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.MainActivity"
+            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
             android:label="Darknet"
             android:icon="@mipmap/ic_launcher_crimson"
             android:enabled="false"
@@ -140,7 +145,7 @@
         </activity-alias>
         <activity-alias
             android:name=".LauncherEmerald"
-            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.MainActivity"
+            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
             android:label="Darknet"
             android:icon="@mipmap/ic_launcher_emerald"
             android:enabled="false"
@@ -152,7 +157,7 @@
         </activity-alias>
         <activity-alias
             android:name=".LauncherAmber"
-            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.MainActivity"
+            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
             android:label="Darknet"
             android:icon="@mipmap/ic_launcher_amber"
             android:enabled="false"
@@ -164,7 +169,7 @@
         </activity-alias>
         <activity-alias
             android:name=".LauncherViolet"
-            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.MainActivity"
+            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
             android:label="Darknet"
             android:icon="@mipmap/ic_launcher_violet"
             android:enabled="false"
@@ -176,7 +181,7 @@
         </activity-alias>
         <activity-alias
             android:name=".LauncherMono"
-            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.MainActivity"
+            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
             android:label="Darknet"
             android:icon="@mipmap/ic_launcher_mono"
             android:enabled="false"

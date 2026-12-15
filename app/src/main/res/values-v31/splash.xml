@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.MPManager.Splash" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.MPManager.SplashActivity" parent="Theme.MyApp.Black">
+        <item name="android:windowSplashScreenBackground">@android:color/black</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/mp_splash_animated</item>
-        <item name="android:windowSplashScreenAnimationDuration">600</item>
+        <item name="android:windowSplashScreenAnimationDuration">300</item>
+        <item name="android:windowFullscreen">true</item>
     </style>
 </resources>
