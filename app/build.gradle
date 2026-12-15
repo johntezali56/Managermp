@@ -475,7 +475,7 @@ apply from: rootProject.file('gradle/release-optimization.gradle')
 // Bundle the compileSdk platform signatures for the on-device ECJ compiler.
 // The compressed asset is expanded atomically into cache/java-classpath/android.jar.
 def generatedJavaPlatformAssets = layout.buildDirectory.dir("generated/java-platform-assets")
-android.sourceSets.main.assets.srcDir(generatedJavaPlatformAssets)
+android.sourceSets.main.assets.srcDir(generatedJavaPlatformAssets.get().asFile)
 
 tasks.register("bundleJavaPlatformClasspath") {
     def platformJar = file("${android.sdkDirectory}/platforms/android-37/android.jar")
