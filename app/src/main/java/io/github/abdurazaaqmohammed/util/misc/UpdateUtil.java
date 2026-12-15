@@ -49,10 +49,10 @@ public class UpdateUtil {
     private static final Pattern VERSION_TAG =
             Pattern.compile("^v?(\\d+(?:\\.\\d+)*)$");
 
-    /** The app's own APK asset, e.g. MP-Manager.1.0.9.apk. */
-    private static final String APP_APK_PREFIX = "mp-manager.";
+    /** The app's own APK asset, e.g. Darknet.1.0.9.apk. */
+    private static final String APP_APK_PREFIX = "darknet-";
 
-    /** An MP-Manager release: newest first, tag, APK asset and changelog. */
+    /** An Darknet release: newest first, tag, APK asset and changelog. */
     private static final class AppRelease {
         String version;
         String apkName;
@@ -130,7 +130,7 @@ public class UpdateUtil {
                                             })
                                     .setNegativeButton("Go to GitHub Release", (dialog, which) -> context
                                             .startActivity(new Intent(Intent.ACTION_VIEW).setData(Uri.parse(
-                                                    "https://github.com/AbdurazaaqMohammed/MP-Manager/releases/tag/" + release.version))))
+                                                    "https://github.com/AbdurazaaqMohammed/Darknet/releases/tag/" + release.version))))
                                     .setNeutralButton(rss.getString(android.R.string.cancel), null).create();
                     alertDialog.setOnDismissListener(dialog -> prefs.edit()
                             .putString(PREF_LAST_VER_CHECKED, release.version).apply());
@@ -149,7 +149,7 @@ public class UpdateUtil {
 
     /**
      * Newest release that is actually the app: a version tag plus an
-     * MP-Manager.*.apk asset. The repo also hosts distribution releases
+     * Darknet.*.apk asset. The repo also hosts distribution releases
      * (tool-packs, native-tools) that share this API but are not app
      * updates, so they must not be offered as one.
      */
@@ -193,7 +193,7 @@ public class UpdateUtil {
 
     @NonNull
     private static HttpURLConnection getHttpURLConnection() throws IOException {
-        HttpURLConnection conn = (HttpURLConnection) new URL("https://api.github.com/repos/AbdurazaaqMohammed/MP-Manager/releases").openConnection();
+        HttpURLConnection conn = (HttpURLConnection) new URL("https://api.github.com/repos/AbdurazaaqMohammed/Darknet/releases").openConnection();
         conn.setRequestMethod("GET");
         conn.setRequestProperty("User-Agent",
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 Edg/128.0.0.0");
