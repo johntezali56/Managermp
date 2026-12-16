@@ -227,8 +227,15 @@ public final class FunctionDetailDialog {
                 });
             };
             decompileButton.setOnClickListener(v -> startDecompile.run());
+            // Prefer readable reconstructed C-like output when the real
+            // Ghidra decompiler is provisioned. The user can still switch to
+            // assembly or structural pseudocode from the tabs.
+            startDecompile.run();
+        } else {
+            // Do not open a function on raw machine instructions by default.
+            // On unsupported ABIs/files, show the readable structural view.
+            selectPseudo.run();
         }
-        selectDisasm.run();
 
         AlertDialog dialog = DialogUtil.showHorizontal(builder
                 .setView(root)
