@@ -1,0 +1,67 @@
+name: Fetch and inspect GoFile archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      gofile_url:
+        description: GoFile share URL
+        required: true
+        default: https://gofile.io/d/dQoBqLJa
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-and-inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Install archive tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
+      - name: Download archive from GoFile
+        env:
+          GOFILE_URL: ${{ inputs.gofile_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/gofile-download"
+          npx --yes gofile-dl -o "$RUNNER_TEMP/gofile-download" "$GOFILE_URL"
+          find "$RUNNER_TEMP/gofile-download" -type f -printf '%p\t%s bytes\n' | tee "$RUNNER_TEMP/downloaded-files.txt"
+          archive="$(find "$RUNNER_TEMP/gofile-download" -type f -iname 'ZIRU_27.rar' -print -quit)"
+          if [ -z "$archive" ]; then
+            echo "::error::ZIRU_27.rar was not found in the downloaded share."
+            exit 1
+          fi
+          size="$(stat -c '%s' "$archive")"
+          if [ "$size" -lt 4000000000 ]; then
+            echo "::error::Downloaded archive is smaller than the expected ~4.9 GB; refusing to treat it as complete."
+            exit 1
+          fi
+          echo "ARCHIVE_PATH=$archive" >> "$GITHUB_ENV"
+      - name: Validate and inventory RAR
+        run: |
+          set -euo pipefail
+          7z t "$ARCHIVE_PATH"
+          7z l -slt "$ARCHIVE_PATH" > "$RUNNER_TEMP/archive-manifest.txt"
+          {
+            echo "## GoFile archive verification"
+            echo
+            echo "- File: ZIRU_27.rar"
+            echo "- Size: $(stat -c '%s bytes' "$ARCHIVE_PATH")"
+            echo "- Integrity: 7z test passed"
+            echo
+            echo "### Archive inventory"
+            echo '~~~text'
+            sed -n '1,240p' "$RUNNER_TEMP/archive-manifest.txt"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload inspection manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: ziru-27-archive-manifest
+          path: |
+            ${{ runner.temp }}/archive-manifest.txt
+            ${{ runner.temp }}/downloaded-files.txt
+          if-no-files-found: error
+          retention-days: 7
