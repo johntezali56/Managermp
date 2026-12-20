@@ -3,6 +3,7 @@ package io.github.abdurazaaqmohammed.ui.main;
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.data.prefs.FolderPins;
 import io.github.abdurazaaqmohammed.data.prefs.ListPrefs;
+import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;
 import io.github.abdurazaaqmohammed.domain.files.ZipEntryInfo;
 import io.github.abdurazaaqmohammed.feature.apk.ApkIconHelper;
 import io.github.abdurazaaqmohammed.feature.apk.InstallUtil;
@@ -824,6 +825,8 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
         }
 
         rowStyle.apply(holder.fileNameView, holder.fileIconView);
+        holder.fileNameView.setMaxLines(UiPrefs.getMaxLines(context));
+        holder.fileNameView.setEllipsize(UiPrefs.getFilenameEllipsize(context));
         int iconSizePx = Math.round(30f * context.getResources().getDisplayMetrics().density);
         ViewGroup.LayoutParams iconLayout = holder.fileIconView.getLayoutParams();
         if (iconLayout != null) {
