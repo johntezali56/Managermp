@@ -3855,9 +3855,12 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="home">Home</string>
     <string name="settings_chip_performance">Performance</string>
     <string name="settings_chip_appearance">Appearance</string>
-    <string name="settings_chip_root_security">Root &amp; Security</string>
+    <string name="settings_chip_root">Root</string>
     <string name="settings_chip_files">Files</string>
     <string name="settings_chip_editor">Editor</string>
+    <string name="settings_chip_apk">APK</string>
+    <string name="settings_chip_network">Network</string>
+    <string name="settings_chip_system">System</string>
     <string name="settings_search_hint">Search settings (thumbnails, icons, AMOLED, root…)</string>
     <string name="thumbnail_engine_title">Thumbnails &amp; Scroll Engine</string>
     <string name="thumbnail_full">Full</string>
