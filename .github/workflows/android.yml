@@ -1,13 +1,14 @@
 # Build and validate Darknet debug variants and, when configured, the permanently signed release APK.
 # Signing material is decoded only inside the runner and is never committed.
 
-name: Build Darknet APKs
+name: Darknet Advance
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+      - feature/darknet-advance-ui
 
 permissions:
   contents: read
