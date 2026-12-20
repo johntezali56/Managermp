@@ -20,6 +20,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -38,6 +39,8 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.navigation.NavigationBarView;
@@ -100,6 +103,8 @@ public class MainSettingsActivity extends BaseActivity {
     private SettingsController.ViewFinder viewFinder;
 
     private ViewPager2 pager;
+    private ChipGroup categoryChips;
+    private final View[] sectionRoots = new View[PAGE_LAYOUTS.length];
     private BottomNavigationView nav;
     private NestedScrollView unifiedScroll;
     private LinearLayout unifiedSections;
@@ -141,9 +146,13 @@ public class MainSettingsActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
-        unifiedMode = prefs.getBoolean(PREF_UNIFIED_LAYOUT, false);
+        if (!prefs.getBoolean("darknet_advance_ui_v1", false)) {
+            prefs.edit().putBoolean(PREF_UNIFIED_LAYOUT, true)
+                    .putBoolean("darknet_advance_ui_v1", true).apply();
+        }
+        unifiedMode = prefs.getBoolean(PREF_UNIFIED_LAYOUT, true);
         touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
-        searchTopPaddingPx = Math.round(64 * getResources().getDisplayMetrics().density);
+        searchTopPaddingPx = Math.round(112 * getResources().getDisplayMetrics().density);
 
         // The content frame hosts the pages and, above them, the floating
         // search bar and the no-results overlay (present in both modes).
@@ -298,6 +307,7 @@ public class MainSettingsActivity extends BaseActivity {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
             View content = inflatePageContent(pageIndex);
+            sectionRoots[pageIndex] = section;
             section.addView(content, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             unifiedSections.addView(section, new LinearLayout.LayoutParams(
@@ -324,6 +334,7 @@ public class MainSettingsActivity extends BaseActivity {
             group.removeView(content);
             content.setLayoutParams(new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            applyCompactSettingsCards(content);
             return content;
         }
         return root;
@@ -358,6 +369,7 @@ public class MainSettingsActivity extends BaseActivity {
         if (inflated == null) {
             FrameLayout container = (FrameLayout) pages.get(index);
             inflated = getLayoutInflater().inflate(PAGE_LAYOUTS[index], container, false);
+            applyCompactSettingsCards(inflated);
             container.addView(inflated);
             inflatedPages[index] = inflated;
         }
@@ -462,13 +474,60 @@ public class MainSettingsActivity extends BaseActivity {
         pillParams.setMargins(sideMargin, topMargin, sideMargin, 0);
         contentFrame.addView(pill, pillParams);
 
+        HorizontalScrollView categoryScroll = new HorizontalScrollView(this);
+        categoryScroll.setHorizontalScrollBarEnabled(false);
+        categoryScroll.setFillViewport(false);
+        FrameLayout.LayoutParams categoryParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        categoryParams.gravity = Gravity.TOP;
+        categoryParams.setMargins(sideMargin, Math.round(62 * density), sideMargin, 0);
+        categoryScroll.setLayoutParams(categoryParams);
+        categoryChips = new ChipGroup(this);
+        categoryChips.setSingleSelection(true);
+        categoryChips.setSelectionRequired(false);
+        categoryChips.setChipSpacingHorizontal(Math.round(6 * density));
+        categoryChips.setChipSpacingVertical(0);
+        int chipBg = MaterialColors.getColor(this,
+                com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF303238);
+        int chipText = MaterialColors.getColor(this,
+                com.google.android.material.R.attr.colorOnSurface, 0xFFFFFFFF);
+        for (int i = 0; i < TAB_TITLE_RES.length; i++) {
+            final int index = i;
+            Chip chip = new Chip(this);
+            chip.setText(tabTitle(i));
+            chip.setCheckable(true);
+            chip.setClickable(true);
+            chip.setTextSize(12f);
+            chip.setChipCornerRadius(Math.round(20 * density));
+            chip.setChipBackgroundColor(ColorStateList.valueOf(chipBg));
+            chip.setTextColor(chipText);
+            chip.setOnClickListener(v -> {
+                if (categoryChips != null) categoryChips.check(chip.getId());
+                if (unifiedMode) {
+                    View section = sectionRoots[index];
+                    if (section != null && unifiedScroll != null) {
+                        unifiedScroll.smoothScrollTo(0, section.getTop());
+                    }
+                } else if (pager != null) {
+                    ensurePageAttached(index);
+                    pager.setCurrentItem(index, true);
+                }
+            });
+            categoryChips.addView(chip, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            if (i == DEFAULT_TAB) chip.setChecked(true);
+        }
+        categoryScroll.addView(categoryChips);
+        contentFrame.addView(categoryScroll, categoryParams);
+
         searchCard = pill.findViewById(R.id.settingsSearchCard);
         searchInput = pill.findViewById(R.id.settingsSearchInput);
         searchCount = pill.findViewById(R.id.settingsSearchCount);
         searchClear = pill.findViewById(R.id.settingsSearchClear);
 
         searchCard.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, orr, ob) -> {
-            int desired = v.getHeight() + topMargin + Math.round(8 * density);
+            int chipHeight = categoryScroll.getHeight() > 0 ? categoryScroll.getHeight() : Math.round(40 * density);
+            int desired = v.getHeight() + topMargin + chipHeight + Math.round(16 * density);
             if (desired > topMargin && desired != searchTopPaddingPx) {
                 searchTopPaddingPx = desired;
                 if (unifiedMode) {
@@ -486,6 +545,23 @@ public class MainSettingsActivity extends BaseActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         emptyParams.gravity = Gravity.CENTER;
         contentFrame.addView(searchEmpty, emptyParams);
+    }
+
+    private void applyCompactSettingsCards(@Nullable View root) {
+        if (root instanceof MaterialCardView card) {
+            int surface = MaterialColors.getColor(this,
+                    com.google.android.material.R.attr.colorSurface, 0xFF202124);
+            card.setCardElevation(0f);
+            card.setStrokeWidth(0);
+            card.setRadius(0f);
+            card.setCardBackgroundColor(surface);
+            card.setUseCompatPadding(false);
+        }
+        if (root instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                applyCompactSettingsCards(group.getChildAt(i));
+            }
+        }
     }
 
     private View makeNoResultsView() {
