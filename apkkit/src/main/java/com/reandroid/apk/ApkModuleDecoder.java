@@ -53,7 +53,8 @@ public abstract class ApkModuleDecoder extends ApkModuleCoder{
     public ApkModuleDecoder(ApkModule apkModule){
         super();
         this.apkModule = apkModule;
-        this.mDecodedPaths = new HashSet<>();
+        // Written concurrently by the root-file extraction workers.
+        this.mDecodedPaths = java.util.concurrent.ConcurrentHashMap.newKeySet();
         setApkLogger(apkModule.getApkLogger());
     }
     public final void decode(File mainDirectory) throws IOException{
@@ -96,6 +97,11 @@ public abstract class ApkModuleDecoder extends ApkModuleCoder{
                     }
                 }catch (IOException e){
                     failure.compareAndSet(null, e);
+                }catch (Throwable t){
+                    // RuntimeException / OutOfMemoryError used to vanish inside the
+                    // Future, so the decode "succeeded" with files missing.
+                    failure.compareAndSet(null, new IOException(
+                            "Failed to extract " + inputSource.getAlias() + ": " + t, t));
                 }
             };
             if(executor != null){
@@ -106,16 +112,22 @@ public abstract class ApkModuleDecoder extends ApkModuleCoder{
         }
         if(executor != null){
             executor.shutdown();
-            for(Future<?> future:futures){
-                try{
-                    future.get();
-                }catch (InterruptedException ie){
-                    Thread.currentThread().interrupt();
-                }catch (ExecutionException ee){
-                    if(ee.getCause() instanceof IOException){
-                        failure.compareAndSet(null, (IOException) ee.getCause());
+            try{
+                for(Future<?> future:futures){
+                    try{
+                        future.get();
+                    }catch (ExecutionException ee){
+                        Throwable cause = ee.getCause() != null ? ee.getCause() : ee;
+                        failure.compareAndSet(null, cause instanceof IOException
+                                ? (IOException) cause : new IOException(cause));
                     }
                 }
+            }catch (InterruptedException ie){
+                executor.shutdownNow();
+                Thread.currentThread().interrupt();
+                throw new java.io.InterruptedIOException("Root file extraction interrupted");
+            }finally{
+                executor.shutdownNow();
             }
         }
         IOException error = failure.get();
