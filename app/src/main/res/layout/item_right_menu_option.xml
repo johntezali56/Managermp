@@ -3,12 +3,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="8dp"
-    android:layout_marginEnd="8dp"
-    android:layout_marginTop="3dp"
-    android:layout_marginBottom="3dp"
-    app:cardBackgroundColor="?attr/colorSurfaceContainer"
-    app:cardCornerRadius="12dp"
+    android:layout_margin="0dp"
+    app:cardBackgroundColor="@android:color/transparent"
+    app:cardCornerRadius="0dp"
     app:cardElevation="0dp"
     app:strokeWidth="0dp">
 
@@ -17,20 +14,26 @@
         android:layout_height="wrap_content"
         android:background="?attr/selectableItemBackground"
         android:gravity="center_vertical"
-        android:minHeight="48dp"
+        android:minHeight="52dp"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="10dp"
-        android:paddingBottom="8dp">
+        android:paddingStart="16dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="4dp">
 
-        <ImageView
-            android:id="@+id/rightOptionIcon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+        <FrameLayout
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:layout_marginEnd="14dp"
-            android:importantForAccessibility="no"
-            app:tint="?attr/colorPrimary" />
+            android:background="?attr/colorSurfaceContainerHigh">
+
+            <ImageView
+                android:id="@+id/rightOptionIcon"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
 
         <io.github.abdurazaaqmohammed.ui.common.views.MarqueeTextView
             android:id="@+id/rightOptionText"
@@ -53,32 +56,32 @@
 
         <ImageButton
             android:id="@+id/rightOptionCloseButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/close"
-            android:padding="12dp"
+            android:padding="10dp"
             android:src="@drawable/close_24px"
             android:visibility="gone"
             app:tint="?attr/colorOnSurfaceVariant" />
 
         <ImageButton
             android:id="@+id/rightOptionHideButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/hide"
-            android:padding="12dp"
+            android:padding="10dp"
             android:src="@drawable/visibility_off_24px"
             android:visibility="gone"
             app:tint="?attr/colorOnSurfaceVariant" />
 
         <ImageView
             android:id="@+id/rightOptionDragHandle"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="4dp"
-            android:padding="12dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="2dp"
+            android:padding="10dp"
             android:contentDescription="@string/drag_to_reorder"
             android:src="@drawable/drag_handle_24px"
             android:visibility="gone"

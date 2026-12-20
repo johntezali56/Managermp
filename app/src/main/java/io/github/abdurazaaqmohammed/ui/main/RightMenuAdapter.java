@@ -21,9 +21,7 @@ import androidx.core.widget.ImageViewCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.checkbox.MaterialCheckBox;
-import com.google.android.material.color.MaterialColors;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -38,7 +36,6 @@ import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
 import io.github.abdurazaaqmohammed.feature.files.RightMenuOrder;
 import io.github.abdurazaaqmohammed.ui.common.util.MarqueeTextHelper;
-import io.github.abdurazaaqmohammed.util.misc.ColorUtil;
 
 /**
  * Right (more-options) drawer adapter matching {@link SidebarAdapter}'s Material 3
@@ -547,12 +544,15 @@ public class RightMenuAdapter extends RecyclerView.Adapter<RightMenuAdapter.View
         TypedValue primaryValue = new TypedValue();
         Resources.Theme theme = context.getTheme();
         theme.resolveAttribute(android.R.attr.colorPrimary, primaryValue, true);
-        ImageViewCompat.setImageTintList(holder.optionIcon, ColorStateList.valueOf(primaryValue.data));
-        Drawable drawable = holder.optionIcon.getDrawable();
-        if (drawable != null) {
-            drawable = drawable.mutate();
-            ColorUtil.changeImageColor(drawable, primaryValue.data);
-            holder.optionIcon.setImageDrawable(drawable);
+        if (!hidden && isOpenManagerIcon(entry.icon)) {
+            // Keep the OpenManager multi-colour vector artwork intact.
+            ImageViewCompat.setImageTintList(holder.optionIcon, null);
+        } else {
+            ImageViewCompat.setImageTintList(holder.optionIcon, ColorStateList.valueOf(primaryValue.data));
+            Drawable drawable = holder.optionIcon.getDrawable();
+            if (drawable != null) {
+                holder.optionIcon.setImageDrawable(drawable.mutate());
+            }
         }
 
         holder.optionIcon.setEnabled(!hidden);
@@ -561,12 +561,6 @@ public class RightMenuAdapter extends RecyclerView.Adapter<RightMenuAdapter.View
         holder.optionText.setEnabled(!hidden);
         holder.optionText.setAlpha(hidden ? 0.55f : 1f);
         holder.itemView.setAlpha(hidden ? 0.7f : 1f);
-
-        int surfaceColor = MaterialColors.getColor(
-                holder.itemView, com.google.android.material.R.attr.colorSurfaceContainer, Color.TRANSPARENT);
-        if (holder.itemView instanceof MaterialCardView card) {
-            card.setCardBackgroundColor(surfaceColor);
-        }
 
         holder.checkbox.setOnCheckedChangeListener(null);
         if (organizeMode && entry.type == EntryType.ITEM) {
@@ -619,6 +613,12 @@ public class RightMenuAdapter extends RecyclerView.Adapter<RightMenuAdapter.View
                 });
             }
         }
+    }
+
+    private static boolean isOpenManagerIcon(int icon) {
+        return icon == R.drawable.om_texteditor
+                || icon == R.drawable.om_androiddata
+                || icon == R.drawable.om_root;
     }
 
     public static final class ViewHolder extends RecyclerView.ViewHolder {

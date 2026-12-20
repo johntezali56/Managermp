@@ -263,7 +263,7 @@ public final class RightMenuOrder {
             case SEARCH:
             case XML_SEARCH: return R.drawable.baseline_search_24;
             case BATCH_REPLACE: return R.drawable.ic_search_replace;
-            case AXML_REPLACE: return R.drawable.code_24px;
+            case AXML_REPLACE: return R.drawable.om_texteditor;
             case SEARCH_RESULTS: return R.drawable.ic_eye_mt;
             case CLEAR_SEARCH: return R.drawable.close_24px;
             case MINIMIZED_PROCESSES: return R.drawable.ic_arrow_up_mt;
@@ -273,11 +273,11 @@ public final class RightMenuOrder {
             case COMPARE_FOLDERS: return R.drawable.baseline_compare_24;
             case SHOW_SYSTEM_HIDDEN:
             case SHOW_MANUAL_HIDDEN: return R.drawable.visibility_off_24px;
-            case SHOW_FOLDER_SIZE: return R.drawable.folder_24px;
+            case SHOW_FOLDER_SIZE: return R.drawable.om_androiddata;
             case ADD_BOOKMARK: return R.drawable.baseline_bookmark_24;
             case SET_AS_HOME: return R.drawable.baseline_home_24;
             case SWAP_PANES: return R.drawable.baseline_swap_horiz_24;
-            case PREFERENCES: return R.drawable.baseline_settings_24;
+            case PREFERENCES: return R.drawable.om_root;
             case EXIT: return R.drawable.baseline_exit_to_app_24;
             default: return R.drawable.baseline_info_24;
         }
