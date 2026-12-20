@@ -233,7 +233,7 @@ public class SettingsController {
     }
 
     public void attach(ViewFinder settingsDialog) {
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 6; i++) {
             attachPage(i, settingsDialog);
         }
     }
@@ -247,6 +247,7 @@ public class SettingsController {
             case 2 -> bindGeneralPage(pageRoot, settings);
             case 3 -> bindBehaviorPage(pageRoot, settings);
             case 4 -> bindOtherPage(pageRoot, settings);
+            case 5 -> bindAppearancePage(pageRoot, settings);
         }
     }
 
@@ -260,44 +261,6 @@ public class SettingsController {
     }
 
     private void bindGeneralPage(ViewFinder settingsDialog, SharedPreferences settings) {
-        // Accent color (follow material color / presets / custom picker).
-        View accentRow = settingsDialog.findViewById(R.id.accentColorRow);
-        TextView accentValue = settingsDialog.findViewById(R.id.accentColorValue);
-        View.OnClickListener accentClick = v ->
-                ThemeDialogs.showAccentChooser(activity);
-        if (accentRow != null) accentRow.setOnClickListener(accentClick);
-        if (accentValue != null) {
-            Runnable refreshAccent = () -> {
-                String mode = null;
-                try {
-                    mode = PreferenceManager.getDefaultSharedPreferences(activity)
-                            .getString(ThemeRegistry.ACCENT_PREF_KEY, null);
-                } catch (Exception ignored) {
-                }
-                String text;
-                if (mode == null || mode.isEmpty()) {
-                    text = activity.getString(R.string.accent_follow_material);
-                } else if ("custom".equals(mode)) {
-                    int color = PreferenceManager.getDefaultSharedPreferences(activity)
-                            .getInt(ThemeRegistry.ACCENT_CUSTOM_PREF_KEY, 0);
-                    text = activity.getString(R.string.accent_custom_value,
-                            String.format("#%06X", color & 0xFFFFFF));
-                } else if (mode.startsWith("preset:")) {
-                    text = mode.substring("preset:".length());
-                } else {
-                    text = mode;
-                }
-                accentValue.setText(text);
-            };
-            refreshAccent.run();
-            if (accentRow != null) {
-                accentRow.setOnLongClickListener(v -> {
-                    refreshAccent.run();
-                    return true;
-                });
-            }
-        }
-
         MaterialButtonToggleGroup themeButtons = settingsDialog.findViewById(R.id.themeToggleGroup);
         String currentThemeId = ThemeRegistry.getCurrentId(activity);
         MaterialButton installedThemes = settingsDialog.findViewById(R.id.installedThemesButton);
@@ -378,6 +341,46 @@ public class SettingsController {
             }
         });
 
+    }
+
+    private void bindAppearancePage(ViewFinder settingsDialog, SharedPreferences settings) {
+        // Accent color (follow material color / presets / custom picker).
+        View accentRow = settingsDialog.findViewById(R.id.accentColorRow);
+        TextView accentValue = settingsDialog.findViewById(R.id.accentColorValue);
+        View.OnClickListener accentClick = v ->
+                ThemeDialogs.showAccentChooser(activity);
+        if (accentRow != null) accentRow.setOnClickListener(accentClick);
+        if (accentValue != null) {
+            Runnable refreshAccent = () -> {
+                String mode = null;
+                try {
+                    mode = PreferenceManager.getDefaultSharedPreferences(activity)
+                            .getString(ThemeRegistry.ACCENT_PREF_KEY, null);
+                } catch (Exception ignored) {
+                }
+                String text;
+                if (mode == null || mode.isEmpty()) {
+                    text = activity.getString(R.string.accent_follow_material);
+                } else if ("custom".equals(mode)) {
+                    int color = PreferenceManager.getDefaultSharedPreferences(activity)
+                            .getInt(ThemeRegistry.ACCENT_CUSTOM_PREF_KEY, 0);
+                    text = activity.getString(R.string.accent_custom_value,
+                            String.format("#%06X", color & 0xFFFFFF));
+                } else if (mode.startsWith("preset:")) {
+                    text = mode.substring("preset:".length());
+                } else {
+                    text = mode;
+                }
+                accentValue.setText(text);
+            };
+            refreshAccent.run();
+            if (accentRow != null) {
+                accentRow.setOnLongClickListener(v -> {
+                    refreshAccent.run();
+                    return true;
+                });
+            }
+        }
         setupAppearanceSettings(settingsDialog, settings);
         setupPaneHighlightSettings(settingsDialog, settings);
         setupFontSettings(settingsDialog, settings);
