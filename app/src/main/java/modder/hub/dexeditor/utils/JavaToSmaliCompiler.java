@@ -176,8 +176,18 @@ public final class JavaToSmaliCompiler {
         // identity is preserved. This does not touch project DEX-to-JAR creation.
         remapCompiledClasses(classOutput, sourceLayout.sourceInternalName, internalName);
 
+        // R8/D8 rejects a directory as an input ("Unsupported source file type"),
+        // so hand it the individual .class files.
+        List<File> classFiles = new ArrayList<>();
+        collectClassFiles(classOutput, classFiles);
+        if (classFiles.isEmpty()) {
+            deleteRecursively(workspace);
+            throw new IllegalStateException("The Java compiler produced no class files.");
+        }
+        List<java.nio.file.Path> programPaths = new ArrayList<>(classFiles.size());
+        for (File classFile : classFiles) programPaths.add(classFile.toPath());
         D8Command.Builder d8 = D8Command.builder()
-                .addProgramFiles(classOutput.toPath())
+                .addProgramFiles(programPaths)
                 .setMinApiLevel(MIN_ANDROID_API)
                 .setOutput(dexOutput.toPath(), OutputMode.DexIndexed);
         if (androidJar != null && androidJar.isFile()) {
@@ -190,7 +200,11 @@ public final class JavaToSmaliCompiler {
                 }
             }
         }
-        if (projectClasses != null) d8.addLibraryFiles(projectClasses.toPath());
+        if (projectClasses != null) {
+            List<File> libraryFiles = new ArrayList<>();
+            collectLibraryFiles(projectClasses, libraryFiles);
+            for (File libraryFile : libraryFiles) d8.addLibraryFiles(libraryFile.toPath());
+        }
         try {
             D8.run(d8.build());
         } catch (Throwable error) {
@@ -274,6 +288,23 @@ public final class JavaToSmaliCompiler {
         }
         copyDirectory(remappedRoot, classOutput);
         deleteRecursively(remappedRoot);
+    }
+
+    /** Jars and .class files under {@code root}; D8 does not accept directories as library input. */
+    private static void collectLibraryFiles(File root, List<File> result) {
+        if (root.isFile()) {
+            result.add(root);
+            return;
+        }
+        File[] children = root.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            if (child.isDirectory()) collectLibraryFiles(child, result);
+            else {
+                String name = child.getName();
+                if (name.endsWith(".jar") || name.endsWith(".class")) result.add(child);
+            }
+        }
     }
 
     private static void collectClassFiles(File root, List<File> result) {
