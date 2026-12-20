@@ -113,7 +113,6 @@
     <string name="back">后退</string>
     <string name="forward">前进</string>
     <string name="sync">将选定窗格同步到未选定窗格</string>
-    <string name="parent_dir">父目录</string>
     <string name="current_folder_path">当前文件夹路径</string>
     <string name="more">更多</string>
     <string name="bookmarks">书签</string>
@@ -3440,7 +3439,6 @@ Layout Inspector
     <string name="settings_section_backup_about">备份、存储 &amp; 关于</string>
     <string name="settings_card_file_menu_sidebar">文件菜单 &amp; 侧边栏</string>
     <string name="settings_card_apk_install">APK &amp; 安装</string>
-    <string name="search_settings">搜索设置…</string>
     <string name="settings_no_results">未找到匹配的设置</string>
     <string name="settings_layout">设置布局</string>
     <string name="settings_layout_unified">单一合并页面</string>

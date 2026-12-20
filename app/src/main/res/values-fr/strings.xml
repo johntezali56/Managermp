@@ -12,7 +12,6 @@
     <string name="search">Rechercher</string>
     <string name="newFileOrFolder">Nouveau fichier ou dossier</string>
     <string name="sync">Synchroniser les panneaux</string>
-    <string name="parent_dir">Dossier parent</string>
     <string name="compile">Compiler</string>
     <string name="delete">Supprimer</string>
     <string name="share">Partager</string>

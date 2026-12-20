@@ -12,7 +12,6 @@
     <string name="search">검색</string>
     <string name="newFileOrFolder">새 파일 또는 폴더</string>
     <string name="sync">창 동기화</string>
-    <string name="parent_dir">상위 폴더</string>
     <string name="compile">컴파일</string>
     <string name="delete">삭제</string>
     <string name="share">공유</string>

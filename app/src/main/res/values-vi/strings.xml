@@ -119,7 +119,6 @@
     <string name="back">Quay lại</string>
     <string name="forward">Tiến tới</string>
     <string name="sync">Đồng bộ khung đã chọn sang khung chưa chọn</string>
-    <string name="parent_dir">Thư mục cha</string>
     <string name="current_folder_path">Đường dẫn thư mục hiện tại</string>
     <string name="more">Thêm</string>
     <string name="bookmarks">Dấu trang</string>
@@ -2783,7 +2782,6 @@
     <string name="right_menu_section_app">Ứng dụng</string>
     <string name="right_menu_section_search">Tìm kiếm &amp; Lọc</string>
     <string name="right_menu_section_view">Xem &amp; Hiển thị</string>
-    <string name="search_settings">Cài đặt tìm kiếm…</string>
     <string name="select_copy_text">Chọn và sao chép văn bản</string>
     <string name="selection_action_exit">Thoát khỏi lựa chọn</string>
     <string name="selection_action_help">Trợ giúp lựa chọn</string>

@@ -83,7 +83,6 @@
     <string name="back">Atrás</string>
     <string name="forward">Adelante</string>
     <string name="sync">Sincronizar panel seleccionado con el no seleccionado</string>
-    <string name="parent_dir">Directorio principal</string>
     <string name="current_folder_path">Ruta de la carpeta actual</string>
     <string name="more">Más</string>
     <string name="bookmarks">Marcadores</string>

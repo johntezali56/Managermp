@@ -794,7 +794,6 @@
     <string name="package_copied">คัดลอกแพ็กเกจแล้ว</string>
     <string name="package_label">แพ็กเกจ</string>
     <string name="parent">รายการหลัก</string>
-    <string name="parent_dir">ไดเรกทอรีหลัก</string>
     <string name="paste_from">วางจาก</string>
     <string name="paste_style">วางสไตล์</string>
     <string name="path">เส้นทาง</string>

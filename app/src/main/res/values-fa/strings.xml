@@ -1526,7 +1526,6 @@
     <string name="pane_highlight_animate">تحرک برجسته‌سازی پنجره</string>
     <string name="pane_highlight_style">برجسته‌سازی پنجره فعال</string>
     <string name="parent">والد</string>
-    <string name="parent_dir">شاخه والد</string>
     <string name="partition_action_dialog_title">پارتیشن: %1$s</string>
 
     <string name="partition_copy_btn">ذخیره نسخه (.img)</string>

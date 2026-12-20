@@ -83,7 +83,6 @@
     <string name="back">Назад</string>
     <string name="forward">Вперёд</string>
     <string name="sync">Синхронизировать выбранную панель с невыбранной</string>
-    <string name="parent_dir">Родительский каталог</string>
     <string name="current_folder_path">Путь к текущей папке</string>
     <string name="more">Ещё</string>
     <string name="bookmarks">Закладки</string>

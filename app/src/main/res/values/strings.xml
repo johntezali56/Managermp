@@ -160,7 +160,6 @@
     <string name="back">Back</string>
     <string name="forward">Forward</string>
     <string name="sync">Sync selected pane to unselected pane</string>
-    <string name="parent_dir">Parent directory</string>
     <string name="current_folder_path">Current Folder Path</string>
     <string name="more">More</string>
     <string name="bookmarks">Bookmarks</string>
@@ -3586,7 +3585,6 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="settings_section_backup_about">Backup, Storage &amp; About</string>
     <string name="settings_card_file_menu_sidebar">File menu &amp; sidebar</string>
     <string name="settings_card_apk_install">APK &amp; Installation</string>
-    <string name="search_settings">Search settings…</string>
     <string name="settings_no_results">No matching settings found</string>
     <string name="settings_layout">Settings layout</string>
     <string name="settings_layout_unified">Single unified page</string>

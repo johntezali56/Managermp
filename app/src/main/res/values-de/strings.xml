@@ -12,7 +12,6 @@
     <string name="search">Suchen</string>
     <string name="newFileOrFolder">Neue Datei oder neuer Ordner</string>
     <string name="sync">Pane ausrichten</string>
-    <string name="parent_dir">Übergeordnetes Verzeichnis</string>
     <string name="compile">Kompilieren</string>
     <string name="delete">Löschen</string>
     <string name="share">Teilen</string>

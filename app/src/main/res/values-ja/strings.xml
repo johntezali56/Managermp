@@ -12,7 +12,6 @@
     <string name="search">検索</string>
     <string name="newFileOrFolder">新しいファイルまたはフォルダー</string>
     <string name="sync">ペインを同期</string>
-    <string name="parent_dir">親フォルダー</string>
     <string name="compile">コンパイル</string>
     <string name="delete">削除</string>
     <string name="share">共有</string>

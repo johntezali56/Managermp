@@ -105,7 +105,6 @@
     <string name="back">للخلف</string>
     <string name="forward">للأمام</string>
     <string name="sync">مزامنة الجزء المحدد مع الجزء غير المحدد</string>
-    <string name="parent_dir">المجلد الأب</string>
     <string name="current_folder_path">مسار المجلد الحالي</string>
     <string name="more">المزيد</string>
     <string name="bookmarks">الإشارات المرجعية</string>
@@ -3039,7 +3038,6 @@
     <string name="perm_desc_hardware">يصرّح بمتطلب عتاد في الجهاز أو يصل إليه.</string>
     <string name="perm_desc_declared_by_apk">إذن داخلي مُعرّف بواسطة هذا الـ APK لحماية مكوناته الخاصة.</string>
     <string name="perm_desc_custom_fallback">إذن مخصّص مُعرّف بواسطة تطبيق أو مكتبة SDK أو الشركة المصنعة.</string>
-    <string name="search_settings">ابحث في الإعدادات…</string>
     <string name="settings_no_results">لا توجد إعدادات مطابقة</string>
     <string name="settings_layout">تخطيط الإعدادات</string>
     <string name="settings_layout_unified">صفحة موحدة واحدة</string>

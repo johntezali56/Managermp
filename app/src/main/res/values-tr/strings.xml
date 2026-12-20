@@ -120,7 +120,6 @@
     <string name="back">Geri</string>
     <string name="forward">İleri</string>
     <string name="sync">Seçili bölmeyi seçili olmayan bölmeyle eşitle</string>
-    <string name="parent_dir">Üst dizin</string>
     <string name="current_folder_path">Geçerli Klasör Yolu</string>
     <string name="more">Daha fazla</string>
     <string name="bookmarks">Yer İmleri</string>
