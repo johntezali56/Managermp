@@ -103,12 +103,13 @@ public class MainSettingsActivity extends BaseActivity {
             R.string.settings_chip_performance, R.string.settings_chip_appearance,
             R.string.settings_chip_root, R.string.settings_chip_files,
             R.string.settings_chip_editor, R.string.settings_chip_apk,
-            R.string.settings_chip_network, R.string.settings_chip_system};
-    private static final int[] CATEGORY_CHIP_PAGE_INDEX = {5, 5, 1, 0, 5, 0, 4, 2};
+            R.string.settings_chip_network, R.string.settings_chip_system,
+            R.string.settings_chip_icons};
+    private static final int[] CATEGORY_CHIP_PAGE_INDEX = {5, 5, 1, 0, 5, 0, 4, 2, 5};
     private static final int[] CATEGORY_CHIP_TARGET_IDS = {
             R.id.sectionPerformanceCard, R.id.sectionThemeCard, R.id.sectionRootCard,
             R.id.sectionFoldersCard, R.id.sectionAppearanceCard, R.id.sectionFileOpsCard,
-            View.NO_ID, R.id.sectionLayoutCard};
+            View.NO_ID, R.id.sectionLayoutCard, R.id.iconStyleRows};
 
     private boolean unifiedMode;
     private SettingsController controller;
