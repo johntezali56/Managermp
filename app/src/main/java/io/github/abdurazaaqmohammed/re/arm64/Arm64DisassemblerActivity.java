@@ -231,6 +231,8 @@ public class Arm64DisassemblerActivity extends BaseActivity {
     private boolean backupOriginalRequested = false;
     private int parkedSelectedTab = 0;
     private ElfParser.Section[] elfSections;
+    /** PT_LOAD segments as {vaddr, fileOffset, fileSize}; used to resolve values/strings in notes. */
+    private volatile long[][] loadSegments = new long[0][];
     private final TreeMap<Long, Arm64Function> functionVaddrMap = new TreeMap<>();
 
     // ELF Tree Tab
@@ -1096,6 +1098,11 @@ public class Arm64DisassemblerActivity extends BaseActivity {
                 ElfParser.ProgramHeader[] phs = elf.segments();
                 List<long[]> execSegments = new ArrayList<>();
                 if (phs != null) {
+                    List<long[]> loads = new ArrayList<>();
+                    for (ElfParser.ProgramHeader ph : phs) {
+                        if (ph.type == 1 && ph.filesz > 0) loads.add(new long[]{ph.vaddr, ph.offset, ph.filesz});
+                    }
+                    loadSegments = loads.toArray(new long[0][]);
                     for (ElfParser.ProgramHeader ph : phs) {
                         if (ph.type == 1 && (ph.flags & 1) != 0 && ph.filesz > 0) {
                             execSegments.add(new long[]{ph.offset, ph.vaddr, ph.filesz});
@@ -1814,6 +1821,8 @@ public class Arm64DisassemblerActivity extends BaseActivity {
             i += step;
         }
         consumedOut[0] = i;
+        // Resolve constants, addresses and strings into short notes shown beside the operands.
+        InstructionValueAnnotator.annotate(instrs, isArm64, new ElfLoadMemory(raf, loadSegments));
         return instrs;
     }
 
@@ -2375,6 +2384,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
                     : String.format(Locale.ROOT, ".inst 0x%08X", inst.opcode);
         }
         inst.isModified = modified;
+        inst.note = null; // the old note described the previous bytes
     }
 
     private void updateSaveButtonUi() {
@@ -2973,6 +2983,9 @@ public class Arm64DisassemblerActivity extends BaseActivity {
             if (branchTarget > 0 && symbolAddressMap.containsKey(lookupTarget)) {
                 String symName = symbolAddressMap.get(lookupTarget);
                 operands += "  <" + symName + ">";
+            }
+            if (inst.note != null) {
+                operands += "   ; " + inst.note;
             }
             holder.tvAsm.setText(operands);
 

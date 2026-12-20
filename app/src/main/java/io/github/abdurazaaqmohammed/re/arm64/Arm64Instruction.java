@@ -12,6 +12,8 @@ public class Arm64Instruction {
     public String fullAsm;
     public boolean isModified;
     public boolean isThumb;
+    /** Optional readable hint (resolved constants, strings, addresses) shown after the operands. */
+    public String note;
 
     public String getHexBytes() {
         if (rawBytes == null || rawBytes.length < 2) return "?? ?? ?? ??";
