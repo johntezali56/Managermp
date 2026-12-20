@@ -280,6 +280,9 @@ public class MainSettingsActivity extends BaseActivity {
                 syncingFromPager = true;
                 nav.getMenu().getItem(position).setChecked(true);
                 syncingFromPager = false;
+                if (categoryChips != null && position < categoryChips.getChildCount()) {
+                    categoryChips.check(categoryChips.getChildAt(position).getId());
+                }
                 refreshSearchEmptyVisibility();
             }
         });
@@ -494,13 +497,22 @@ public class MainSettingsActivity extends BaseActivity {
         for (int i = 0; i < TAB_TITLE_RES.length; i++) {
             final int index = i;
             Chip chip = new Chip(this);
+            chip.setId(View.generateViewId());
             chip.setText(tabTitle(i));
             chip.setCheckable(true);
             chip.setClickable(true);
             chip.setTextSize(12f);
             chip.setChipCornerRadius(Math.round(20 * density));
-            chip.setChipBackgroundColor(ColorStateList.valueOf(chipBg));
-            chip.setTextColor(chipText);
+            int chipCheckedBg = MaterialColors.getColor(this,
+                    com.google.android.material.R.attr.colorPrimaryContainer, chipBg);
+            int chipCheckedText = MaterialColors.getColor(this,
+                    com.google.android.material.R.attr.colorOnPrimaryContainer, chipText);
+            chip.setChipBackgroundColor(new ColorStateList(
+                    new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
+                    new int[]{chipCheckedBg, chipBg}));
+            chip.setTextColor(new ColorStateList(
+                    new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
+                    new int[]{chipCheckedText, chipText}));
             chip.setOnClickListener(v -> {
                 if (categoryChips != null) categoryChips.check(chip.getId());
                 if (unifiedMode) {
