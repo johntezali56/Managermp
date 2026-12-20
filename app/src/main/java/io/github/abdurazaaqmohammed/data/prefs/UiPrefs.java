@@ -2,6 +2,7 @@ package io.github.abdurazaaqmohammed.data.prefs;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.text.TextUtils;
 import android.os.Environment;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
@@ -85,6 +86,15 @@ public final class UiPrefs {
         } catch (Exception e) {
             return 2;
         }
+    }
+
+    public static TextUtils.TruncateAt getFilenameEllipsize(Context context) {
+        String value = PreferenceManager.getDefaultSharedPreferences(context)
+                .getString("filename_ellipsize", "end");
+        if ("none".equals(value)) return null;
+        if ("start".equals(value)) return TextUtils.TruncateAt.START;
+        if ("middle".equals(value)) return TextUtils.TruncateAt.MIDDLE;
+        return TextUtils.TruncateAt.END;
     }
 
     public static String getDatePattern(Context context) {
