@@ -1,0 +1,106 @@
+name: Build OpenManager-Darknet with Darknet signing key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, sign, and verify OpenManager-Darknet
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out OpenManager-Darknet feature branch
+        uses: actions/checkout@v4
+        with:
+          repository: johntezali56/OpenManager-Darknet
+          ref: feature/native-elf-analysis
+          path: OpenManager-Darknet
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Rust for Android native components
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
+
+      - name: Grant Gradle wrapper execute permission
+        working-directory: OpenManager-Darknet
+        run: chmod +x gradlew
+
+      - name: Decode and validate existing Darknet signing key
+        env:
+          DARKNET_KEYSTORE_BASE64: ${{ secrets.DARKNET_KEYSTORE_BASE64 }}
+          DARKNET_KEYSTORE_PASSWORD: ${{ secrets.DARKNET_KEYSTORE_PASSWORD }}
+          DARKNET_KEY_ALIAS: ${{ secrets.DARKNET_KEY_ALIAS }}
+          DARKNET_KEY_PASSWORD: ${{ secrets.DARKNET_KEY_PASSWORD }}
+        working-directory: OpenManager-Darknet
+        run: |
+          set -euo pipefail
+          test -n "$DARKNET_KEYSTORE_BASE64" || { echo "::error::Missing DARKNET_KEYSTORE_BASE64"; exit 1; }
+          test -n "$DARKNET_KEYSTORE_PASSWORD" || { echo "::error::Missing DARKNET_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$DARKNET_KEY_ALIAS" || { echo "::error::Missing DARKNET_KEY_ALIAS"; exit 1; }
+          test -n "$DARKNET_KEY_PASSWORD" || { echo "::error::Missing DARKNET_KEY_PASSWORD"; exit 1; }
+          printf '%s' "$DARKNET_KEYSTORE_BASE64" | base64 --decode > release.keystore
+          test -s release.keystore
+          keytool -list -keystore release.keystore \
+            -storepass "$DARKNET_KEYSTORE_PASSWORD" \
+            -alias "$DARKNET_KEY_ALIAS" >/dev/null
+          chmod 600 release.keystore
+          echo "Existing signing keystore decoded and alias validated."
+
+      - name: Run unit tests
+        working-directory: OpenManager-Darknet
+        run: ./gradlew --no-daemon testDebugUnitTest --stacktrace
+
+      - name: Build signed release APK
+        working-directory: OpenManager-Darknet
+        env:
+          STORE_FILE: release.keystore
+          STORE_PASSWORD: ${{ secrets.DARKNET_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.DARKNET_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.DARKNET_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease --stacktrace
+
+      - name: Verify APK signature and match it to the existing keystore
+        working-directory: OpenManager-Darknet
+        env:
+          DARKNET_KEYSTORE_PASSWORD: ${{ secrets.DARKNET_KEYSTORE_PASSWORD }}
+          DARKNET_KEY_ALIAS: ${{ secrets.DARKNET_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee release-signature.txt
+          KEY_CERT_SHA="$(keytool -exportcert -keystore release.keystore \
+            -storepass "$DARKNET_KEYSTORE_PASSWORD" -alias "$DARKNET_KEY_ALIAS" \
+            | sha256sum | awk '{print tolower($1)}')"
+          APK_CERT_SHA="$(sed -n 's/.*certificate SHA-256 digest: //p' release-signature.txt | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          test -n "$APK_CERT_SHA"
+          test "$KEY_CERT_SHA" = "$APK_CERT_SHA" || {
+            echo "::error::APK certificate does not match the configured Darknet keystore."
+            exit 1
+          }
+          echo "APK signature verified; certificate matches the existing Darknet key."
+          sha256sum "$APK" > SHA256SUMS.txt
+
+      - name: Upload signed APK and verification reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenManager-Darknet-signed-release
+          path: |
+            OpenManager-Darknet/app/build/outputs/apk/release/app-release.apk
+            OpenManager-Darknet/SHA256SUMS.txt
+            OpenManager-Darknet/release-signature.txt
+          if-no-files-found: error
+          retention-days: 30
