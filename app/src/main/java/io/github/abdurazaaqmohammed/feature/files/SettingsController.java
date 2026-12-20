@@ -1346,7 +1346,7 @@ public class SettingsController {
             linesLabel.setText(activity.getString(R.string.filename_max_lines, ln));
             pvName.setTextSize(UiPrefs.nameSize(sc));
             pvName.setMaxLines(ln);
-            pvName.setEllipsize(TextUtils.TruncateAt.END);
+            pvName.setEllipsize(UiPrefs.getFilenameEllipsize(activity));
             pvDate.setTextSize(UiPrefs.dateSize(sc));
             String pattern = dateTv.getText() != null ? dateTv.getText().toString() : "";
             String dateText;
@@ -1419,6 +1419,27 @@ public class SettingsController {
             }
             folderAnimTv.setOnItemClickListener((p, v, pos, id) ->
                     settings.edit().putString(UiPrefs.FOLDER_ANIM_KEY, animValues[pos]).apply());
+        }
+
+        AutoCompleteTextView ellipsizeTv = root.findViewById(R.id.filenameEllipsizeTv);
+        if (ellipsizeTv != null) {
+            String[] ellipsizeValues = {"end", "middle", "start", "none"};
+            String[] ellipsizeLabels = {
+                    activity.getString(R.string.filename_ellipsize_end),
+                    activity.getString(R.string.filename_ellipsize_middle),
+                    activity.getString(R.string.filename_ellipsize_start),
+                    activity.getString(R.string.filename_ellipsize_none)};
+            ellipsizeTv.setAdapter(dropdownAdapter(ellipsizeLabels));
+            String current = settings.getString("filename_ellipsize", "end");
+            int selected = 0;
+            for (int i = 0; i < ellipsizeValues.length; i++) {
+                if (ellipsizeValues[i].equals(current)) { selected = i; break; }
+            }
+            ellipsizeTv.setText(ellipsizeLabels[selected], false);
+            ellipsizeTv.setOnItemClickListener((parent, view, position, id) -> {
+                settings.edit().putString("filename_ellipsize", ellipsizeValues[position]).apply();
+                refreshFileLists();
+            });
         }
 
         ArrayAdapter<String> dateAdapter = dropdownAdapter(UiPrefs.DATE_PRESETS);
