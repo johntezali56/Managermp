@@ -25,4 +25,9 @@
         android:id="@+id/nav_other"
         android:icon="@drawable/baseline_more_vert_24"
         android:title="@string/other" />
+
+    <item
+        android:id="@+id/nav_appearance"
+        android:icon="@drawable/ic_tune_24"
+        android:title="@string/appearance" />
 </menu>
