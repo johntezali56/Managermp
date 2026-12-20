@@ -77,13 +77,5 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:layout_marginStart="8dp"
-            android:contentDescription="@null"
-            android:src="@drawable/baseline_chevron_right_24"
-            app:tint="?attr/colorOnSurfaceVariant" />
-
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
