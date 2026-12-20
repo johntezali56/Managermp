@@ -35,7 +35,9 @@ public final class NativeLibPatcher {
             "double_zero", "void_nop"
     };
 
+    private static final int EM_386 = 3;
     private static final int EM_ARM = 40;
+    private static final int EM_X86_64 = 62;
     private static final int EM_AARCH64 = 183;
 
     /**
@@ -66,6 +68,37 @@ public final class NativeLibPatcher {
                 return arm64 ? "E003679EC0035FD6" : "0000A0E31EFF2FE1";
             case "void_nop":
                 return arm64 ? "C0035FD6" : "1EFF2FE1";
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * x86 / x86-64 little-endian stubs (SysV ABI: integers in eax/rax, floating point in xmm0 on
+     * x86-64 and in st(0) on 32-bit x86, 64-bit integers in edx:eax on 32-bit x86). The
+     * "long_64" value mirrors the ARM stubs: 0x7FFFFFFFFF on x86-64 and 0x7FFFFFFF on x86.
+     */
+    private static String valueForX86(String type, boolean is64) {
+        switch (type) {
+            case "boolean_true":
+                return "B801000000C3";                              // mov eax, 1; ret
+            case "boolean_false":
+            case "integer_zero":
+                return "31C0C3";                                    // xor eax, eax; ret
+            case "integer16_max":
+                return "B8FF7F0000C3";                              // mov eax, 0x7FFF; ret
+            case "integer32_max":
+                return "B8FFFFFF7FC3";                              // mov eax, 0x7FFFFFFF; ret
+            case "long_zero":
+                return is64 ? "31C0C3" : "31C031D2C3";              // xor eax,eax [; xor edx,edx]; ret
+            case "long_64":
+                return is64 ? "48B8FFFFFFFF7F000000C3"              // movabs rax, 0x7FFFFFFFFF; ret
+                        : "B8FFFFFF7FC3";                           // mov eax, 0x7FFFFFFF; ret
+            case "float_zero":
+            case "double_zero":
+                return is64 ? "0F57C0C3" : "D9EEC3";                // xorps xmm0,xmm0 / fldz; ret
+            case "void_nop":
+                return "C3";                                        // ret
             default:
                 return null;
         }
@@ -197,8 +230,33 @@ public final class NativeLibPatcher {
         if ("armeabi-v7a".equals(arch)) {
             return patch(so, entryName, offsetsByType, false);
         }
+        if ("x86_64".equals(arch)) {
+            return patchX86(so, entryName, offsetsByType, true);
+        }
+        if ("x86".equals(arch)) {
+            return patchX86(so, entryName, offsetsByType, false);
+        }
         throw new IOException(entryName + ": unsupported architecture " + arch
-                + " (only armeabi-v7a and arm64-v8a are supported)");
+                + " (supported: arm64-v8a, armeabi-v7a, x86_64, x86)");
+    }
+
+    private static byte[] patchX86(byte[] so, String entryName, Map<String, List<Long>> offsetsByType,
+                                   boolean is64) throws IOException {
+        List<long[]> loads = loadSegments(so);
+        for (Map.Entry<String, List<Long>> e : offsetsByType.entrySet()) {
+            String hex = valueForX86(e.getKey(), is64);
+            if (hex == null) throw new IOException("Unknown patch type " + e.getKey());
+            byte[] stub = hexToBytes(hex);
+            for (long vaddr : e.getValue()) {
+                long fileOffset = vaddrToFileOffset(loads, vaddr, stub.length);
+                if (fileOffset < 0 || fileOffset + stub.length > so.length) {
+                    throw new IOException("Offset 0x" + Long.toHexString(vaddr)
+                            + " (" + e.getKey() + ") is outside of " + entryName);
+                }
+                System.arraycopy(stub, 0, so, (int) fileOffset, stub.length);
+            }
+        }
+        return so;
     }
 
     private static byte[] patch(byte[] so, String entryName, Map<String, List<Long>> offsetsByType,

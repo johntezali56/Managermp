@@ -156,12 +156,44 @@ public class NativeLibPatchTest {
     }
 
     @Test
+    public void patchesX8664Stubs() throws IOException {
+        byte[] so = elf(true, 62, 0x1000, 0x80, 0x100);
+        Map<String, String> raw = new LinkedHashMap<>();
+        raw.put("boolean_true", "0x1000");
+        raw.put("boolean_false", "0x1010");
+        raw.put("integer32_max", "0x1020");
+        raw.put("long_64", "0x1030");
+        raw.put("float_zero", "0x1040");
+        raw.put("void_nop", "0x1050");
+        NativeLibPatcher.patch(so, "lib/x86_64/libtest.so", NativeLibPatcher.parseOffsets(raw));
+        assertBytesAt(so, 0x80, "B801000000C3");
+        assertBytesAt(so, 0x90, "31C0C3");
+        assertBytesAt(so, 0xA0, "B8FFFFFF7FC3");
+        assertBytesAt(so, 0xB0, "48B8FFFFFFFF7F000000C3");
+        assertBytesAt(so, 0xC0, "0F57C0C3");
+        assertBytesAt(so, 0xD0, "C3");
+    }
+
+    @Test
+    public void patchesX86Stubs() throws IOException {
+        byte[] so = elf(false, 3, 0x1000, 0x80, 0x100);
+        Map<String, String> raw = new LinkedHashMap<>();
+        raw.put("long_zero", "0x1000");
+        raw.put("double_zero", "0x1010");
+        raw.put("boolean_true", "0x1020");
+        NativeLibPatcher.patch(so, "lib/x86/libtest.so", NativeLibPatcher.parseOffsets(raw));
+        assertBytesAt(so, 0x80, "31C031D2C3");   // 64-bit result in edx:eax
+        assertBytesAt(so, 0x90, "D9EEC3");       // fldz; ret (float result in st0)
+        assertBytesAt(so, 0xA0, "B801000000C3");
+    }
+
+    @Test
     public void rejectsUnsupportedArchAndOutOfRangeOffsets() {
-        byte[] x86 = elf(true, 62, 0x1000, 0x1000, 0x100);
+        byte[] mips = elf(true, 8, 0x1000, 0x1000, 0x100); // EM_MIPS is not supported
         Map<String, String> raw = new LinkedHashMap<>();
         raw.put("void_nop", "0x1010");
         assertThrows(IOException.class, () ->
-                NativeLibPatcher.patch(x86, "lib/x86_64/libtest.so", NativeLibPatcher.parseOffsets(raw)));
+                NativeLibPatcher.patch(mips, "lib/mips/libtest.so", NativeLibPatcher.parseOffsets(raw)));
 
         byte[] so = elf(true, 183, 0x1000, 0x1000, 0x100);
         Map<String, String> big = new LinkedHashMap<>();

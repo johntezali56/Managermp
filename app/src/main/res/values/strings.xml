@@ -2426,7 +2426,7 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <!-- LibPatcher (native library offset patcher) -->
     <string name="patch_native_libs">Patch native libs (LibPatcher)</string>
     <string name="libpatcher_title">Native library patcher</string>
-    <string name="libpatcher_desc">Port of LibPatcher (TDOhex): patches the selected .so with instruction stubs so a function returns a fixed value — boolean true/false, integer zero/max, long zero/-1, float/double zero, or void (NOP). Choose the library, enter hex offsets (e.g. from Ghidra, IDA or r2) and patch. Only armeabi-v7a and arm64-v8a are supported.</string>
+    <string name="libpatcher_desc">Port of LibPatcher (TDOhex): patches the selected .so with instruction stubs so a function returns a fixed value — boolean true/false, integer zero/max, long zero/-1, float/double zero, or void (NOP). Choose the library, enter hex offsets (e.g. from Ghidra, IDA or r2) and patch. Supported: arm64-v8a, armeabi-v7a, x86_64 and x86.</string>
     <string name="libpatcher_lib">Native library</string>
     <string name="libpatcher_offsets_hint">Offsets are hex addresses like 0x10150; separate multiple offsets with commas. Leave a field empty to skip it.</string>
     <string name="libpatcher_type_boolean_true">Boolean → true</string>
