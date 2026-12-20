@@ -59,7 +59,32 @@ jobs:
 
       - name: Run unit tests
         working-directory: OpenManager-Darknet
-        run: ./gradlew --no-daemon testDebugUnitTest --stacktrace
+        run: ./gradlew --no-daemon testDebugUnitTest --info --stacktrace --console=plain
+
+      - name: Show unit test failure reports
+        if: always()
+        working-directory: OpenManager-Darknet
+        run: |
+          echo "=== Gradle test reports ==="
+          find app/build/test-results -type f \
+            \( -name "*.xml" -o -name "*.txt" \) \
+            -print 2>/dev/null || true
+
+          echo "=== Failed test details ==="
+          grep -R -n -E \
+            '<failure|<error|FAILED|Exception|Caused by:' \
+            app/build/test-results 2>/dev/null | head -n 120 || true
+
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenManager-Darknet-test-reports
+          path: |
+            OpenManager-Darknet/app/build/reports/tests/
+            OpenManager-Darknet/app/build/test-results/
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Build signed release APK
         working-directory: OpenManager-Darknet
