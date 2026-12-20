@@ -385,6 +385,11 @@ public class NativeReActivity extends BaseActivity {
                 UiButtons.Variant.TEXT);
         pick.setOnClickListener(v -> pickFile());
         fileBar.addView(pick);
+        // Editing used to be reachable only through the overflow menu; keep it one tap away.
+        MaterialButton edit = UiButtons.create(this, R.string.native_re_edit_patch,
+                UiButtons.Variant.TEXT);
+        edit.setOnClickListener(v -> openInDisassembler());
+        fileBar.addView(edit);
         root.addView(fileBar);
         this.fileLabel = fileLabel;
 
