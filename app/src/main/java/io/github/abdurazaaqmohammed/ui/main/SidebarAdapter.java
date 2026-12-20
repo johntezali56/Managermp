@@ -420,7 +420,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
             } catch (Exception e) {
                 icon = 0;
             }
-            if (icon == 0) icon = R.drawable.tools_24px;
+            if (icon == 0) icon = R.drawable.om_apktool;
             SidebarEntry entry = new SidebarEntry(EntryType.TOOL, "plugins", id, label,
                     icon, null, null);
             if (organizeMode || !hiddenItems.contains(entryKey(entry))) entries.add(entry);
@@ -472,7 +472,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         List<String> order = SidebarToolSelection.mergeOrder(toolOrder,
                 ToolRegistry.sidebarIds("tools"), addedTools);
         for (String id : order) {
-            if ("tools".equals(id)) addTool(id, R.string.sidebar_tools, R.drawable.tools_24px);
+            if ("tools".equals(id)) addTool(id, R.string.sidebar_tools, R.drawable.om_apktool);
             else if (isRenderableRegistryTool(id, "tools")) addRegisteredTool("tools", id);
         }
     }
@@ -943,16 +943,8 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
             return true;
         });
         if (!useFileArt) {
-            TypedValue value = new TypedValue();
-            Resources.Theme theme = context.getTheme();
-            theme.resolveAttribute(android.R.attr.colorPrimary, value, true);
-            ImageViewCompat.setImageTintList(holder.optionIcon, ColorStateList.valueOf(value.data));
-            Drawable drawable = holder.optionIcon.getDrawable();
-            if (drawable != null) {
-                drawable = drawable.mutate();
-                ColorUtil.changeImageColor(drawable, value.data);
-                holder.optionIcon.setImageDrawable(drawable);
-            }
+            // Keep the multi-colour OpenManager-style vector artwork intact.
+            ImageViewCompat.setImageTintList(holder.optionIcon, null);
         }
         view.setOnClickListener(v -> {
             if (callbacks != null) callbacks.onEntryClicked(entry, v);
