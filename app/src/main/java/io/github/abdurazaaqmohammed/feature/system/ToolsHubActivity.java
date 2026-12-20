@@ -116,7 +116,9 @@ public class ToolsHubActivity extends BaseActivity {
         float widthDp = getResources().getDisplayMetrics().widthPixels
                 / getResources().getDisplayMetrics().density;
         float fontScale = Math.max(1f, getResources().getConfiguration().fontScale);
-        spanCount = Math.max(1, Math.min(5, (int) (widthDp / (164 * fontScale))));
+        // OpenManager-style tool catalogue: one compact, readable row per tool.
+        // Keep the grid manager for full-width section headers and existing adapter spans.
+        spanCount = 1;
         GridLayoutManager layout = new GridLayoutManager(this, spanCount);
         layout.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             public int getSpanSize(int position) {
@@ -692,7 +694,8 @@ public class ToolsHubActivity extends BaseActivity {
             } else if (holder instanceof ToolViewHolder h) {
                 ToolRegistry.ToolItem item = (ToolRegistry.ToolItem) row;
                 h.icon.setImageResource(item.iconRes());
-                ImageViewCompat.setImageTintList(h.icon, ColorStateList.valueOf(MaterialColors.getColor(h.card.getContext(), android.R.attr.colorPrimary, 0xFF000000)));
+                // Preserve the original multi-colour OpenManager-style tool artwork.
+                ImageViewCompat.setImageTintList(h.icon, null);
                 h.title.setText(item.title());
                 h.subtitle.setText(item.subtitle());
                 boolean needsPack = "screen_ocr".equals(item.id())
