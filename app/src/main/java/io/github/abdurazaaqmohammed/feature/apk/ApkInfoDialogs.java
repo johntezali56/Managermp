@@ -1342,7 +1342,7 @@ public class ApkInfoDialogs {
         decodeTypes.setOnItemClickListener((parent, view, position, id) -> settings.edit().putInt("decodeTypes", position).apply());
 
         String[] dexLibraryArray = new String[]{"Internal (REAndroid)", "developer-krushna"};
-        int savedDexLib = settings.getInt("dexLib", 0);
+        int savedDexLib = settings.getInt("dexLib", 1);
         ArrayAdapter<String> dexAdapter = new ArrayAdapter<>(context,
                 android.R.layout.simple_dropdown_item_1line, dexLibraryArray);
         dexLibrary.setAdapter(dexAdapter);
@@ -1402,7 +1402,7 @@ public class ApkInfoDialogs {
                                 int fwVer = settings.getInt("fwVer", FrameworkVersions.DEFAULT_FRAMEWORK_API);
                                 int loadDexValue = settings.getInt("loadDex", 3);
                                 int decodeTypesValue = settings.getInt("decodeTypes", 0);
-                                int dexLibValue = settings.getInt("dexLib", 0);
+                                int dexLibValue = settings.getInt("dexLib", 1);
                                 boolean keepDex = settings.getBoolean("flagDex", false);
                                 boolean noDexDebugValue = settings.getBoolean("noDexDebug", true);
                                 boolean dexMarkersValue = settings.getBoolean("dexMarkers", false);
