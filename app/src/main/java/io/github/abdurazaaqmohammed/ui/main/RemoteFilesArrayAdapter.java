@@ -19,6 +19,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
+import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.ui.main.ApkManifestEditor;
 import io.github.abdurazaaqmohammed.ui.main.ApkToolsHandler;
@@ -85,6 +86,8 @@ public final class RemoteFilesArrayAdapter extends RecyclerView.Adapter<RemoteFi
 
     @Override public void onBindViewHolder(@NonNull Holder holder, int position) {
         rowStyle.apply(holder.name, holder.icon);
+        holder.name.setMaxLines(UiPrefs.getMaxLines(activity));
+        holder.name.setEllipsize(UiPrefs.getFilenameEllipsize(activity));
         holder.badge.setVisibility(View.GONE);
         holder.badge.setImageDrawable(null);
         holder.badge.setTag(null);
