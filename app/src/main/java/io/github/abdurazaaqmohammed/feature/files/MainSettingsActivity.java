@@ -97,13 +97,18 @@ public class MainSettingsActivity extends BaseActivity {
     private static final String[] TAB_THEME_KEYS = {"tab.files", "tab.root", "tab.general", "tab.behavior", "tab.other", "tab.appearance"};
     private static final int[] TAB_TITLE_RES = {
             R.string.files, R.string.root, R.string.general, R.string.behavior, R.string.other, R.string.appearance};
+    // Mirrors OpenManager's eight settings quick-jump categories while routing
+    // each chip into the existing DARKNET page/controller (no duplicate screens).
     private static final int[] CATEGORY_CHIP_TITLE_RES = {
             R.string.settings_chip_performance, R.string.settings_chip_appearance,
-            R.string.settings_chip_root_security, R.string.settings_chip_files,
-            R.string.settings_chip_editor};
-    private static final int[] CATEGORY_CHIP_PAGE_INDEX = {5, 5, 1, 0, 4};
+            R.string.settings_chip_root, R.string.settings_chip_files,
+            R.string.settings_chip_editor, R.string.settings_chip_apk,
+            R.string.settings_chip_network, R.string.settings_chip_system};
+    private static final int[] CATEGORY_CHIP_PAGE_INDEX = {5, 5, 1, 0, 5, 0, 4, 2};
     private static final int[] CATEGORY_CHIP_TARGET_IDS = {
-            R.id.sectionPerformanceCard, R.id.sectionThemeCard, View.NO_ID, View.NO_ID, View.NO_ID};
+            R.id.sectionPerformanceCard, R.id.sectionThemeCard, R.id.sectionRootCard,
+            R.id.sectionFoldersCard, R.id.sectionAppearanceCard, R.id.sectionFileOpsCard,
+            View.NO_ID, R.id.sectionLayoutCard};
 
     private boolean unifiedMode;
     private SettingsController controller;
