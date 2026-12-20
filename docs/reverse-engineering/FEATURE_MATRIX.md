@@ -30,7 +30,9 @@ documented limit, **Out of scope** = deliberately not implemented.
 | Decoder provenance in UI | Shipped | Overview | Shows `Capstone 5.0` or the Java fallback. |
 | Dynamic execution, debugging, emulation | Out of scope | — | Static analysis only; imported code is never executed. |
 | DEX/APK analysis | Out of scope here | Existing APK tooling | Not duplicated in this module. |
-| Write/patch the ELF | Out of scope | — | The module does not modify the inspected file. |
+| Edit / patch the ELF | Shipped (via editors) | **Edit** button, Menu → Open in disassembler / Hex view | The inspector screen itself never writes; **Edit** opens the ARM64/ARM32 patch editor (presets, custom hex) and the hex editor, which save back to the file. |
+| Inline value notes | Shipped | Disassembler (AArch64, ARM32/Thumb) | `InstructionValueAnnotator` adds decimal values, MOVZ/MOVK and MOVW/MOVT constants, literal-pool values, ADRP+ADD addresses, strings and float constants. Heuristic: tracked over a short straight-line window and dropped at branches or overwrites. |
+| Return-value stubs for x86 / x86-64 | Shipped | APK tools → Native lib patcher | `NativeLibPatcher` writes `mov eax,1; ret`-style stubs at user-supplied addresses. The interactive disassembler is ARM-only; x86 libraries open the hex editor. |
 
 ## Limits
 
