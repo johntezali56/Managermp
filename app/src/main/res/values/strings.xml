@@ -3875,4 +3875,9 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="panel_resize_handle">Panel resize handle (drag; tap to reset 50/50)</string>
     <string name="dual_panel_contrast">Dual panel contrast (A / B)</string>
     <string name="accent_theme_button">Accent</string>
+    <string name="filename_ellipsize">Filename truncation</string>
+    <string name="filename_ellipsize_end">End (example…)</string>
+    <string name="filename_ellipsize_middle">Middle (exam…name.txt)</string>
+    <string name="filename_ellipsize_start">Start (…filename.txt)</string>
+    <string name="filename_ellipsize_none">None (wrap full name)</string>
 </resources>
