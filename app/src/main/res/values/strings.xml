@@ -3900,6 +3900,6 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="apktool_hub_pick_sign">Choose an APK to sign</string>
     <string name="apktool_hub_pick_verify">Choose an APK to verify</string>
     <string name="apktool_hub_no_apk">No APK files in this folder. Open the folder that contains the APK first.</string>
-    <string name="apktool_hub_no_project">No decompiled project here. Open a decompiled project folder, or its parent.</string>
+    <string name="apktool_hub_no_project">No decompiled project found in this folder or the three levels below it. A project folder has AndroidManifest.xml, res and smali/dex folders. Open the folder you decompiled into, then try again.</string>
     <string name="apktool_hub_local_only">The Apktool hub works on local folders only.</string>
 </resources>

@@ -109,15 +109,7 @@ public final class ApktoolHub {
             return;
         }
         List<File> projects = new ArrayList<>();
-        File[] children = folder.listFiles();
-        if (children != null) {
-            for (File child : children) {
-                if (child.isDirectory()
-                        && MainActivity.detectDecompiledApkBuildType(child.listFiles()) != null) {
-                    projects.add(child);
-                }
-            }
-        }
+        findProjects(folder, 0, projects);
         if (projects.isEmpty()) {
             Toast.makeText(activity, R.string.apktool_hub_no_project, Toast.LENGTH_LONG).show();
             return;
@@ -126,6 +118,25 @@ public final class ApktoolHub {
         pick(activity, R.string.apktool_hub_pick_project, projects, project ->
                 activity.showBuildApkDialog(project,
                         MainActivity.detectDecompiledApkBuildType(project.listFiles()), true));
+    }
+
+    private static final int MAX_PROJECT_DEPTH = 3;
+    private static final int MAX_PROJECTS = 50;
+
+    /** Looks for decompiled projects up to a few levels below {@code dir}, so the parent of any project works. */
+    private static void findProjects(File dir, int depth, List<File> out) {
+        if (depth >= MAX_PROJECT_DEPTH || out.size() >= MAX_PROJECTS) return;
+        File[] children = dir.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            if (!child.isDirectory() || child.getName().startsWith(".")) continue;
+            if (MainActivity.detectDecompiledApkBuildType(child.listFiles()) != null) {
+                out.add(child);
+                if (out.size() >= MAX_PROJECTS) return;
+            } else {
+                findProjects(child, depth + 1, out);
+            }
+        }
     }
 
     private interface Picked { void onPicked(File file); }
