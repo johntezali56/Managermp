@@ -1670,6 +1670,13 @@ public class FileIconLoader {
      * APKs and images ever produced a cache hit before, so every ordinary file
      * re-ran the extension classification on every bind.
      */
+    private static Drawable extensionBadge(String extension, ImageView target, Drawable fallback) {
+        int resource = FolderIconResolver.resolveFile(extension, null);
+        if (resource == R.drawable.ic_file_generic_sheet) return fallback;
+        Drawable badge = ContextCompat.getDrawable(target.getContext(), resource);
+        return badge != null ? badge : fallback;
+    }
+
     private Drawable resolveNonFolderIcon(String path, ImageView fileIconView) {
         return resolveNonFolderIcon(path, fileIconView, !isInZip && shouldLoadContentIcons());
     }
@@ -1692,23 +1699,28 @@ public class FileIconLoader {
                     loadApkIconAsync(path, fileIconView);
                 }
             }
-        } else if (FileUtils.matchExt(ext, FileUtils.IMAGE_EXTS)) {
-            resolved = cachedImageIcon;
-            if (loadContent && !packArtKeys.contains(FileIconSpec.IMAGE.iconKey())) {
+        } else if (FolderIconResolver.isImageExtension(ext)
+                || FileUtils.matchExt(ext, FileUtils.IMAGE_EXTS)) {
+            resolved = extensionBadge(ext, fileIconView, cachedImageIcon);
+            if (loadContent && FileUtils.matchExt(ext, FileUtils.IMAGE_EXTS)
+                    && !packArtKeys.contains(FileIconSpec.IMAGE.iconKey())) {
                 loadThumbnailAsync(path, fileIconView, false);
             }
-        } else if (FileUtils.matchExt(ext, FileUtils.VIDEO_EXTS)) {
-            resolved = cachedVideoIcon;
-            if (loadContent && !packArtKeys.contains(FileIconSpec.VIDEO.iconKey())) {
+        } else if (FileUtils.matchExt(ext, FileUtils.VIDEO_EXTS)
+                || FileUtils.matchExt(ext, FileUtils.AUDIO_EXTS)
+                || FolderIconResolver.isMediaExtension(ext)) {
+            resolved = extensionBadge(ext, fileIconView,
+                    FileUtils.matchExt(ext, FileUtils.VIDEO_EXTS) ? cachedVideoIcon : cachedMusicIcon);
+            if (loadContent && FileUtils.matchExt(ext, FileUtils.VIDEO_EXTS)
+                    && !packArtKeys.contains(FileIconSpec.VIDEO.iconKey())) {
                 loadThumbnailAsync(path, fileIconView, true);
             }
-        } else if (FileUtils.matchExt(ext, FileUtils.AUDIO_EXTS)) {
-            resolved = cachedMusicIcon;
         } else if (".riv".equals(ext)) {
             resolved = cachedRiveIcon;
             if (loadContent) loadRiveThumbnailAsync(path, fileIconView);
-        } else if (FileUtils.matchExt(ext, FileUtils.ARCHIVE_EXTS)) {
-            resolved = cachedArchiveIcon;
+        } else if (FolderIconResolver.isArchiveExtension(ext)
+                || FileUtils.matchExt(ext, FileUtils.ARCHIVE_EXTS)) {
+            resolved = extensionBadge(ext, fileIconView, cachedArchiveIcon);
         } else if (".pdf".equals(ext)) {
             resolved = cachedPdfIcon;
         } else if (".dex".equals(ext)) {
