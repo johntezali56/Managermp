@@ -235,7 +235,7 @@ public final class BottomBarShortcutCatalog {
             case FORWARD -> R.string.forward;
             case ADD -> R.string.newFileOrFolder;
             case SYNC -> R.string.sync;
-            case UP -> R.string.parent_dir;
+            case UP -> R.string.home;
         };
     }
 
@@ -245,7 +245,7 @@ public final class BottomBarShortcutCatalog {
             case FORWARD -> R.drawable.chevron_right_24px;
             case ADD -> R.drawable.add_24px;
             case SYNC -> R.drawable.baseline_swap_horiz_24;
-            case UP -> R.drawable.arrow_drop_up_24px;
+            case UP -> R.drawable.ic_bar_home_amber;
         };
     }
 

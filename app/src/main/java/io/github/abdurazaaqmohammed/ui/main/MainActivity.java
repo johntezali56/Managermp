@@ -1660,14 +1660,8 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
             bindBottomLongPress(upButton, BottomBarShortcuts.ButtonId.UP);
             if (upButton != null) upButton.setOnClickListener(v -> {
                 boolean isPane1 = lastPaneSelected == 1;
-                RecyclerView.Adapter a = getCurrentPane().getAdapter();
-                if ((a instanceof MainFilesArrayAdapter adapter)) {
-                    adapter.goUp();
-                } else if (a instanceof RemoteFilesArrayAdapter remote) {
-                    remote.goUp();
-                } else {
-                    ftp.ftpParent(isPane1);
-                }
+                File home = isPane1 ? homeDir1 : homeDir2;
+                if (home != null) loadFolderInPane(home, isPane1, true);
             });
         });
 
@@ -4956,15 +4950,12 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
      * own cards (rows are handled by SidebarAdapter); ripples come from selectableItemBackground.
      */
     private void applySidebarBoxStyle() {
-        if (iconTheme == null) return;
-        boolean hideBox = SidebarIconResolver.shouldHideItemBox(iconTheme.getPreferences().getAppIconStyle());
         int[] cardIds = {R.id.sidebarMinimizedCard, R.id.sidebarSettingsCard};
         for (int id : cardIds) {
             View v = findViewById(id);
             if (v instanceof com.google.android.material.card.MaterialCardView card) {
-                card.setCardBackgroundColor(hideBox
-                        ? android.graphics.Color.TRANSPARENT
-                        : MaterialColors.getColor(card, com.google.android.material.R.attr.colorSurfaceContainer));
+                card.setCardBackgroundColor(android.graphics.Color.TRANSPARENT);
+                card.setRadius(0f);
             }
         }
     }

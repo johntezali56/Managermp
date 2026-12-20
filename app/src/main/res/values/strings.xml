@@ -3850,4 +3850,9 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="arsc_path_copied">Resource path copied to clipboard.</string>
     <string name="lp_target_compare_arsc_row">Resource / folder row</string>
     <string name="lp_action_compare_arsc_copy">Copy full resource path</string>
+    <string name="visual_theme">Visual Theme</string>
+    <string name="appearance_interface">2. Appearance & Interface</string>
+    <string name="amoled_mode">AMOLED mode</string>
+    <string name="theme_color">Theme color</string>
+    <string name="home">Home</string>
 </resources>

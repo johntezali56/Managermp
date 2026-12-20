@@ -55,6 +55,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.preference.PreferenceManager;
 
 import org.apache.commons.io.FilenameUtils;
@@ -169,6 +170,7 @@ public class FileIconLoader {
 
     private final MainActivity context;
     private final boolean isInZip;
+    private final IconStylePreferences iconStylePreferences;
 
     /**
      * Row metrics snapshotted once per listing (one loader instance serves one
@@ -269,6 +271,7 @@ public class FileIconLoader {
     public FileIconLoader(MainActivity context, boolean isInZip, boolean metadataOnly) {
         this.context = context;
         this.isInZip = isInZip;
+        this.iconStylePreferences = new IconStylePreferences(context);
         reloadDisplayPrefs();
         String mode;
         try {
@@ -324,7 +327,12 @@ public class FileIconLoader {
     public void setupUpView(ImageView icon, TextView detail) {
         syncThemeIcons();
         icon.setTag(null);
-        icon.setImageDrawable(cachedUpFolderIcon);
+        if (FileIconSpec.packIconFile(context, "parent_folder") == null) {
+            icon.setImageResource(FolderIconResolver.resolveFolder(iconStylePreferences.getFolderIconStyle(), true));
+        } else {
+            icon.setImageDrawable(cachedUpFolderIcon);
+        }
+        ImageViewCompat.setImageTintList(icon, null);
         if (detail != null) {
             pendingFolderRows.remove(detail);
             detail.setTag(null);
@@ -516,7 +524,12 @@ public class FileIconLoader {
         syncThemeIcons();
         long[] meta = metaOf(file);
         if (meta[0] == 1) {
-            fileIconView.setImageDrawable(cachedFolderIcon);
+            if (FileIconSpec.packIconFile(context, FileIconSpec.FOLDER.iconKey()) == null) {
+                fileIconView.setImageResource(FolderIconResolver.resolveFolder(iconStylePreferences.getFolderIconStyle(), false));
+            } else {
+                fileIconView.setImageDrawable(cachedFolderIcon);
+            }
+            ImageViewCompat.setImageTintList(fileIconView, null);
             showFolderDate(file, fileDateView, meta);
         } else {
             pendingFolderRows.remove(fileDateView);
@@ -1632,10 +1645,12 @@ public class FileIconLoader {
             Drawable cached = iconCache.get(path);
             if (cached != null) {
                 fileIconView.setImageDrawable(cloneForView(cached));
+                ImageViewCompat.setImageTintList(fileIconView, null);
                 return;
             }
         }
         fileIconView.setImageDrawable(resolveNonFolderIcon(path, fileIconView));
+        ImageViewCompat.setImageTintList(fileIconView, null);
     }
 
     /**

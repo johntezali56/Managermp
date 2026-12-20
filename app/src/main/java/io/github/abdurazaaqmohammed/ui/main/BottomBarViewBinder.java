@@ -221,7 +221,7 @@ public final class BottomBarViewBinder {
             case FORWARD -> BottomBarIconResolver.ACTION_FORWARD;
             case ADD -> BottomBarIconResolver.ACTION_ADD;
             case SYNC -> BottomBarIconResolver.ACTION_SWAP;
-            case UP -> null;
+            case UP -> BottomBarIconResolver.ACTION_HOME;
         };
     }
 

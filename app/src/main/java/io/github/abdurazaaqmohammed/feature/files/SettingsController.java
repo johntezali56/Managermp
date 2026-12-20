@@ -261,6 +261,9 @@ public class SettingsController {
     }
 
     private void bindGeneralPage(ViewFinder settingsDialog, SharedPreferences settings) {
+    }
+
+    private void bindThemeSettings(ViewFinder settingsDialog, SharedPreferences settings) {
         MaterialButtonToggleGroup themeButtons = settingsDialog.findViewById(R.id.themeToggleGroup);
         String currentThemeId = ThemeRegistry.getCurrentId(activity);
         MaterialButton installedThemes = settingsDialog.findViewById(R.id.installedThemesButton);
@@ -344,6 +347,7 @@ public class SettingsController {
     }
 
     private void bindAppearancePage(ViewFinder settingsDialog, SharedPreferences settings) {
+        bindThemeSettings(settingsDialog, settings);
         // Accent color (follow material color / presets / custom picker).
         View accentRow = settingsDialog.findViewById(R.id.accentColorRow);
         TextView accentValue = settingsDialog.findViewById(R.id.accentColorValue);
@@ -1115,6 +1119,7 @@ public class SettingsController {
         SeekBar linesSeek = root.findViewById(R.id.fileLinesSeek);
         AutoCompleteTextView dateTv = root.findViewById(R.id.dateFormatTv);
         LinearLayout previewHolder = root.findViewById(R.id.fileSizePreview);
+        LinearLayout iconStyleRows = root.findViewById(R.id.iconStyleRows);
         View previewRow = LayoutInflater.from(activity).inflate(R.layout.list_file, previewHolder, false);
         TextView pvName = previewRow.findViewById(R.id.fileName);
         TextView pvDate = previewRow.findViewById(R.id.fileDate);
@@ -1144,6 +1149,10 @@ public class SettingsController {
             pvIcon.setImageDrawable(io.github.abdurazaaqmohammed.ui.main.FileIconSpec.forPath(
                     sampleName, false).drawable(activity));
             refreshFileLists();
+            if (activity instanceof MainActivity main) {
+                main.refreshSidebarAsync(null);
+                main.refreshBottomBar();
+            }
         };
         use3dSwitch.setOnCheckedChangeListener(use3dListener);
         previewHolder.addView(use3dSwitch);
@@ -1168,10 +1177,10 @@ public class SettingsController {
             refreshFileLists();
         };
 
-        previewHolder.addView(buildIconStyleRow("Folder and file icons", folderIconsSummary,
+        iconStyleRows.addView(buildIconStyleRow("Folder and file icons", folderIconsSummary,
                 UiPrefs.folderIconStyleLabel(activity),
                 () -> IconPackPickerDialog.showFolderPicker(activity, refreshThemePreview)));
-        previewHolder.addView(buildIconStyleRow("App icons (side bar and buttons)", appIconsSummary,
+        iconStyleRows.addView(buildIconStyleRow("App icons (side bar and buttons)", appIconsSummary,
                 UiPrefs.appIconStyleLabel(activity),
                 () -> IconPackPickerDialog.showAppIconPicker(activity, refreshThemePreview)));
 

@@ -843,15 +843,35 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         return null;
     }
 
-    private void bindStyledOptionIcon(ImageView icon, int classicRes, String navStyle) {
-        String key = IconStylePreferences.NAV_CLASSIC.equals(navStyle) ? null : sidebarKeyForClassicIcon(classicRes);
+    private static String sidebarKeyForEntry(SidebarEntry entry) {
+        if (entry == null) return null;
+        if (entry.type != EntryType.TOOL) return sidebarKeyForClassicIcon(entry.icon);
+        return switch (ToolRegistry.canonicalId(entry.id)) {
+            case "tools" -> SidebarIconResolver.KEY_ROOT;
+            case "extract" -> SidebarIconResolver.KEY_DOWNLOADS;
+            case "documents" -> SidebarIconResolver.KEY_ANDROID_DATA;
+            case "ftp_server" -> SidebarIconResolver.KEY_CONNECTIONS;
+            case "http_server" -> SidebarIconResolver.KEY_APPLICATIONS;
+            case "lan_transfer" -> SidebarIconResolver.KEY_RUNNING_APPS;
+            case "network_client" -> SidebarIconResolver.KEY_APKTOOL;
+            case "mcp_server" -> SidebarIconResolver.KEY_TEXT_EDITOR;
+            case "command_shell" -> SidebarIconResolver.KEY_TERMINAL;
+            case "web_preview_studio" -> SidebarIconResolver.KEY_INTERNAL;
+            default -> sidebarKeyForClassicIcon(entry.icon);
+        };
+    }
+
+    private void bindStyledOptionIcon(ImageView icon, SidebarEntry entry, String navStyle) {
+        int classicRes = entry.icon;
+        String key = IconStylePreferences.NAV_CLASSIC.equals(navStyle) ? null : sidebarKeyForEntry(entry);
         if (key == null) {
-            // Classic preset or an item without a styled equivalent (bookmarks, plugins, pack tools).
             icon.setImageResource(classicRes);
             ImageViewCompat.setImageTintList(icon, null);
+            icon.setBackground(null);
             return;
         }
         iconTheme.bindSidebarIcon(icon, key, MaterialColors.getColor(icon, android.R.attr.colorPrimary));
+        icon.setBackground(null);
     }
 
     private Drawable styledStorageGlyph(StorageUtil.StorageInfo info, String navStyle, View anchor, Drawable classic) {
@@ -992,17 +1012,10 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         } else if (hidden) {
             holder.optionIcon.setImageResource(R.drawable.visibility_off_24px);
         } else {
-            bindStyledOptionIcon(holder.optionIcon, entry.icon, navStyle);
+            bindStyledOptionIcon(holder.optionIcon, entry, navStyle);
         }
-        // Simple and Linear drop the dark tile behind the icon; the row keeps its ripple.
-        if (holder.optionIcon.getParent() instanceof View iconBox) {
-            if (hideBox) {
-                iconBox.setBackground(null);
-            } else {
-                iconBox.setBackgroundColor(MaterialColors.getColor(iconBox,
-                        com.google.android.material.R.attr.colorSurfaceContainerHigh));
-            }
-        }
+        // Icons sit directly on the drawer surface in every preset.
+        if (holder.optionIcon.getParent() instanceof View iconBox) iconBox.setBackground(null);
         holder.optionIcon.setEnabled(!hidden);
         holder.optionIcon.setAlpha(hidden ? 0.55f : 1f);
         MarqueeTextHelper.setTextPreservingMarquee(holder.optionText, entry.label, marqueeActive);

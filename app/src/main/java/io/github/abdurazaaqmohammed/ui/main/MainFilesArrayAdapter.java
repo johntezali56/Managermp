@@ -69,6 +69,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.FileProvider;
+import androidx.core.widget.ImageViewCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.color.MaterialColors;
@@ -823,6 +824,15 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
         }
 
         rowStyle.apply(holder.fileNameView, holder.fileIconView);
+        int iconSizePx = Math.round(30f * context.getResources().getDisplayMetrics().density);
+        ViewGroup.LayoutParams iconLayout = holder.fileIconView.getLayoutParams();
+        if (iconLayout != null) {
+            iconLayout.width = iconSizePx;
+            iconLayout.height = iconSizePx;
+            holder.fileIconView.setLayoutParams(iconLayout);
+        }
+        holder.fileIconView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        ImageViewCompat.setImageTintList(holder.fileIconView, null);
 
         if (isInZip) {
             entry = (ZipEntryInfo) item;
