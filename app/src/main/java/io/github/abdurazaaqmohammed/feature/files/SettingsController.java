@@ -407,8 +407,19 @@ public class SettingsController {
         MaterialButtonToggleGroup themeGroup = root.findViewById(R.id.themeToggleGroup);
         if (amoledSwitch != null && themeGroup != null) {
             amoledSwitch.setChecked(BuiltInThemes.BLACK_ID.equals(ThemeRegistry.getCurrentId(activity)));
-            amoledSwitch.setOnCheckedChangeListener((button, checked) ->
-                    themeGroup.check(checked ? R.id.blackThemeButton : R.id.darkThemeButton));
+            amoledSwitch.setOnCheckedChangeListener((button, checked) -> {
+                int targetId = checked ? R.id.blackThemeButton : R.id.darkThemeButton;
+                if (themeGroup.getCheckedButtonId() != targetId) themeGroup.check(targetId);
+            });
+            // Keep the explicit AMOLED switch synchronized when the user chooses
+            // Light, Dark, System, or AMOLED from the theme preset buttons.
+            themeGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+                if (!isChecked) return;
+                boolean useAmoled = checkedId == R.id.blackThemeButton;
+                if (amoledSwitch.isChecked() != useAmoled) {
+                    amoledSwitch.setChecked(useAmoled);
+                }
+            });
         }
 
         MaterialButtonToggleGroup thumbnailGroup = root.findViewById(R.id.thumbnailEngineGroup);
