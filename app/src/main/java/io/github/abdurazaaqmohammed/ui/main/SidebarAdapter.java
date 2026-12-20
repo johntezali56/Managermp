@@ -1,5 +1,8 @@
 package io.github.abdurazaaqmohammed.ui.main;
 
+import io.github.abdurazaaqmohammed.ui.icons.IconStylePreferences;
+import io.github.abdurazaaqmohammed.ui.icons.IconThemeResolver;
+import io.github.abdurazaaqmohammed.ui.icons.SidebarIconResolver;
 import io.github.abdurazaaqmohammed.util.io.SafFs;
 import io.github.abdurazaaqmohammed.util.misc.ColorUtil;
 
@@ -87,6 +90,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
     }
 
     private final Context context;
+    private final IconThemeResolver iconTheme;
     private final Callbacks callbacks;
     private static final String BOOKMARK_GROUP_PREFIX = "bookmark_group:";
     /** id prefix of a pack tool row inside the plugins section. */
@@ -114,6 +118,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
 
     public SidebarAdapter(Context context, Callbacks callbacks) {
         this.context = context;
+        this.iconTheme = new IconThemeResolver(context);
         this.callbacks = callbacks;
         sectionOrder.add("storage");
         sectionOrder.add("bookmarks");
@@ -817,6 +822,52 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         super.onViewRecycled(holder);
     }
 
+    private int selectableBackgroundRes() {
+        TypedValue value = new TypedValue();
+        context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, value, true);
+        return value.resourceId;
+    }
+
+    /** Maps a classic (om_*) sidebar drawable to its {@link SidebarIconResolver} key, or null. */
+    private static String sidebarKeyForClassicIcon(int classicRes) {
+        // R ids are not compile-time constants in this module, so no switch here.
+        if (classicRes == R.drawable.om_root) return SidebarIconResolver.KEY_ROOT;
+        if (classicRes == R.drawable.om_internal) return SidebarIconResolver.KEY_INTERNAL;
+        if (classicRes == R.drawable.om_downloads) return SidebarIconResolver.KEY_DOWNLOADS;
+        if (classicRes == R.drawable.om_androiddata) return SidebarIconResolver.KEY_ANDROID_DATA;
+        if (classicRes == R.drawable.om_apktool) return SidebarIconResolver.KEY_APKTOOL;
+        if (classicRes == R.drawable.om_installedapps) return SidebarIconResolver.KEY_APPLICATIONS;
+        if (classicRes == R.drawable.om_texteditor) return SidebarIconResolver.KEY_TEXT_EDITOR;
+        if (classicRes == R.drawable.om_terminal) return SidebarIconResolver.KEY_TERMINAL;
+        if (classicRes == R.drawable.om_connections) return SidebarIconResolver.KEY_CONNECTIONS;
+        return null;
+    }
+
+    private void bindStyledOptionIcon(ImageView icon, int classicRes, String navStyle) {
+        String key = IconStylePreferences.NAV_CLASSIC.equals(navStyle) ? null : sidebarKeyForClassicIcon(classicRes);
+        if (key == null) {
+            // Classic preset or an item without a styled equivalent (bookmarks, plugins, pack tools).
+            icon.setImageResource(classicRes);
+            ImageViewCompat.setImageTintList(icon, null);
+            return;
+        }
+        iconTheme.bindSidebarIcon(icon, key, MaterialColors.getColor(icon, android.R.attr.colorPrimary));
+    }
+
+    private Drawable styledStorageGlyph(StorageUtil.StorageInfo info, String navStyle, View anchor, Drawable classic) {
+        if (IconStylePreferences.NAV_CLASSIC.equals(navStyle)) return classic;
+        boolean root = info.path != null && ("/".equals(info.path) || info.path.startsWith("/root"));
+        int res = SidebarIconResolver.resolve(
+                root ? SidebarIconResolver.KEY_ROOT : SidebarIconResolver.KEY_INTERNAL, navStyle);
+        Drawable styled = ResourcesCompat.getDrawable(context.getResources(), res, context.getTheme());
+        if (styled == null) return classic;
+        styled = styled.mutate();
+        if (SidebarIconResolver.shouldTintWithAccent(navStyle)) {
+            DrawableCompat.setTint(styled, MaterialColors.getColor(anchor, android.R.attr.colorPrimary));
+        }
+        return styled;
+    }
+
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         SidebarEntry entry = getEntry(position);
@@ -857,6 +908,8 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
             return;
         }
         View view = holder.itemView;
+        final String navStyle = iconTheme.getPreferences().getAppIconStyle();
+        final boolean hideBox = SidebarIconResolver.shouldHideItemBox(navStyle);
         if (type == 1) {
             StorageUtil.StorageInfo info = entry.storage;
             MarqueeTextHelper.setTextPreservingMarquee(holder.storageName, info.name, marqueeActive);
@@ -876,6 +929,19 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
                                 MaterialColors.getColor(holder.storageName, android.R.attr.colorPrimary));
                     }
                 }
+            }
+            if (entry.type == EntryType.STORAGE) {
+                glyph = styledStorageGlyph(info, navStyle, holder.storageName, glyph);
+            }
+            if (view instanceof MaterialCardView storageCard) {
+                storageCard.setCardBackgroundColor(hideBox ? Color.TRANSPARENT
+                        : MaterialColors.getColor(storageCard, com.google.android.material.R.attr.colorSurface));
+            }
+            // Box-less presets use a slim 3dp usage bar under Root Directory / Internal Storage.
+            ViewGroup.LayoutParams barParams = holder.storageProgress.getLayoutParams();
+            if (barParams != null) {
+                barParams.height = (int) ((hideBox ? 3 : 5) * context.getResources().getDisplayMetrics().density + 0.5f);
+                holder.storageProgress.setLayoutParams(barParams);
             }
             if (glyph != null) {
                 int size = (int) (22 * context.getResources().getDisplayMetrics().density + 0.5f);
@@ -923,8 +989,19 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
                     ? FileIconSpec.FOLDER
                     : FileIconSpec.forPath(entry.file.getPath(), !entry.file.isFile());
             holder.optionIcon.setImageDrawable(spec.drawable(context));
+        } else if (hidden) {
+            holder.optionIcon.setImageResource(R.drawable.visibility_off_24px);
         } else {
-            holder.optionIcon.setImageResource(hidden ? R.drawable.visibility_off_24px : entry.icon);
+            bindStyledOptionIcon(holder.optionIcon, entry.icon, navStyle);
+        }
+        // Simple and Linear drop the dark tile behind the icon; the row keeps its ripple.
+        if (holder.optionIcon.getParent() instanceof View iconBox) {
+            if (hideBox) {
+                iconBox.setBackgroundResource(selectableBackgroundRes());
+            } else {
+                iconBox.setBackgroundColor(MaterialColors.getColor(iconBox,
+                        com.google.android.material.R.attr.colorSurfaceContainerHigh));
+            }
         }
         holder.optionIcon.setEnabled(!hidden);
         holder.optionIcon.setAlpha(hidden ? 0.55f : 1f);

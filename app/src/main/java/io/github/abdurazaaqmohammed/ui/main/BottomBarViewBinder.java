@@ -28,7 +28,12 @@ import io.github.abdurazaaqmohammed.data.prefs.BottomBarShortcuts.ButtonId;
 import io.github.abdurazaaqmohammed.feature.files.BottomBarButtonCatalog;
 import io.github.abdurazaaqmohammed.feature.files.BottomBarButtonCatalog.BarScope;
 import io.github.abdurazaaqmohammed.feature.files.BottomBarFileActionExecutor;
+import io.github.abdurazaaqmohammed.feature.files.BottomBarShortcutCatalog;
 import io.github.abdurazaaqmohammed.feature.files.BottomBarShortcutExecutor;
+import io.github.abdurazaaqmohammed.ui.icons.BottomBarIconResolver;
+import io.github.abdurazaaqmohammed.ui.icons.IconStylePreferences;
+import io.github.abdurazaaqmohammed.ui.icons.IconThemeResolver;
+import com.google.android.material.color.MaterialColors;
 import io.github.abdurazaaqmohammed.feature.files.MultiSelectController;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 
@@ -71,6 +76,7 @@ public final class BottomBarViewBinder {
 
         // Cache every classic nav view so detached buttons keep listeners and findViewById targets.
         for (ButtonId button : ButtonId.values()) navView(button);
+        applyNavIconStyle(bar);
 
         float density = activity.getResources().getDisplayMetrics().density;
         final int savedScrollX = scroll instanceof HorizontalScrollView barScroll
@@ -180,6 +186,43 @@ public final class BottomBarViewBinder {
                 });
             }
         }
+    }
+
+    /** True once a non-Classic preset has replaced the XML nav icons (so Classic knows to restore). */
+    private boolean navIconsStyled;
+
+    /**
+     * Applies the "App icons" preset to the fixed Back/Forward/Add/Swap buttons through
+     * {@link IconThemeResolver}. The Up button has no counterpart in the preset art and keeps
+     * its own icon. Classic leaves the layout's icons untouched unless it is undoing a preset.
+     */
+    private void applyNavIconStyle(View bar) {
+        IconThemeResolver theme = activity.getIconTheme();
+        if (theme == null) return;
+        boolean classic = IconStylePreferences.NAV_CLASSIC.equals(theme.getPreferences().getAppIconStyle());
+        if (classic && !navIconsStyled) return;
+        int accent = MaterialColors.getColor(bar, android.R.attr.colorPrimary);
+        for (ButtonId button : ButtonId.values()) {
+            String action = navActionKey(button);
+            if (action == null || !(navView(button) instanceof ImageView icon)) continue;
+            if (classic) {
+                icon.setImageResource(BottomBarShortcutCatalog.buttonIconRes(button));
+                tintOnSurface(icon);
+            } else {
+                theme.bindBottomBarIcon(icon, action, accent);
+            }
+        }
+        navIconsStyled = !classic;
+    }
+
+    private static String navActionKey(ButtonId button) {
+        return switch (button) {
+            case BACK -> BottomBarIconResolver.ACTION_BACK;
+            case FORWARD -> BottomBarIconResolver.ACTION_FORWARD;
+            case ADD -> BottomBarIconResolver.ACTION_ADD;
+            case SYNC -> BottomBarIconResolver.ACTION_SWAP;
+            case UP -> null;
+        };
     }
 
     private View resolveView(BarScope scope, Item item, Set<String> usedKeys, int iconPadPx) {

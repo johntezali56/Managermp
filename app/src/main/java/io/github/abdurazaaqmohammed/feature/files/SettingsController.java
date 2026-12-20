@@ -24,6 +24,8 @@ import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
 import io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
+import io.github.abdurazaaqmohammed.ui.icons.IconStylePreferences;
+import io.github.abdurazaaqmohammed.ui.icons.IconPackPickerDialog;
 import io.github.abdurazaaqmohammed.ui.common.util.DeadManWarningDialog;
 import androidx.appcompat.app.AlertDialog;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
@@ -56,6 +58,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -1122,14 +1125,52 @@ public class SettingsController {
         MaterialSwitch use3dSwitch = new MaterialSwitch(activity);
         use3dSwitch.setText(R.string.use_3d_icons_title);
         use3dSwitch.setChecked(UiPrefs.use3dIcons(activity));
-        use3dSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            UiPrefs.setUse3dIcons(activity, isChecked);
+        // The legacy switch and the "Folder and file icons" picker share one source of
+        // truth (folder_icon_style): checking selects the 3D preset, unchecking leaves any
+        // other preset alone and only drops 3D back to the default.
+        CompoundButton.OnCheckedChangeListener use3dListener = (buttonView, isChecked) -> {
+            IconStylePreferences iconPrefs = new IconStylePreferences(activity);
+            if (isChecked) {
+                iconPrefs.setFolderIconStyle(IconStylePreferences.FOLDER_3D);
+            } else if (IconStylePreferences.FOLDER_3D.equals(iconPrefs.getFolderIconStyle())) {
+                iconPrefs.setFolderIconStyle(IconStylePreferences.FOLDER_DESKTOP);
+            } else {
+                UiPrefs.setUse3dIcons(activity, false);
+            }
             io.github.abdurazaaqmohammed.ui.main.FileIconArt.clearCache();
             pvIcon.setImageDrawable(io.github.abdurazaaqmohammed.ui.main.FileIconSpec.forPath(
                     sampleName, false).drawable(activity));
             refreshFileLists();
-        });
+        };
+        use3dSwitch.setOnCheckedChangeListener(use3dListener);
         previewHolder.addView(use3dSwitch);
+
+        TextView folderIconsSummary = new TextView(activity);
+        TextView appIconsSummary = new TextView(activity);
+
+        // Re-reads both presets after either picker applies: summaries, the 3D switch,
+        // the preview icon, the icon caches and the visible file lists.
+        Runnable refreshThemePreview = () -> {
+            folderIconsSummary.setText(UiPrefs.folderIconStyleLabel(activity));
+            appIconsSummary.setText(UiPrefs.appIconStyleLabel(activity));
+            boolean is3d = UiPrefs.use3dIcons(activity);
+            if (use3dSwitch.isChecked() != is3d) {
+                use3dSwitch.setOnCheckedChangeListener(null);
+                use3dSwitch.setChecked(is3d);
+                use3dSwitch.setOnCheckedChangeListener(use3dListener);
+            }
+            io.github.abdurazaaqmohammed.ui.main.FileIconArt.clearCache();
+            pvIcon.setImageDrawable(io.github.abdurazaaqmohammed.ui.main.FileIconSpec.forPath(
+                    sampleName, false).drawable(activity));
+            refreshFileLists();
+        };
+
+        previewHolder.addView(buildIconStyleRow("Folder and file icons", folderIconsSummary,
+                UiPrefs.folderIconStyleLabel(activity),
+                () -> IconPackPickerDialog.showFolderPicker(activity, refreshThemePreview)));
+        previewHolder.addView(buildIconStyleRow("App icons (side bar and buttons)", appIconsSummary,
+                UiPrefs.appIconStyleLabel(activity),
+                () -> IconPackPickerDialog.showAppIconPicker(activity, refreshThemePreview)));
 
         int scale = UiPrefs.getScale(activity);
         sizeSeek.setProgress(scale - 60);
@@ -2180,6 +2221,42 @@ public class SettingsController {
             PrivilegeManager.Root.refreshRootCache(activity);
         } catch (Exception ignored) {
         }
+    }
+
+    /** Clickable two-line settings row (title + live summary) for an icon preset picker. */
+    private View buildIconStyleRow(String title, TextView summaryView, String summary, Runnable onClick) {
+        float density = activity.getResources().getDisplayMetrics().density;
+        int padH = (int) (16 * density + 0.5f);
+        int padV = (int) (12 * density + 0.5f);
+        LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(padH, padV, padH, padV);
+        row.setClickable(true);
+        row.setFocusable(true);
+        android.util.TypedValue ripple = new android.util.TypedValue();
+        if (activity.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)) {
+            row.setBackgroundResource(ripple.resourceId);
+        }
+
+        TextView titleView = new TextView(activity);
+        titleView.setText(title);
+        titleView.setTextSize(16);
+        titleView.setTextColor(com.google.android.material.color.MaterialColors.getColor(
+                activity, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
+        AppFont.applyTo(titleView);
+
+        summaryView.setText(summary);
+        summaryView.setTextSize(13);
+        summaryView.setTextColor(com.google.android.material.color.MaterialColors.getColor(
+                activity, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY));
+        AppFont.applyTo(summaryView);
+
+        row.addView(titleView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        row.addView(summaryView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        row.setOnClickListener(v -> onClick.run());
+        return row;
     }
 
     private void refreshFileLists() {

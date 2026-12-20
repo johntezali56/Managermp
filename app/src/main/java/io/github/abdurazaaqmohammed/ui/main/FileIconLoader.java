@@ -1,5 +1,7 @@
 package io.github.abdurazaaqmohammed.ui.main;
 
+import io.github.abdurazaaqmohammed.ui.icons.IconStylePreferences;
+import io.github.abdurazaaqmohammed.ui.icons.FolderIconResolver;
 import io.github.abdurazaaqmohammed.data.prefs.DirSizeCache;
 import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;
 import io.github.abdurazaaqmohammed.domain.files.ZipEntryInfo;
@@ -52,6 +54,7 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 
 import org.apache.commons.io.FilenameUtils;
@@ -67,6 +70,7 @@ import java.util.Collections;
 import java.util.Locale;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -145,6 +149,7 @@ public class FileIconLoader {
     private static int cachedIconEpoch = -1;
     private static boolean cachedIconDark;
     private static boolean cachedIcon3d;
+    private static String cachedFolderStyle;
     private static int cachedIconBucket = -1;
     /**
      * Bumped whenever {@link #ensureCachedIcons} rebuilds the shared theme
@@ -1964,13 +1969,16 @@ public class FileIconLoader {
         int epoch = ThemeRegistry.currentEpoch();
         boolean dark = ThemeRegistry.isDarkTheme(context);
         boolean use3d = UiPrefs.use3dIcons(context);
+        String folderStyle = new IconStylePreferences(context).getFolderIconStyle();
         if (cachedIconTheme == theme && cachedIconEpoch == epoch
                 && cachedIconDark == dark && cachedIcon3d == use3d
+                && Objects.equals(cachedFolderStyle, folderStyle)
                 && cachedIconBucket == bucket) return;
         cachedIconTheme = theme;
         cachedIconEpoch = epoch;
         cachedIconDark = dark;
         cachedIcon3d = use3d;
+        cachedFolderStyle = folderStyle;
         cachedIconBucket = bucket;
         // iconCache (magic probe, sticker/zip tiles) and zipThumbCache (image
         // fallback tile) can hold theme art; drop it so a theme switch never
@@ -2008,6 +2016,7 @@ public class FileIconLoader {
         cachedBackupIcon = FileIconSpec.BACKUP.drawable(context);
         cachedCertIcon = FileIconSpec.CERTIFICATE.drawable(context);
         cachedFileIcon = FileIconSpec.forPath("", false, theme).drawable(context);
+        applyIconPresetOverrides(context, folderStyle, theme);
         // Content-loaded kinds the pack explicitly configures: their pack art
         // wins and resolveNonFolderIcon skips the content load. Pack changes
         // bump the theme epoch, so this stays current.
@@ -2019,6 +2028,35 @@ public class FileIconLoader {
         // Last, so async tasks only see the new version once the rebuilt icon
         // set is fully in place.
         iconThemeVersion++;
+    }
+
+    /**
+     * Routes the folder rows and the generic file kinds (apk, dex/smali, plain file) through
+     * {@link FolderIconResolver} for the active "Folder and file icons" preset. An icon pack that
+     * explicitly configures a key keeps winning, so only unconfigured keys take the preset art.
+     * Per-language code and media kinds keep their dedicated {@link FileIconSpec} art.
+     */
+    private static void applyIconPresetOverrides(Context context, String folderStyle, int theme) {
+        if (FileIconSpec.packIconFile(context, "parent_folder") == null) {
+            cachedUpFolderIcon = presetDrawable(context, FolderIconResolver.resolveFolder(folderStyle, true), cachedUpFolderIcon);
+        }
+        if (FileIconSpec.packIconFile(context, FileIconSpec.FOLDER.iconKey()) == null) {
+            cachedFolderIcon = presetDrawable(context, FolderIconResolver.resolveFolder(folderStyle, false), cachedFolderIcon);
+        }
+        if (FileIconSpec.packIconFile(context, FileIconSpec.APK.iconKey()) == null) {
+            cachedApkIcon = presetDrawable(context, FolderIconResolver.resolveFile("apk", folderStyle), cachedApkIcon);
+        }
+        if (FileIconSpec.packIconFile(context, FileIconSpec.DEX.iconKey()) == null) {
+            cachedDexIcon = presetDrawable(context, FolderIconResolver.resolveFile("dex", folderStyle), cachedDexIcon);
+        }
+        if (FileIconSpec.packIconFile(context, FileIconSpec.forPath("", false, theme).iconKey()) == null) {
+            cachedFileIcon = presetDrawable(context, FolderIconResolver.resolveFile(null, folderStyle), cachedFileIcon);
+        }
+    }
+
+    private static Drawable presetDrawable(Context context, int resId, Drawable fallback) {
+        Drawable d = ContextCompat.getDrawable(context, resId);
+        return d != null ? d : fallback;
     }
 
     private static String resolveAccessiblePath(String path) {

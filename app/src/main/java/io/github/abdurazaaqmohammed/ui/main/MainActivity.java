@@ -1,5 +1,8 @@
 package io.github.abdurazaaqmohammed.ui.main;
 
+import io.github.abdurazaaqmohammed.ui.icons.IconThemeResolver;
+import io.github.abdurazaaqmohammed.ui.icons.SidebarIconResolver;
+
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.app.UpdateController;
 import io.github.abdurazaaqmohammed.data.DexWorkspaceStore;
@@ -283,6 +286,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
     public RightMenuController getRightMenu() { return rightMenu; }
     public SidebarController getSidebar() { return sidebar; }
+    public IconThemeResolver getIconTheme() { return iconTheme; }
     /** Same-pane copy/move: long-press Copy/Move in the file menu, navigate, paste. */
     private final SamePanePasteController samePanePaste = new SamePanePasteController(this);
     private final BookmarksController bookmarksUI = new BookmarksController(this);
@@ -414,6 +418,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     private GestureDetectorCompat bottomBarGestureDetector;
     private View.OnTouchListener bottomBarTouchListener;
     private BottomBarViewBinder bottomBarBinder;
+    private IconThemeResolver iconTheme;
     private ListView historyList;
 
     public ArrayList<File> getBookmarks() {
@@ -1377,6 +1382,10 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         for (int i = 0; i < bottomBar.getChildCount(); i++) {
             bottomBar.getChildAt(i).setOnTouchListener(bottomBarTouchListener);
         }
+        // Created before the binder: the bottom bar reads its icon preset from here.
+        iconTheme = new IconThemeResolver(this);
+        iconTheme.attach(this::onIconStyleChanged);
+        applySidebarBoxStyle();
         bottomBarBinder = new BottomBarViewBinder(this);
         bottomBarBinder.bind();
         View bottomBarExtraRow = findViewById(R.id.bottomBarExtraRow);
@@ -4922,6 +4931,44 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         return paneFilesAdapter(lastPaneSelected == 1);
     }
 
+    /**
+     * folder_icon_style / app_icon_style / use_3d_icons changed (from Settings or anywhere else):
+     * drop cached icon art and rebind the file lists, sidebar and bottom bar in place.
+     */
+    private void onIconStyleChanged() {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            handler.post(this::onIconStyleChanged);
+            return;
+        }
+        if (isFinishing() || isDestroyed()) return;
+        FileIconArt.clearCache();
+        for (int i = 0; i < 2; i++) {
+            MainFilesArrayAdapter adapter = paneFilesAdapter(i == 0);
+            if (adapter != null) adapter.refreshIconStyle();
+        }
+        applySidebarBoxStyle();
+        sidebar.refreshIconStyle();
+        if (bottomBarBinder != null) bottomBarBinder.bind();
+    }
+
+    /**
+     * Simple and Linear icon presets drop the boxed card backgrounds behind the sidebar's
+     * own cards (rows are handled by SidebarAdapter); ripples come from selectableItemBackground.
+     */
+    private void applySidebarBoxStyle() {
+        if (iconTheme == null) return;
+        boolean hideBox = SidebarIconResolver.shouldHideItemBox(iconTheme.getPreferences().getAppIconStyle());
+        int[] cardIds = {R.id.sidebarMinimizedCard, R.id.sidebarSettingsCard};
+        for (int id : cardIds) {
+            View v = findViewById(id);
+            if (v instanceof com.google.android.material.card.MaterialCardView card) {
+                card.setCardBackgroundColor(hideBox
+                        ? android.graphics.Color.TRANSPARENT
+                        : MaterialColors.getColor(card, com.google.android.material.R.attr.colorSurfaceContainer));
+            }
+        }
+    }
+
     public MainFilesArrayAdapter paneFilesAdapter(boolean pane1) {
         RecyclerView pane = findViewById(pane1 ? R.id.listViewPane1 : R.id.listViewPane2);
         if (pane != null && pane.getAdapter() instanceof MainFilesArrayAdapter adapter) return adapter;
@@ -5478,6 +5525,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
     @Override
     protected void onDestroy() {
+        if (iconTheme != null) iconTheme.detach();
         FirstRunSetupHelper.onHostDestroyed(this);
         if (legacyResetDialog != null && legacyResetDialog.isShowing()) {
             legacyResetDialog.dismiss();

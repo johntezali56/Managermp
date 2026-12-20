@@ -8,6 +8,8 @@ import android.view.animation.DecelerateInterpolator;
 
 import androidx.preference.PreferenceManager;
 
+import io.github.abdurazaaqmohammed.ui.icons.IconStylePreferences;
+
 import com.reandroid.apk.framework.InternalFrameworks;
 
 import java.io.File;
@@ -327,6 +329,16 @@ public final class UiPrefs {
                     .edit().putBoolean(ICON_TAP_TOGGLE_KEY, value).apply();
         } catch (Exception ignored) {
         }
+    }
+
+    /** Active "Folder and file icons" preset name, shown as the Appearance row summary. */
+    public static String folderIconStyleLabel(Context context) {
+        return IconStylePreferences.folderStyleLabel(new IconStylePreferences(context).getFolderIconStyle());
+    }
+
+    /** Active "App icons (side bar and buttons)" preset name, shown as the Appearance row summary. */
+    public static String appIconStyleLabel(Context context) {
+        return IconStylePreferences.appStyleLabel(new IconStylePreferences(context).getAppIconStyle());
     }
 
     public static final String USE_3D_ICONS_KEY = "use_3d_icons";

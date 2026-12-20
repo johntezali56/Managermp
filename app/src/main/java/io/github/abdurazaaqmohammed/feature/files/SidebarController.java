@@ -684,6 +684,11 @@ public class SidebarController {
         return order;
     }
 
+    /** Rebinds the sidebar rows after the app icon preset changed; data stays as loaded. */
+    public void refreshIconStyle() {
+        if (sidebarAdapter != null) sidebarAdapter.notifyDataSetChanged();
+    }
+
     public void refreshSidebar(List<String> sectionOrder) {
         if (sidebarAdapter == null || !sidebarDataReady) return;
         try {

@@ -184,6 +184,11 @@ public class MainFilesArrayAdapter extends RecyclerView.Adapter<MainFilesArrayAd
     public String getUpZipPath() { return upZipPath; }
     public File getUpFile() { return upFile; }
 
+    /** Rebinds every row after the folder/file icon preset (or 3D toggle) changed. */
+    public void refreshIconStyle() {
+        notifyDataSetChanged();
+    }
+
     public boolean isParentDisplayedOnScreen() {
         try {
             RecyclerView otherPane = context.findViewById(!pane1 ? R.id.listViewPane1 : R.id.listViewPane2);
