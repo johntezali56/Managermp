@@ -157,6 +157,7 @@ import modder.hub.dexeditor.smali.SmaliHelper;
 import modder.hub.dexeditor.smali.SmaliInstructionHelper;
 import modder.hub.dexeditor.smali.SmaliMethodBody;
 import modder.hub.dexeditor.utils.ClassTree;
+import modder.hub.dexeditor.utils.JavaCompileDiagnostics;
 import modder.hub.dexeditor.utils.JavaToSmaliCompiler;
 import modder.hub.dexeditor.utils.AndroidPlatformClasspath;
 import modder.hub.dexeditor.utils.DexBatchExporter;
@@ -1556,6 +1557,14 @@ public class DexEditorActivity extends BaseActivity {
         }
         final String source = fragment.getCode();
         final String className = tab.className;
+        // Recompiling decompiled Java that was never edited cannot improve the Smali, and decompiler
+        // output often does not compile (undeclared variables, hidden Android classes). Keep the
+        // original Smali instead of failing.
+        if (isJavaUnchanged(source, tab.originalContent)) {
+            MpFeedback.show(this, "The Java is unchanged, so the Smali was left as it is. "
+                    + "Edit the Java first, then convert it.", null);
+            return;
+        }
         final AlertCircularProgress progress = new AlertCircularProgress(this);
         progress.setMessage("Compiling Java and generating Smali...");
         progress.show();
@@ -1620,8 +1629,17 @@ public class DexEditorActivity extends BaseActivity {
                         "Java-to-Smali conversion failed", error);
                 String message = error.getMessage() != null ? error.getMessage() : error.toString();
                 String stackTrace = android.util.Log.getStackTraceString(error);
+                // Compiler diagnostics arrive as an IllegalArgumentException holding ECJ's output.
+                final JavaCompileDiagnostics.Summary compileSummary =
+                        error instanceof IllegalArgumentException && message.contains("ERROR in ")
+                                ? JavaCompileDiagnostics.summarize(message) : null;
                 AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
                     progress.dismiss();
+                    if (compileSummary != null && compileSummary.errors > 0) {
+                        showErrorDialog(compileSummary.explain()
+                                + "\n\nCompiler details:\n" + compileSummary.errorText);
+                        return;
+                    }
                     showErrorDialog("Java-to-Smali conversion failed:\n" + message
                             + "\n\nFull stack trace (also in Logcat under DarknetJavaToSmali):\n"
                             + stackTrace
@@ -1629,6 +1647,16 @@ public class DexEditorActivity extends BaseActivity {
                 });
             }
         });
+    }
+
+    /** True when the Java buffer still matches what the decompiler produced (ignoring line endings). */
+    private static boolean isJavaUnchanged(String current, String original) {
+        if (current == null || original == null) return false;
+        return normalizeJava(current).equals(normalizeJava(original));
+    }
+
+    private static String normalizeJava(String text) {
+        return text.replace("\r\n", "\n").replace('\r', '\n').trim();
     }
 
     // smali toggle comment
