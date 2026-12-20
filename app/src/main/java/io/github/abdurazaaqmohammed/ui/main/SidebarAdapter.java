@@ -454,7 +454,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
             } catch (Exception e) {
                 icon = 0;
             }
-            if (icon == 0) icon = R.drawable.tools_24px;
+            if (icon == 0) icon = R.drawable.om_apktool;
             SidebarEntry entry = new SidebarEntry(EntryType.TOOL, "plugins", id, label,
                     icon, null, null);
             if (organizeMode || !hiddenItems.contains(entryKey(entry))) entries.add(entry);
@@ -534,7 +534,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
 
     private void addToolEntry(String section, String id, SidebarAction ext) {
         String label = ext.title() == null || ext.title().isEmpty() ? id : ext.title();
-        int icon = ExtensionIcons.resId(context, ext.iconName(), R.drawable.tools_24px);
+        int icon = ExtensionIcons.resId(context, ext.iconName(), R.drawable.om_apktool);
         SidebarEntry entry = new SidebarEntry(EntryType.TOOL, section, id, label, icon, null, null);
         if (organizeMode || !hiddenItems.contains(entryKey(entry))) entries.add(entry);
     }
@@ -542,7 +542,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
     private void addExternalTool(String section, ExternalActions.Entry e) {
         String label = e.title == null || e.title.isEmpty() ? e.id : e.title;
         SidebarEntry entry = new SidebarEntry(EntryType.TOOL, section, e.id,
-                label, R.drawable.tools_24px, null, null);
+                label, R.drawable.om_apktool, null, null);
         if (organizeMode || !hiddenItems.contains(entryKey(entry))) entries.add(entry);
     }
 
