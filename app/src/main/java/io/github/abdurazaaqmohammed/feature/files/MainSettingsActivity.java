@@ -85,17 +85,18 @@ public class MainSettingsActivity extends BaseActivity {
             R.layout.settings_page_general,
             R.layout.settings_page_behavior,
             R.layout.settings_page_other,
+            R.layout.settings_page_appearance,
     };
 
     /** Page order on the unified page: General first, then the tab order. */
-    private static final int[] UNIFIED_ORDER = {2, 0, 1, 3, 4};
+    private static final int[] UNIFIED_ORDER = {2, 5, 0, 1, 3, 4};
 
     /** Tab index shown on open (General, the middle tab). */
     private static final int DEFAULT_TAB = 2;
 
-    private static final String[] TAB_THEME_KEYS = {"tab.files", "tab.root", "tab.general", "tab.behavior", "tab.other"};
+    private static final String[] TAB_THEME_KEYS = {"tab.files", "tab.root", "tab.general", "tab.behavior", "tab.other", "tab.appearance"};
     private static final int[] TAB_TITLE_RES = {
-            R.string.files, R.string.root, R.string.general, R.string.behavior, R.string.other};
+            R.string.files, R.string.root, R.string.general, R.string.behavior, R.string.other, R.string.appearance};
 
     private boolean unifiedMode;
     private SettingsController controller;
