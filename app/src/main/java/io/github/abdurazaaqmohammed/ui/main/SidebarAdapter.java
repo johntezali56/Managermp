@@ -338,7 +338,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
             if (TextUtils.isEmpty(label)) label = file.getName();
             SidebarEntry entry = new SidebarEntry(EntryType.BOOKMARK, section,
                     "bookmark\u0001" + group + "\u0001" + file.getPath(), label,
-                    file.isDirectory() ? R.drawable.folder_24px : R.drawable.baseline_bookmark_24,
+                    file.isDirectory() ? R.drawable.om_androiddata : R.drawable.om_internal,
                     file, null);
             if (organizeMode || !hiddenItems.contains(entryKey(entry))) entries.add(entry);
         }
@@ -861,7 +861,11 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
             StorageUtil.StorageInfo info = entry.storage;
             MarqueeTextHelper.setTextPreservingMarquee(holder.storageName, info.name, marqueeActive);
             Drawable glyph = null;
-            if (entry.type == EntryType.PIN) {
+            if (entry.type == EntryType.STORAGE) {
+                int storageIcon = info.path != null && ("/".equals(info.path) || info.path.startsWith("/root"))
+                        ? R.drawable.om_root : R.drawable.om_internal;
+                glyph = ResourcesCompat.getDrawable(context.getResources(), storageIcon, context.getTheme());
+            } else if (entry.type == EntryType.PIN) {
                 if (entry.file != null || entry.icon == R.drawable.folder_24px) {
                     glyph = FileIconSpec.FOLDER.drawable(context);
                 } else {
@@ -872,10 +876,10 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
                                 MaterialColors.getColor(holder.storageName, android.R.attr.colorPrimary));
                     }
                 }
-                if (glyph != null) {
-                    int size = (int) (20 * context.getResources().getDisplayMetrics().density + 0.5f);
-                    glyph.setBounds(0, 0, size, size);
-                }
+            }
+            if (glyph != null) {
+                int size = (int) (22 * context.getResources().getDisplayMetrics().density + 0.5f);
+                glyph.setBounds(0, 0, size, size);
             }
             holder.storageName.setCompoundDrawablesRelative(glyph, null, null, null);
             holder.storageName.setCompoundDrawablePadding((int) (8 * context.getResources().getDisplayMetrics().density));
@@ -912,7 +916,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         }
         boolean hidden = isHidden(entry);
         boolean isPinFolder = entry.type == EntryType.PIN && (entry.file != null || entry.icon == R.drawable.folder_24px);
-        boolean useFileArt = !hidden && ((entry.type == EntryType.BOOKMARK && entry.file != null) || isPinFolder);
+        boolean useFileArt = !hidden && isPinFolder;
         if (useFileArt) {
             ImageViewCompat.setImageTintList(holder.optionIcon, null);
             FileIconSpec spec = isPinFolder
