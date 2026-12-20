@@ -1,5 +1,7 @@
 package io.github.abdurazaaqmohammed.ui.main;
 
+import io.github.abdurazaaqmohammed.MPManager.R;
+
 import io.github.abdurazaaqmohammed.ui.icons.IconStylePreferences;
 import io.github.abdurazaaqmohammed.ui.icons.FolderIconResolver;
 import io.github.abdurazaaqmohammed.data.prefs.DirSizeCache;
@@ -30,6 +32,7 @@ import io.github.abdurazaaqmohammed.util.text.ShellQuote;
 
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 
