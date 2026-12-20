@@ -52,6 +52,7 @@ import io.github.abdurazaaqmohammed.util.text.PackageGuards;
 
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -60,6 +61,8 @@ import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.graphics.Color;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.Settings;
@@ -91,6 +94,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.color.DynamicColors;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
@@ -338,6 +342,10 @@ public class SettingsController {
                 group.setSelectionRequired(true);
                 updateInstalledThemeButton(installedThemes, null);
                 applySystemThemeFlag(system);
+                AppCompatDelegate.setDefaultNightMode(system
+                        ? AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                        : (BuiltInThemes.LIGHT_ID.equals(pluginId)
+                                ? AppCompatDelegate.MODE_NIGHT_NO : AppCompatDelegate.MODE_NIGHT_YES));
                 ThemeRegistry.setCurrentId(activity, pluginId);
                 settings.edit().putInt("theme", ThemeRegistry.currentStyleRes(activity)).apply();
                 refreshTheme();
@@ -348,7 +356,10 @@ public class SettingsController {
 
     private void bindAppearancePage(ViewFinder settingsDialog, SharedPreferences settings) {
         bindThemeSettings(settingsDialog, settings);
+        setupRuntimeAppearanceSettings(settingsDialog, settings);
         // Accent color (follow material color / presets / custom picker).
+        View accentButton = settingsDialog.findViewById(R.id.accentThemeButton);
+        if (accentButton != null) accentButton.setOnClickListener(v -> ThemeDialogs.showAccentChooser(activity));
         View accentRow = settingsDialog.findViewById(R.id.accentColorRow);
         TextView accentValue = settingsDialog.findViewById(R.id.accentColorValue);
         View.OnClickListener accentClick = v ->
@@ -389,6 +400,134 @@ public class SettingsController {
         setupPaneHighlightSettings(settingsDialog, settings);
         setupFontSettings(settingsDialog, settings);
         setupLanguageSettings(settingsDialog);
+    }
+
+    private void setupRuntimeAppearanceSettings(ViewFinder root, SharedPreferences settings) {
+        MaterialSwitch amoledSwitch = root.findViewById(R.id.amoledModeSwitch);
+        MaterialButtonToggleGroup themeGroup = root.findViewById(R.id.themeToggleGroup);
+        if (amoledSwitch != null && themeGroup != null) {
+            amoledSwitch.setChecked(BuiltInThemes.BLACK_ID.equals(ThemeRegistry.getCurrentId(activity)));
+            amoledSwitch.setOnCheckedChangeListener((button, checked) ->
+                    themeGroup.check(checked ? R.id.blackThemeButton : R.id.darkThemeButton));
+        }
+
+        MaterialButtonToggleGroup thumbnailGroup = root.findViewById(R.id.thumbnailEngineGroup);
+        MaterialSwitch ultraRamSwitch = root.findViewById(R.id.ultraRamSwitch);
+        MaterialSwitch dynamicColorsSwitch = root.findViewById(R.id.material3DynamicColorsSwitch);
+        TextView ramBadge = root.findViewById(R.id.ramUsageBadge);
+        String thumbnailMode = settings.getString("thumbnail_engine_mode", "full");
+        if (thumbnailGroup != null) {
+            thumbnailGroup.check("optimized".equals(thumbnailMode) ? R.id.thumbnailOptimizedButton
+                    : "vector".equals(thumbnailMode) ? R.id.thumbnailVectorButton
+                    : R.id.thumbnailFullButton);
+            thumbnailGroup.addOnButtonCheckedListener((group, checkedId, checked) -> {
+                if (!checked) return;
+                String mode = checkedId == R.id.thumbnailOptimizedButton ? "optimized"
+                        : checkedId == R.id.thumbnailVectorButton ? "vector" : "full";
+                settings.edit().putString("thumbnail_engine_mode", mode).apply();
+                updateDynamicColorsAvailability(dynamicColorsSwitch, settings,
+                        ultraRamSwitch != null && ultraRamSwitch.isChecked(), "vector".equals(mode));
+                refreshAppearanceRuntime();
+            });
+        }
+        if (ultraRamSwitch != null) {
+            ultraRamSwitch.setChecked(settings.getBoolean("ultra_ram_mode", false));
+            ultraRamSwitch.setOnCheckedChangeListener((button, checked) -> {
+                settings.edit().putBoolean("ultra_ram_mode", checked).apply();
+                updateDynamicColorsAvailability(dynamicColorsSwitch, settings, checked,
+                        "vector".equals(settings.getString("thumbnail_engine_mode", "full")));
+                refreshAppearanceRuntime();
+            });
+        }
+        if (dynamicColorsSwitch != null) {
+            boolean blocked = settings.getBoolean("ultra_ram_mode", false)
+                    || "vector".equals(settings.getString("thumbnail_engine_mode", "full"));
+            dynamicColorsSwitch.setEnabled(!blocked);
+            dynamicColorsSwitch.setChecked(!blocked
+                    && settings.getBoolean("material3_dynamic_colors_enabled", false));
+            dynamicColorsSwitch.setOnCheckedChangeListener((button, checked) -> {
+                settings.edit().putBoolean("material3_dynamic_colors_enabled", checked).apply();
+                if (checked) DynamicColors.applyToActivityIfAvailable(activity);
+                activity.recreate();
+            });
+        }
+        bindRamUsageBadge(ramBadge);
+
+        MaterialSwitch onePanel = root.findViewById(R.id.onePanelAtATimeSwitch);
+        MaterialSwitch resizeHandle = root.findViewById(R.id.panelResizeHandleSwitch);
+        MaterialSwitch contrast = root.findViewById(R.id.dualPanelContrastSwitch);
+        if (onePanel != null) {
+            onePanel.setChecked(settings.getBoolean("one_panel_at_a_time", false));
+            onePanel.setOnCheckedChangeListener((button, checked) -> {
+                settings.edit().putBoolean("one_panel_at_a_time", checked).apply();
+                applyPaneAppearanceSettings();
+            });
+        }
+        if (resizeHandle != null) {
+            resizeHandle.setChecked(settings.getBoolean("panel_resize_handle", true));
+            resizeHandle.setOnCheckedChangeListener((button, checked) -> {
+                settings.edit().putBoolean("panel_resize_handle", checked).apply();
+                applyPaneAppearanceSettings();
+            });
+        }
+        if (contrast != null) {
+            contrast.setChecked(settings.getBoolean("dual_panel_contrast", false));
+            contrast.setOnCheckedChangeListener((button, checked) -> {
+                settings.edit().putBoolean("dual_panel_contrast", checked).apply();
+                applyPaneAppearanceSettings();
+            });
+        }
+    }
+
+    private void updateDynamicColorsAvailability(MaterialSwitch toggle, SharedPreferences settings,
+            boolean ultraRam, boolean vectorMode) {
+        if (toggle == null) return;
+        boolean blocked = ultraRam || vectorMode;
+        if (blocked) settings.edit().putBoolean("material3_dynamic_colors_enabled", false).apply();
+        toggle.setOnCheckedChangeListener(null);
+        toggle.setEnabled(!blocked);
+        toggle.setChecked(!blocked && settings.getBoolean("material3_dynamic_colors_enabled", false));
+        toggle.setOnCheckedChangeListener((button, checked) -> {
+            settings.edit().putBoolean("material3_dynamic_colors_enabled", checked).apply();
+            if (checked) DynamicColors.applyToActivityIfAvailable(activity);
+            activity.recreate();
+        });
+    }
+
+    private void refreshAppearanceRuntime() {
+        refreshFileLists();
+        if (activity instanceof MainActivity main) {
+            main.applyAppearanceLayoutPreferences();
+            main.refreshSidebarAsync(null);
+            main.refreshBottomBar();
+        }
+    }
+
+    private void applyPaneAppearanceSettings() {
+        if (activity instanceof MainActivity main) main.applyAppearanceLayoutPreferences();
+    }
+
+    private void bindRamUsageBadge(TextView badge) {
+        if (badge == null) return;
+        Handler handler = new Handler(Looper.getMainLooper());
+        Runnable update = new Runnable() {
+            @Override public void run() {
+                if (!badge.isAttachedToWindow()) return;
+                Runtime runtime = Runtime.getRuntime();
+                long heapUsed = (runtime.totalMemory() - runtime.freeMemory()) / (1024L * 1024L);
+                ActivityManager manager = (ActivityManager) activity.getSystemService(Context.ACTIVITY_SERVICE);
+                ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
+                if (manager != null) manager.getMemoryInfo(memory);
+                long total = memory.totalMem > 0 ? memory.totalMem / (1024L * 1024L) : 0;
+                badge.setText(activity.getString(R.string.ram_usage_format, heapUsed, total));
+                handler.postDelayed(this, 2000L);
+            }
+        };
+        badge.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View view) { handler.post(update); }
+            @Override public void onViewDetachedFromWindow(View view) { handler.removeCallbacks(update); }
+        });
+        if (badge.isAttachedToWindow()) handler.post(update);
     }
 
     private void bindBehaviorPage(ViewFinder settingsDialog, SharedPreferences settings) {

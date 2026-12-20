@@ -115,9 +115,83 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="@string/app_icon_title" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/accentThemeButton"
+                    style="@style/Widget.MPManager.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/accent_theme_button" />
             </LinearLayout>
 
         </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/sectionPerformanceCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            app:cardElevation="0dp"
+            app:cardCornerRadius="8dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/thumbnail_engine_title"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/thumbnailEngineGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    app:singleSelection="true"
+                    app:selectionRequired="true">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/thumbnailFullButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/thumbnail_full" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/thumbnailOptimizedButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/thumbnail_optimized" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/thumbnailVectorButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/thumbnail_vector" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/ultraRamSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/ultra_ram_mode" />
+                <TextView
+                    android:id="@+id/ramUsageBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="?attr/colorSurfaceContainerHigh"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/sectionAppearanceCard"
@@ -163,6 +237,31 @@
                             android:paddingBottom="8dp"
                             android:textColor="?attr/colorOnSurfaceVariant"
                             android:textSize="13sp" />
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/amoledModeSwitch"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/amoled_mode_switch" />
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/material3DynamicColorsSwitch"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/material3_dynamic_colors" />
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/onePanelAtATimeSwitch"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/one_panel_at_a_time" />
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/panelResizeHandleSwitch"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/panel_resize_handle" />
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/dualPanelContrastSwitch"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/dual_panel_contrast" />
         
                         <TextView
                             android:id="@+id/fileSizeLabel"

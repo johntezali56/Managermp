@@ -3851,8 +3851,26 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="lp_target_compare_arsc_row">Resource / folder row</string>
     <string name="lp_action_compare_arsc_copy">Copy full resource path</string>
     <string name="visual_theme">Visual Theme</string>
-    <string name="appearance_interface">2. Appearance & Interface</string>
+    <string name="appearance_interface">2. Appearance &amp; Interface</string>
     <string name="amoled_mode">AMOLED mode</string>
     <string name="theme_color">Theme color</string>
     <string name="home">Home</string>
+    <string name="settings_chip_performance">Performance</string>
+    <string name="settings_chip_appearance">Appearance</string>
+    <string name="settings_chip_root_security">Root &amp; Security</string>
+    <string name="settings_chip_files">Files</string>
+    <string name="settings_chip_editor">Editor</string>
+    <string name="settings_search_hint">Search settings (thumbnails, icons, AMOLED, root…)</string>
+    <string name="thumbnail_engine_title">Thumbnails &amp; Scroll Engine</string>
+    <string name="thumbnail_full">Full</string>
+    <string name="thumbnail_optimized">Optimized</string>
+    <string name="thumbnail_vector">Vector</string>
+    <string name="ultra_ram_mode">High performance mode (Ultra RAM)</string>
+    <string name="ram_usage_format">RAM heap: %1$d MB • device total: %2$d MB</string>
+    <string name="amoled_mode_switch">AMOLED mode</string>
+    <string name="material3_dynamic_colors">Material Design 3 dynamic colors</string>
+    <string name="one_panel_at_a_time">One panel at a time (swipe between Left / Right)</string>
+    <string name="panel_resize_handle">Panel resize handle (drag; tap to reset 50/50)</string>
+    <string name="dual_panel_contrast">Dual panel contrast (A / B)</string>
+    <string name="accent_theme_button">Accent</string>
 </resources>

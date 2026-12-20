@@ -140,6 +140,18 @@ public class FileIconLoader {
         }
     }
     private static final Handler badgeHandler = new Handler(Looper.getMainLooper());
+    private static volatile boolean recyclerFlinging;
+
+    public static void setRecyclerFlinging(boolean flinging) {
+        recyclerFlinging = flinging;
+    }
+
+    private boolean shouldLoadContentIcons() {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        String mode = prefs.getString("thumbnail_engine_mode", "full");
+        if (prefs.getBoolean("ultra_ram_mode", false) || "vector".equals(mode)) return false;
+        return !("optimized".equals(mode) && recyclerFlinging);
+    }
 
     private static Drawable cachedUpFolderIcon, cachedFolderIcon, cachedApkIcon, cachedImageIcon, cachedVideoIcon, cachedRiveIcon,
             cachedDexIcon, cachedArscIcon,
@@ -1641,7 +1653,7 @@ public class FileIconLoader {
     }
 
     private void setupNonFolderIconView(String path, ImageView fileIconView) {
-        if (!isInZip) {
+        if (!isInZip && shouldLoadContentIcons()) {
             Drawable cached = iconCache.get(path);
             if (cached != null) {
                 fileIconView.setImageDrawable(cloneForView(cached));
@@ -1659,7 +1671,7 @@ public class FileIconLoader {
      * re-ran the extension classification on every bind.
      */
     private Drawable resolveNonFolderIcon(String path, ImageView fileIconView) {
-        return resolveNonFolderIcon(path, fileIconView, !isInZip);
+        return resolveNonFolderIcon(path, fileIconView, !isInZip && shouldLoadContentIcons());
     }
 
     private Drawable resolveNonFolderIcon(String path, ImageView fileIconView, boolean loadContent) {
@@ -1880,6 +1892,7 @@ public class FileIconLoader {
     }
 
     private void loadThumbnailAsync(String path, ImageView fileIconView, boolean isVideo) {
+        if (!shouldLoadContentIcons()) return;
         fileIconView.setTag(path);
         int themeAtStart = iconThemeVersion;
         iconLoaderService.execute(() -> {

@@ -115,6 +115,7 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Rect;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.projection.MediaProjectionManager;
@@ -160,6 +161,7 @@ import androidx.appcompat.app.AlertDialog;
 
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.view.GestureDetectorCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.widget.NestedScrollView;
 import androidx.core.view.GravityCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -173,6 +175,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.color.MaterialColors;
+import com.google.android.material.color.DynamicColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.radiobutton.MaterialRadioButton;
 import com.google.android.material.snackbar.Snackbar;
@@ -1042,6 +1045,120 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         return findViewById(lastPaneSelected == 1 ? R.id.listViewPane1 : R.id.listViewPane2);
     }
 
+    public void applyAppearanceLayoutPreferences() {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        LinearLayout panesRow = findViewById(R.id.panesRow);
+        View pane1 = findViewById(R.id.swipeRefreshPane1);
+        View pane2 = findViewById(R.id.swipeRefreshPane2);
+        View divider = findViewById(R.id.panesDivider);
+        if (panesRow == null || pane1 == null || pane2 == null || divider == null) return;
+
+        boolean single = prefs.getBoolean("one_panel_at_a_time", false);
+        boolean resize = prefs.getBoolean("panel_resize_handle", true);
+        boolean contrast = prefs.getBoolean("dual_panel_contrast", false);
+        pane1.setVisibility(single && lastPaneSelected != 1 ? View.GONE : View.VISIBLE);
+        pane2.setVisibility(single && lastPaneSelected == 1 ? View.GONE : View.VISIBLE);
+        divider.setVisibility(single || !resize ? View.GONE : View.VISIBLE);
+
+        float ratio = Math.max(0.20f, Math.min(0.80f, prefs.getFloat("pane_split_ratio", 0.5f)));
+        LinearLayout.LayoutParams left = (LinearLayout.LayoutParams) pane1.getLayoutParams();
+        LinearLayout.LayoutParams right = (LinearLayout.LayoutParams) pane2.getLayoutParams();
+        left.width = 0;
+        right.width = 0;
+        left.weight = single ? 1f : ratio;
+        right.weight = single ? 1f : 1f - ratio;
+        pane1.setLayoutParams(left);
+        pane2.setLayoutParams(right);
+
+        int surface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface, Color.BLACK);
+        boolean amoled = BuiltInThemes.BLACK_ID.equals(ThemeRegistry.getCurrentId(this));
+        if (amoled) {
+            getWindow().getDecorView().setBackgroundColor(Color.BLACK);
+            findViewById(android.R.id.content).setBackgroundColor(Color.BLACK);
+            pane1.setBackgroundColor(Color.BLACK);
+            pane2.setBackgroundColor(Color.BLACK);
+            View sidebar = findViewById(R.id.sidebar_drawer);
+            View bottom = findViewById(R.id.bottomBarContainer);
+            if (sidebar != null) sidebar.setBackgroundColor(Color.BLACK);
+            if (bottom != null) bottom.setBackgroundColor(Color.BLACK);
+        } else {
+            pane1.setBackgroundColor(contrast
+                    ? ColorUtils.blendARGB(surface, Color.BLACK, 0.035f) : Color.TRANSPARENT);
+            pane2.setBackgroundColor(contrast
+                    ? ColorUtils.blendARGB(surface, Color.WHITE, 0.025f) : Color.TRANSPARENT);
+        }
+
+        divider.setOnTouchListener((view, event) -> {
+            if (single || !resize) return false;
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    view.setTag(new float[]{event.getRawX(), ratio});
+                    return true;
+                case MotionEvent.ACTION_MOVE: {
+                    int[] location = new int[2];
+                    panesRow.getLocationOnScreen(location);
+                    float next = (event.getRawX() - location[0]) / Math.max(1f, panesRow.getWidth());
+                    next = Math.max(0.20f, Math.min(0.80f, next));
+                    applyPaneSplitRatio(pane1, pane2, next);
+                    return true;
+                }
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL: {
+                    Object tag = view.getTag();
+                    float startX = tag instanceof float[] values ? values[0] : event.getRawX();
+                    if (Math.abs(event.getRawX() - startX) < 8f * getResources().getDisplayMetrics().density) {
+                        applyPaneSplitRatio(pane1, pane2, 0.5f);
+                        prefs.edit().putFloat("pane_split_ratio", 0.5f).apply();
+                    } else {
+                        float saved = ((LinearLayout.LayoutParams) pane1.getLayoutParams()).weight;
+                        prefs.edit().putFloat("pane_split_ratio", saved).apply();
+                    }
+                    view.setTag(null);
+                    return true;
+                }
+            }
+            return true;
+        });
+        int dividerWidth = Math.round(14 * getResources().getDisplayMetrics().density);
+        ViewGroup.LayoutParams dividerParams = divider.getLayoutParams();
+        if (dividerParams != null && dividerParams.width != dividerWidth) {
+            dividerParams.width = dividerWidth;
+            divider.setLayoutParams(dividerParams);
+        }
+
+        GestureDetector swipeDetector = new GestureDetector(this,
+                new GestureDetector.SimpleOnGestureListener() {
+                    @Override public boolean onFling(MotionEvent start, MotionEvent end,
+                            float velocityX, float velocityY) {
+                        if (!prefs.getBoolean("one_panel_at_a_time", false)
+                                || Math.abs(end.getX() - start.getX()) < Math.abs(end.getY() - start.getY())
+                                || Math.abs(velocityX) < 450f) return false;
+                        setCurrentPane(end.getX() < start.getX() ? 2 : 1);
+                        applyAppearanceLayoutPreferences();
+                        return true;
+                    }
+                });
+        RecyclerView leftList = findViewById(R.id.listViewPane1);
+        RecyclerView rightList = findViewById(R.id.listViewPane2);
+        if (leftList != null) leftList.setOnTouchListener((view, event) -> {
+            swipeDetector.onTouchEvent(event);
+            return false;
+        });
+        if (rightList != null) rightList.setOnTouchListener((view, event) -> {
+            swipeDetector.onTouchEvent(event);
+            return false;
+        });
+    }
+
+    private void applyPaneSplitRatio(View pane1, View pane2, float ratio) {
+        LinearLayout.LayoutParams left = (LinearLayout.LayoutParams) pane1.getLayoutParams();
+        LinearLayout.LayoutParams right = (LinearLayout.LayoutParams) pane2.getLayoutParams();
+        left.weight = ratio;
+        right.weight = 1f - ratio;
+        pane1.setLayoutParams(left);
+        pane2.setLayoutParams(right);
+    }
+
     public Resources rss;
 
     @Override
@@ -1055,6 +1172,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
             } catch (Exception ignored) {
             }
         });
+        applyAppearanceLayoutPreferences();
         if (systemTheme) {
             int currentNightMode = newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK;
             if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
@@ -1217,6 +1335,12 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     protected void onCreate(Bundle savedInstanceState) {
         upgradeThemePrefsIfNeeded();
         super.onCreate(savedInstanceState);
+        SharedPreferences appearancePrefs = PreferenceManager.getDefaultSharedPreferences(this);
+        if (appearancePrefs.getBoolean("material3_dynamic_colors_enabled", false)
+                && !appearancePrefs.getBoolean("ultra_ram_mode", false)
+                && !"vector".equals(appearancePrefs.getString("thumbnail_engine_mode", "full"))) {
+            DynamicColors.applyToActivityIfAvailable(this);
+        }
         // BaseActivity applied the ThemeRegistry plugin; sync legacy fields for
         // status-bar tinting, icon colors and intent extras during transition.
         theme = ThemeRegistry.currentStyleRes(this);
@@ -1428,6 +1552,23 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         RecyclerView.RecycledViewPool sharedPool = new RecyclerView.RecycledViewPool();
         pane1.setRecycledViewPool(sharedPool);
         pane2.setRecycledViewPool(sharedPool);
+        RecyclerView.OnScrollListener thumbnailScrollListener = new RecyclerView.OnScrollListener() {
+            @Override public void onScrollStateChanged(@NonNull RecyclerView view, int newState) {
+                FileIconLoader.setRecyclerFlinging(
+                        pane1.getScrollState() == RecyclerView.SCROLL_STATE_SETTLING
+                                || pane2.getScrollState() == RecyclerView.SCROLL_STATE_SETTLING);
+                if (newState == RecyclerView.SCROLL_STATE_IDLE
+                        && "optimized".equals(PreferenceManager.getDefaultSharedPreferences(MainActivity.this)
+                                .getString("thumbnail_engine_mode", "full"))) {
+                    view.post(() -> {
+                        if (view.getAdapter() != null) view.getAdapter().notifyDataSetChanged();
+                    });
+                }
+            }
+        };
+        pane1.addOnScrollListener(thumbnailScrollListener);
+        pane2.addOnScrollListener(thumbnailScrollListener);
+        applyAppearanceLayoutPreferences();
         setupPullToRefresh();
 
         // dispatchTouchEvent observes completed pane gestures, including those

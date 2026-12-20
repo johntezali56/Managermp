@@ -97,6 +97,13 @@ public class MainSettingsActivity extends BaseActivity {
     private static final String[] TAB_THEME_KEYS = {"tab.files", "tab.root", "tab.general", "tab.behavior", "tab.other", "tab.appearance"};
     private static final int[] TAB_TITLE_RES = {
             R.string.files, R.string.root, R.string.general, R.string.behavior, R.string.other, R.string.appearance};
+    private static final int[] CATEGORY_CHIP_TITLE_RES = {
+            R.string.settings_chip_performance, R.string.settings_chip_appearance,
+            R.string.settings_chip_root_security, R.string.settings_chip_files,
+            R.string.settings_chip_editor};
+    private static final int[] CATEGORY_CHIP_PAGE_INDEX = {5, 5, 1, 0, 4};
+    private static final int[] CATEGORY_CHIP_TARGET_IDS = {
+            R.id.sectionPerformanceCard, R.id.sectionThemeCard, View.NO_ID, View.NO_ID, View.NO_ID};
 
     private boolean unifiedMode;
     private SettingsController controller;
@@ -147,6 +154,11 @@ public class MainSettingsActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        if (prefs.getBoolean("material3_dynamic_colors_enabled", false)
+                && !prefs.getBoolean("ultra_ram_mode", false)
+                && !"vector".equals(prefs.getString("thumbnail_engine_mode", "full"))) {
+            com.google.android.material.color.DynamicColors.applyToActivityIfAvailable(this);
+        }
         if (!prefs.getBoolean("darknet_advance_ui_v1", false)) {
             prefs.edit().putBoolean(PREF_UNIFIED_LAYOUT, true)
                     .putBoolean("darknet_advance_ui_v1", true).apply();
@@ -464,6 +476,32 @@ public class MainSettingsActivity extends BaseActivity {
         });
     }
 
+    private void scrollToCategory(int pageIndex, int targetId) {
+        if (unifiedMode) {
+            View section = pageIndex >= 0 && pageIndex < sectionRoots.length
+                    ? sectionRoots[pageIndex] : null;
+            View target = section == null || targetId == View.NO_ID
+                    ? section : section.findViewById(targetId);
+            if (target != null && unifiedScroll != null) {
+                android.graphics.Rect bounds = new android.graphics.Rect();
+                unifiedScroll.offsetDescendantRectToMyCoords(target, bounds);
+                unifiedScroll.smoothScrollTo(0, bounds.top);
+            }
+            return;
+        }
+        ensurePageAttached(pageIndex);
+        if (pager != null) {
+            pager.setCurrentItem(pageIndex, true);
+            if (targetId != View.NO_ID) pager.post(() -> {
+                View page = inflatedPages[pageIndex];
+                View target = page == null ? null : page.findViewById(targetId);
+                if (target != null && page instanceof ScrollView scroll) {
+                    scroll.smoothScrollTo(0, target.getTop());
+                }
+            });
+        }
+    }
+
     // ----------------------------------------------------------------- search
 
     private void installSearchBar(FrameLayout contentFrame) {
@@ -495,11 +533,12 @@ public class MainSettingsActivity extends BaseActivity {
                 com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF303238);
         int chipText = MaterialColors.getColor(this,
                 com.google.android.material.R.attr.colorOnSurface, 0xFFFFFFFF);
-        for (int i = 0; i < TAB_TITLE_RES.length; i++) {
-            final int index = i;
+        for (int i = 0; i < CATEGORY_CHIP_TITLE_RES.length; i++) {
+            final int pageIndex = CATEGORY_CHIP_PAGE_INDEX[i];
+            final int targetId = CATEGORY_CHIP_TARGET_IDS[i];
             Chip chip = new Chip(this);
             chip.setId(View.generateViewId());
-            chip.setText(tabTitle(i));
+            chip.setText(CATEGORY_CHIP_TITLE_RES[i]);
             chip.setCheckable(true);
             chip.setClickable(true);
             chip.setTextSize(12f);
@@ -516,19 +555,11 @@ public class MainSettingsActivity extends BaseActivity {
                     new int[]{chipCheckedText, chipText}));
             chip.setOnClickListener(v -> {
                 if (categoryChips != null) categoryChips.check(chip.getId());
-                if (unifiedMode) {
-                    View section = sectionRoots[index];
-                    if (section != null && unifiedScroll != null) {
-                        unifiedScroll.smoothScrollTo(0, section.getTop());
-                    }
-                } else if (pager != null) {
-                    ensurePageAttached(index);
-                    pager.setCurrentItem(index, true);
-                }
+                scrollToCategory(pageIndex, targetId);
             });
             categoryChips.addView(chip, new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            if (i == DEFAULT_TAB) chip.setChecked(true);
+            if (i == 1) chip.setChecked(true);
         }
         categoryScroll.addView(categoryChips);
         contentFrame.addView(categoryScroll, categoryParams);
