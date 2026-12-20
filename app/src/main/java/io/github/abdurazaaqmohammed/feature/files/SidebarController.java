@@ -1266,6 +1266,7 @@ public class SidebarController {
                 io.github.abdurazaaqmohammed.ui.common.ArchivePasswordsDialog.show(activity);
                 break;
             case "color_picker": activity.openColorPickerTool(); break;
+            case "apktool": io.github.abdurazaaqmohammed.feature.apk.ApktoolHub.show(activity); break;
             case "layout": activity.openLayoutInspectorTool(); break;
             default: return false;
         }

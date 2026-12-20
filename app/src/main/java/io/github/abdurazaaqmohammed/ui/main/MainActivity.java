@@ -2911,7 +2911,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     }
 
     /** Folder-type half of the plain-local guard (see isPlainLocalPaneShown). */
-    private static boolean isPlainLocalBuildFolder(File folder) {
+    public static boolean isPlainLocalBuildFolder(File folder) {
         return folder != null
                 && !(folder instanceof SafFile)
                 && !(folder instanceof RemoteFile)

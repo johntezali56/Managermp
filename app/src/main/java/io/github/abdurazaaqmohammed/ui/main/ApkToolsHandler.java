@@ -53,6 +53,16 @@ public class ApkToolsHandler {
         info.showDecompileOptionsDialog(file, fileName);
     }
 
+    /** Decompiles the APK to Java sources (JADX), same action as the APK menu entry. */
+    public void decompileToJava(File file, String fileName) {
+        info.handleApkToJava(file, fileName);
+    }
+
+    /** Signature health / verification dialog, same action as the APK menu entry. */
+    public void showSignatureHealth(File file) {
+        signatures.showSignatureHealthDialog(file);
+    }
+
     public void showApkInfoDialog(File file, String fileName) {
         info.showApkInfoDialog(file, fileName);
     }

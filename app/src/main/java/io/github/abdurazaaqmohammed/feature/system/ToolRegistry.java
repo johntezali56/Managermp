@@ -29,6 +29,8 @@ public final class ToolRegistry {
     private static final List<Definition> DEFINITIONS = List.of(
             new Definition("screen_ocr", R.string.screen_ocr_title, R.string.screen_ocr_subtitle,
                     R.drawable.om_texteditor, R.string.cat_text, "tools", false, false),
+            new Definition("apktool", R.string.apktool_hub_title, R.string.apktool_hub_subtitle,
+                    R.drawable.om_apktool, R.string.cat_storage, "tools", true, false),
             new Definition("extract", R.string.sidebar_extract, R.string.tool_extract_subtitle,
                     R.drawable.ic_side_downloads, R.string.cat_storage, "tools", true, false),
             new Definition("documents", R.string.docs_tool_title, R.string.docs_tool_subtitle,

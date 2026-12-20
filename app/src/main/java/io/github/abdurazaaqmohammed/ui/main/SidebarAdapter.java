@@ -853,7 +853,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
             case "ftp_server" -> SidebarIconResolver.KEY_CONNECTIONS;
             case "http_server" -> SidebarIconResolver.KEY_APPLICATIONS;
             case "lan_transfer" -> SidebarIconResolver.KEY_RUNNING_APPS;
-            case "network_client" -> SidebarIconResolver.KEY_APKTOOL;
+            case "network_client", "apktool" -> SidebarIconResolver.KEY_APKTOOL;
             case "mcp_server" -> SidebarIconResolver.KEY_TEXT_EDITOR;
             case "command_shell" -> SidebarIconResolver.KEY_TERMINAL;
             case "web_preview_studio" -> SidebarIconResolver.KEY_INTERNAL;

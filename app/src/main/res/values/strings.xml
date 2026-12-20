@@ -3880,4 +3880,26 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="filename_ellipsize_middle">Middle (exam…name.txt)</string>
     <string name="filename_ellipsize_start">Start (…filename.txt)</string>
     <string name="filename_ellipsize_none">None (wrap full name)</string>
+
+    <!-- Apktool hub (sidebar tool) -->
+    <string name="apktool_hub_title">Apktool</string>
+    <string name="apktool_hub_subtitle">Decompile, rebuild, sign and verify APKs</string>
+    <string name="apktool_hub_decompile">Decompile APK</string>
+    <string name="apktool_hub_decompile_sub">Resources, manifest and smali into a project folder</string>
+    <string name="apktool_hub_decompile_java">Decompile APK to Java</string>
+    <string name="apktool_hub_decompile_java_sub">Readable Java sources with JADX</string>
+    <string name="apktool_hub_rebuild">Rebuild APK</string>
+    <string name="apktool_hub_rebuild_sub">Assemble a decompiled project back into an APK</string>
+    <string name="apktool_hub_sign">Sign APK</string>
+    <string name="apktool_hub_sign_sub">Sign with your keystore or the default key</string>
+    <string name="apktool_hub_verify">Verify signature</string>
+    <string name="apktool_hub_verify_sub">Check signature schemes and certificate health</string>
+    <string name="apktool_hub_pick_decompile">Choose an APK to decompile</string>
+    <string name="apktool_hub_pick_java">Choose an APK to decompile to Java</string>
+    <string name="apktool_hub_pick_project">Choose a project to rebuild</string>
+    <string name="apktool_hub_pick_sign">Choose an APK to sign</string>
+    <string name="apktool_hub_pick_verify">Choose an APK to verify</string>
+    <string name="apktool_hub_no_apk">No APK files in this folder. Open the folder that contains the APK first.</string>
+    <string name="apktool_hub_no_project">No decompiled project here. Open a decompiled project folder, or its parent.</string>
+    <string name="apktool_hub_local_only">The Apktool hub works on local folders only.</string>
 </resources>
