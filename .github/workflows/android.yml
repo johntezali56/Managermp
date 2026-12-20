@@ -9,6 +9,22 @@ on:
     branches:
       - main
       - feature/darknet-advance-ui
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'app/**'
+      - 'apkkit/**'
+      - '*.gradle'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - 'gradle/**'
+      - '.github/workflows/android.yml'
+      - '.github/workflows/ci.yml'
+
+concurrency:
+  group: darknet-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
