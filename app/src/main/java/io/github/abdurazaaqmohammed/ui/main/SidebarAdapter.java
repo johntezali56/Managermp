@@ -997,7 +997,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         // Simple and Linear drop the dark tile behind the icon; the row keeps its ripple.
         if (holder.optionIcon.getParent() instanceof View iconBox) {
             if (hideBox) {
-                iconBox.setBackgroundResource(selectableBackgroundRes());
+                iconBox.setBackground(null);
             } else {
                 iconBox.setBackgroundColor(MaterialColors.getColor(iconBox,
                         com.google.android.material.R.attr.colorSurfaceContainerHigh));
