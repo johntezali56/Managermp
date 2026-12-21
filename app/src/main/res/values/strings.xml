@@ -3902,4 +3902,16 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="apktool_hub_no_apk">No APK files in this folder. Open the folder that contains the APK first.</string>
     <string name="apktool_hub_no_project">No decompiled project found in this folder or the three levels below it. A project folder has AndroidManifest.xml, res and smali/dex folders. Open the folder you decompiled into, then try again.</string>
     <string name="apktool_hub_local_only">The Apktool hub works on local folders only.</string>
+    <string name="add_storage_title">Add storage</string>
+    <string name="add_storage_subtitle">Select storage type or service to link</string>
+    <string name="add_storage_saf">External folder (SAF)</string>
+    <string name="add_storage_saf_sub">Select folder via system file picker</string>
+    <string name="add_storage_smb">SMB server</string>
+    <string name="add_storage_smb_sub">Windows / Samba local network shares</string>
+    <string name="add_storage_ftp">FTP server</string>
+    <string name="add_storage_ftp_sub">File transfer protocol (FTP)</string>
+    <string name="add_storage_sftp">SFTP server</string>
+    <string name="add_storage_sftp_sub">Secure SSH file transfer (SFTP)</string>
+    <string name="add_storage_webdav">WebDAV server</string>
+    <string name="add_storage_webdav_sub">Remote cloud and WebDAV storage</string>
 </resources>
