@@ -1149,6 +1149,11 @@ final View.OnClickListener originalClickListener;
                         FileMenuOrder.labelFor(context, FileMenuOrder.OPEN_DATABASE, direction)));
             }
         }
+        if (!isInZip && !multi && io.github.abdurazaaqmohammed.feature.js.JsToolsHub.isJs(file)
+                && MainActivity.isPlainLocalBuildFolder(file)) {
+            visibleMenu.add(new FileMenuOrder.MenuItem(FileMenuOrder.JS_TOOLS,
+                    FileMenuOrder.labelFor(context, FileMenuOrder.JS_TOOLS, direction)));
+        }
         visibleMenu.add(new FileMenuOrder.MenuItem(FileMenuOrder.BOOKMARK, FileMenuOrder.labelFor(context, FileMenuOrder.BOOKMARK, direction)));
         visibleMenu.add(new FileMenuOrder.MenuItem(FileMenuOrder.CMD, FileMenuOrder.labelFor(context, FileMenuOrder.CMD, direction)));
         visibleMenu.add(new FileMenuOrder.MenuItem(FileMenuOrder.CHECK, FileMenuOrder.labelFor(context, FileMenuOrder.CHECK, direction)));
@@ -1922,6 +1927,9 @@ final View.OnClickListener originalClickListener;
                             if (!isInZip && file != null && file.isDirectory()) {
                                 DatabaseOpen.openDirectory(context, file);
                             }
+                            break;
+                        case FileMenuOrder.JS_TOOLS:
+                            if (!isInZip && file != null) io.github.abdurazaaqmohammed.feature.js.JsToolsHub.open(context, file);
                             break;
                         case FileMenuOrder.BOOKMARK:
                             if (!isInZip) context.addBookmark(file);

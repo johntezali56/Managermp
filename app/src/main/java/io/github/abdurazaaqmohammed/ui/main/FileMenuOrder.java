@@ -40,6 +40,7 @@ public final class FileMenuOrder {
     public static final String BATCH_OPT = "batch_opt";
     public static final String BATCH_INSTALL = "batch_install";
     public static final String EXTRACT = "extract";
+    public static final String JS_TOOLS = "js_tools";
     public static final String CMP_ZIP = "cmp_zip";
     public static final String CMP_ARSC = "cmp_arsc";
     public static final String CMP_AXML = "cmp_axml";
@@ -64,7 +65,7 @@ public final class FileMenuOrder {
     public static final String[] DEFAULT_ORDER = {
             COPY, MOVE, DELETE, RENAME, TOOLS, COMPRESS, PROPERTIES, SHARE, OPEN_WITH, BOOKMARK,
             PIN_FOLDER, SYMLINK, SPLIT, MERGE_SPLIT, BATCH_CHMOD,
-            OPEN_DATABASE, EXTRACT, CHECK, VERIFY_ARCHIVE, RESTORE, CMD, HIDE,
+            OPEN_DATABASE, JS_TOOLS, EXTRACT, CHECK, VERIFY_ARCHIVE, RESTORE, CMD, HIDE,
             BATCH_SIGN, BATCH_OPT, BATCH_INSTALL,
             WEB_PREVIEW_OPEN, WEB_PREVIEW_PROJECT, WEB_PREVIEW_ADD_LIBRARY,
             WEB_PREVIEW_INSPECT, WEB_PREVIEW_REFRESH,
@@ -274,6 +275,7 @@ public final class FileMenuOrder {
             case BATCH_OPT -> context.getString(R.string.batch_optimize);
             case BATCH_INSTALL -> context.getString(R.string.batch_install);
             case EXTRACT -> context.getString(R.string.extract);
+            case JS_TOOLS -> context.getString(R.string.js_tools_title);
             case CMP_ZIP -> context.getString(R.string.compare_zip);
             case CMP_ARSC -> context.getString(R.string.compare_arsc);
             case CMP_AXML -> context.getString(R.string.compare_axml);
@@ -334,6 +336,7 @@ public final class FileMenuOrder {
             case VERIFY_ARCHIVE -> R.drawable.baseline_check_circle_24;
             case BATCH_SIGN, BATCH_OPT, BATCH_INSTALL -> R.drawable.apk_document_24px;
             case EXTRACT -> R.drawable.baseline_compress_24;
+            case JS_TOOLS -> R.drawable.tools_24px;
             case SPLIT -> R.drawable.call_split_24px;
             case MERGE_SPLIT -> R.drawable.baseline_compress_24;
             case CMP_ZIP, CMP_ARSC, CMP_AXML -> R.drawable.baseline_swap_horiz_24;

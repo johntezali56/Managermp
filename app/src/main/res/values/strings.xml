@@ -3882,6 +3882,22 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="filename_ellipsize_none">None (wrap full name)</string>
 
     <!-- Apktool hub (sidebar tool) -->
+    <string name="js_tools_title">JavaScript tools</string>
+    <string name="js_tools_subtitle">Obfuscate, restore, beautify and minify .js files</string>
+    <string name="js_tools_obfuscate">Obfuscate</string>
+    <string name="js_tools_deobfuscate">Deobfuscate / restore</string>
+    <string name="js_tools_beautify">Beautify</string>
+    <string name="js_tools_minify">Minify</string>
+    <string name="js_tools_pick">Choose a JavaScript file</string>
+    <string name="js_tools_no_js">No .js files in this folder</string>
+    <string name="js_tools_local_only">Open a local folder first</string>
+    <string name="js_tools_reversible">Reversible: DarkMP can restore the original</string>
+    <string name="js_tools_password_optional">Password (optional)</string>
+    <string name="js_tools_password_if_any">Password used when obfuscating</string>
+    <string name="js_tools_wrong_password">Wrong password or damaged file</string>
+    <string name="js_tools_working">Working…</string>
+    <string name="js_tools_done">Saved %1$s</string>
+    <string name="js_tools_failed">Failed: %1$s</string>
     <string name="apktool_hub_title">Apktool</string>
     <string name="apktool_hub_subtitle">Decompile, rebuild, sign and verify APKs</string>
     <string name="apktool_hub_decompile">Decompile APK</string>

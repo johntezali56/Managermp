@@ -25,3 +25,13 @@ Entries written by whichever assistant continued the work. Format is in HANDOFF.
 - Done: Add storage > External folder now opens the system folder picker directly (`MainActivity.pickStorageFolder`), keeps the grant, adds it to the Documents providers list and PINS it to the sidebar (`DocumentsBrowserActivity.addPinnedTree`), so it persists like Internal storage. Before, it only opened the Documents screen and the user had to long-press > Pin. Duotone preset: per-extension art (json, py, kt, html, ...) and special folders (Download, Music, Movies, Pictures/DCIM, Documents, Android) are wired into `FileIconLoader`. Saved two more Java->smali error logs and wrote the error families + plan into HANDOFF.md section 4C.
 - Not done / untested: not run on device. SMB/FTP/SFTP/WebDAV already pin via their own connect dialog ("pin" checkbox) — NOT changed. Popup/tool menus not restyled. Appearance settings page (step B) not started. Java->smali fixes not started.
 - Next step: confirm CI, then the smali/Java phase (start with the ECJ target flag, section 4C item d).
+
+## JavaScript tools (obfuscate / restore / beautify / minify)
+- New package `feature/js`: `JsTokenizer`, `JsTools` (pure Java, no libraries), `JsToolsHub` (UI).
+- Obfuscate: local rename, base64 string array with rotation, property access to encoded brackets, hex numbers, minify.
+- Safety: input and output bracket check; in reversible mode the output is restored and must equal the input byte for byte, otherwise a gentler level is tried, then it fails instead of writing broken code.
+- Reversible: original is deflated and AES-GCM encrypted (PBKDF2, optional password) into a trailing `/*DMP1:...*/` block. Deobfuscate uses it for an exact restore; without it, heuristic cleanup (names stay scrambled).
+- Tested offline with Node on the sample and 12 npm source files: same behaviour, exact restore, wrong password rejected.
+- Entry points: sidebar tool `js_tools` (off by default, add it from sidebar settings) and file long-press "JavaScript tools" for .js/.mjs/.cjs.
+- Output files are written next to the source: `.obf`, `.clean`, `.pretty`, `.min`. The source is never changed.
+- Not tested on a device. Check CI before trusting it.

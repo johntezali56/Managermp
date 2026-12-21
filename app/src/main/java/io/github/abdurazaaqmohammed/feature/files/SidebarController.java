@@ -1272,6 +1272,7 @@ public class SidebarController {
             case "color_picker": activity.openColorPickerTool(); break;
             case "add_storage": AddStorageDialog.show(activity); break;
             case "apktool": io.github.abdurazaaqmohammed.feature.apk.ApktoolHub.show(activity); break;
+            case "js_tools": io.github.abdurazaaqmohammed.feature.js.JsToolsHub.show(activity); break;
             case "layout": activity.openLayoutInspectorTool(); break;
             default: return false;
         }
