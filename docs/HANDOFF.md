@@ -56,7 +56,13 @@ Look at OM Appearance settings (screenshots the user sent show: App theme, AMOLE
 Only add prefs that Darknet can actually honor; wire each to real behavior or leave it out.
 
 ### C. Open problems the user reported, not yet investigated
-- Larger smali classes: "decoding error" when going smali <-> Java. Cause unknown. Ask for the exact error text and class size, reproduce by reading `JavaToSmaliCompiler` / `DexEditorActivity`.
+- **Java -> smali still fails on big/obfuscated classes (user report 2026-12-21).** Saved log: `docs/notes/java-to-smali-errors-GoogleApiClient-Builder.txt` (22 errors compiling `com/google/android/gms/common/api/GoogleApiClient$Builder`). Screenshots show JADX views `WandaDeviceTelemetry.java` and `BillingClientImpl.java` carrying "Code decompiled incorrectly" blocks. Findings (from reading the log, not yet verified in code):
+  1. `yx1`, `hk0`, `ql`, `n31`, `ms` "cannot be resolved": these are obfuscated classes that exist in the APK's dex files but are not on the ECJ classpath. `JavaToSmaliCompiler.buildProjectDexClasspath(workspace, classTree)` only converts `classTree.paths`; check that it includes EVERY dex of the APK (classes2.dex, classes3.dex, ...) and that `Dex2jar` did not fail silently per dex (`converted` counter). Also check short single-segment class names in the default package.
+  2. `The primitive type int of zad does not have a field zac` / `zaa(LifecycleActivity)`: JADX named a local variable the same as a class (`zad`). Needs fully-qualified names or a rename pass before compiling.
+  3. `Type mismatch: Object to Api` for `for (Api api2 : map.keySet())`: JADX dropped generics. ECJ should be run with a lenient/raw mode or the generics restored.
+  4. "Code decompiled incorrectly" regions can never compile: the UI already says so and leaves the class untouched (good). Better product behaviour: offer to keep smali edit only for such methods, or compile only the methods the user changed.
+  Do not promise full round trip; improve the classpath first (item 1) since it is the cheapest win, then re-test this exact class.
+- Larger smali classes: "decoding error" when going smali <-> Java (earlier report, likely the same causes). Cause unknown. Ask for the exact error text and class size, reproduce by reading `JavaToSmaliCompiler` / `DexEditorActivity`.
 - Java that references Android/app classes needs the matching `android.jar` on the classpath.
 - Decompile speed vs OpenManager (OM uses baksmali/smali 3.0.9 + `apktool.yml`, its own `ApktoolEngine`); porting that engine is optional and large.
 - The user's tests of the Rebuild fix (`771d11c`) and decompile speed are pending.
