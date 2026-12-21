@@ -20,6 +20,8 @@ import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
+import io.github.abdurazaaqmohammed.feature.git.GitHubApi;
+import io.github.abdurazaaqmohammed.feature.git.GitHubTokenStore;
 
 /** AI Settings: pick a provider, save its keys encrypted, choose the active one, test the connection. */
 public final class AiSettingsDialog {
@@ -54,6 +56,58 @@ public final class AiSettingsDialog {
         box.addView(use);
         box.addView(test);
         box.addView(status);
+
+        TextView gitTitle = new TextView(ctx);
+        gitTitle.setText(R.string.github_pat_title);
+        gitTitle.setTextSize(16);
+        gitTitle.setPadding(0, UiButtons.dp(ctx, 18), 0, UiButtons.dp(ctx, 4));
+        EditText gitToken = field(ctx, R.string.github_pat_hint, true);
+        GitHubTokenStore gitTokenStore = new GitHubTokenStore(activity);
+        gitToken.setText(gitTokenStore.getToken());
+        TextView gitStatus = new TextView(ctx);
+        LinearLayout gitActions = new LinearLayout(ctx);
+        gitActions.setOrientation(LinearLayout.HORIZONTAL);
+        Button gitSave = new Button(ctx);
+        gitSave.setText(R.string.ai_save);
+        Button gitClear = new Button(ctx);
+        gitClear.setText(R.string.github_pat_clear);
+        Button gitTest = new Button(ctx);
+        gitTest.setText(R.string.ai_test);
+        gitActions.addView(gitSave, new LinearLayout.LayoutParams(0, -2, 1));
+        gitActions.addView(gitClear, new LinearLayout.LayoutParams(0, -2, 1));
+        gitActions.addView(gitTest, new LinearLayout.LayoutParams(0, -2, 1));
+        box.addView(gitTitle);
+        box.addView(gitToken);
+        box.addView(gitActions);
+        box.addView(gitStatus);
+
+        gitSave.setOnClickListener(v -> gitStatus.setText(
+                gitTokenStore.save(gitToken.getText().toString())
+                        ? R.string.github_pat_saved : R.string.github_pat_invalid));
+        gitClear.setOnClickListener(v -> {
+            boolean cleared = gitTokenStore.clear();
+            gitToken.setText("");
+            gitStatus.setText(cleared ? R.string.github_pat_cleared : R.string.github_pat_clear_failed);
+        });
+        gitTest.setOnClickListener(v -> {
+            String candidate = gitToken.getText().toString().trim();
+            if (!GitHubTokenStore.isValidTokenFormat(candidate)) {
+                gitStatus.setText(R.string.github_pat_invalid);
+                return;
+            }
+            gitStatus.setText(R.string.github_pat_testing);
+            new Thread(() -> {
+                String message;
+                try {
+                    message = activity.getString(R.string.github_pat_connected,
+                            new GitHubApi(candidate).testConnection());
+                } catch (Exception e) {
+                    message = activity.getString(R.string.github_pat_test_failed, String.valueOf(e.getMessage()));
+                }
+                String result = message;
+                activity.runOnUiThread(() -> gitStatus.setText(result));
+            }, "github-pat-test").start();
+        });
 
         spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
