@@ -101,10 +101,14 @@ public class SmaliCompiler implements DexEncoder {
         if (this.minSdkVersion != null) {
             smaliOptions.apiLevel = this.minSdkVersion;
         }
-        try {
-            Smali.assemble(classesDir.getAbsolutePath(), smaliOptions);
-        } catch (RecognitionException e) {
-            throw new RuntimeException(e);
+        // Must be the directory assembler of the JesusFreke smali package. The smali2
+        // Smali.assemble(String, ...) parses its first argument as smali *source text*,
+        // so passing a folder path made the build fail with "Invalid text '/'".
+        boolean assembled = com.android.tools.smali.smali.Smali.assemble(
+                smaliOptions, classesDir.getAbsolutePath());
+        if (!assembled) {
+            throw new IOException("Smali assembly failed for " + classesDir.getName()
+                    + " (see the errors logged above)");
         }
         writeStamp(dexCacheFile);
         return new FileInputSource(dexCacheFile, dexCacheFile.getName());
