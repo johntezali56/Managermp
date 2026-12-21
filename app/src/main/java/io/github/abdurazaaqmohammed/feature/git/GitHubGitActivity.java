@@ -492,10 +492,17 @@ public final class GitHubGitActivity extends AppCompatActivity {
         return new GitHubApi(token);
     }
 
-    private void runIo(Runnable task) {
+    @FunctionalInterface
+    private interface IoTask {
+        void run() throws Exception;
+    }
+
+    private void runIo(IoTask task) {
         io.execute(() -> {
             try { task.run(); }
-            catch (Exception e) { runOnUiThread(() -> showStatus(String.valueOf(e.getMessage()))); }
+            catch (Exception e) {
+                runOnUiThread(() -> showStatus(String.valueOf(e.getMessage())));
+            }
         });
     }
 

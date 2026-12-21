@@ -35,3 +35,15 @@ Ledger initialization:
 - Key fact/gotcha: adding the ledger itself triggers the same Android workflow and cannot pass while the branch contains this compile error. Do not count #212 as a logical feature step.
 - Next unlocked step: one repair commit changing only the callback method reference to this::openLocalFilePicked and recording this failure. Wait for that commit's android.yml result before any further push.
 
+
+
+### CI event #213 — FAILED (callback-reference repair commit)
+- UTC timestamp: 2026-12-21T19:33:09Z (compiler failure observed in job log)
+- Commit SHA: 2d6148dcaebd5e69102b5a7d170d6411e988d88a
+- Files touched by failing commit: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java, progress.txt
+- android.yml run: #213 / 50881344277 — completed / failure
+- Failing location: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java lines 163, 206, 232, 291, 334, 336, 395, 397, 417, 418, 432, 459, 460, 461.
+- Exact compiler error family: "unreported exception IOException; must be caught or declared to be thrown"; also FileNotFoundException at lines 334 and 395, and GitHubApiException at line 432. The errors occur at GitHub API calls, ContentResolver stream open/read/write calls, and rethrow of non-conflict GitHubApiException.
+- Root cause: runIo accepted java.lang.Runnable, whose run() method does not declare checked exceptions. Lambdas passed to runIo therefore could not legally call methods that throw IOException or FileNotFoundException, even though runIo already had a central catch(Exception) around task.run().
+- Key fact/gotcha: the callback-name issue was fixed in 2d6148d; #213 progressed compilation far enough to expose this separate worker-lambda contract issue. Keep the worker exception handling centralized so all I/O failures reach the status view.
+- Next unlocked step: replace the runIo Runnable parameter with a private checked-exception-capable functional interface (void run() throws Exception), retaining the existing worker-thread execution and UI-thread error reporting. Make one repair commit and inspect its android.yml run before proceeding. Logical step counter remains #211.

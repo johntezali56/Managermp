@@ -35,3 +35,10 @@ Entries written by whichever assistant continued the work. Format is in HANDOFF.
 - Entry points: sidebar tool `js_tools` (off by default, add it from sidebar settings) and file long-press "JavaScript tools" for .js/.mjs/.cjs.
 - Output files are written next to the source: `.obf`, `.clean`, `.pretty`, `.min`. The source is never changed.
 - Not tested on a device. Check CI before trusting it.
+
+
+### 2026-12-21 — GPT-6 — Git worker checked-exception compile repair
+- Commit: see git log ("Allow checked I/O exceptions in Git worker tasks"). CI run: pending at push. Result: not checked.
+- Done: changing only GitHubGitActivity's runIo task contract from Runnable to a private functional interface whose run() declares throws Exception; the existing centralized catch reports worker failures on the UI thread. Recorded run #213's exact compiler errors and root cause in progress.txt.
+- Not done / untested: this is a compile repair only; Android CI result and device behavior are not yet verified.
+- Next step: inspect the single android.yml run for this commit; if it fails, repair only its reported root cause.
