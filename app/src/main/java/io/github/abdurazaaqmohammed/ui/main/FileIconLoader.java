@@ -540,7 +540,10 @@ public class FileIconLoader {
         long[] meta = metaOf(file);
         if (meta[0] == 1) {
             if (FileIconSpec.packIconFile(context, FileIconSpec.FOLDER.iconKey()) == null) {
-                fileIconView.setImageResource(FolderIconResolver.resolveFolder(iconStylePreferences.getFolderIconStyle(), false));
+                String folderStyle = iconStylePreferences.getFolderIconStyle();
+                int special = FolderIconResolver.resolveSpecialFolder(file.getName(), folderStyle);
+                fileIconView.setImageResource(special != 0 ? special
+                        : FolderIconResolver.resolveFolder(folderStyle, false));
             } else {
                 fileIconView.setImageDrawable(cachedFolderIcon);
             }
@@ -1695,7 +1698,13 @@ public class FileIconLoader {
         else ext = "";
 
         Drawable resolved;
-        if (ApkIconHelper.isApkLikeExt(ext)) {
+        int duoRes = ext.isEmpty() ? 0 : FolderIconResolver.resolveDuotoneExtension(
+                ext, iconStylePreferences.getFolderIconStyle());
+        Drawable duoArt = duoRes != 0 ? presetDrawable(context, duoRes, null) : null;
+        if (duoArt != null && !ApkIconHelper.isApkLikeExt(ext)
+                && !FileUtils.matchExt(ext, FileUtils.IMAGE_EXTS)) { // images keep real thumbnails
+            resolved = duoArt;
+        } else if (ApkIconHelper.isApkLikeExt(ext)) {
             if (isSplitApkExt(ext)) {
                 resolved = cachedArchiveIcon;
             } else {

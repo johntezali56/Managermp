@@ -95,6 +95,38 @@ public final class FolderIconResolver {
         }
     }
 
+    /** Duotone-only art for well-known extensions (json, py, kt, ...), or 0 when none applies. */
+    public static int resolveDuotoneExtension(String extension, String style) {
+        if (!IconStylePreferences.FOLDER_DUOTONE.equals(style) || extension == null) return 0;
+        switch (norm(extension)) {
+            case "json": case "json5": case "jsonl": return R.drawable.fileduo_json_icon;
+            case "html": case "htm": case "xhtml": case "mhtml": return R.drawable.fileduo_html_icon;
+            case "css": case "scss": case "less": return R.drawable.fileduo_css_icon;
+            case "js": case "mjs": case "cjs": case "ts": case "tsx": case "jsx": return R.drawable.fileduo_js_icon;
+            case "py": case "pyw": return R.drawable.fileduo_py_icon;
+            case "kt": case "kts": return R.drawable.fileduo_kt_icon;
+            case "java": case "jar": case "class": return R.drawable.fileduo_java_icon;
+            case "c": case "cpp": case "cc": case "cxx": case "h": case "hpp": case "go": return R.drawable.fileduo_cpp_icon;
+            case "rs": return R.drawable.fileduo_rust_icon;
+            case "smali": case "jasm": return R.drawable.fileduo_smali_icon;
+            case "md": case "markdown": case "rst": return R.drawable.fileduo_md_icon;
+            case "ini": case "conf": case "cfg": case "prop": case "properties": case "toml":
+            case "yaml": case "yml": case "env": return R.drawable.fileduo_config_icon;
+            case "log": case "trace": case "crash": return R.drawable.fileduo_log_icon;
+            case "exe": case "dll": case "msi": case "sys": case "bat": case "cmd": return R.drawable.fileduo_exe_icon;
+            case "iso": case "img": case "bin": case "rom": case "raw": case "vhd": return R.drawable.fileduo_iso_icon;
+            case "sql": return R.drawable.fileduo_sql_icon;
+            case "svg": case "psd": case "ai": case "eps": return R.drawable.fileduo_svg_icon;
+            case "key": case "pub": case "ppk": case "gpg": case "asc": case "jks": case "keystore": return R.drawable.fileduo_key_icon;
+            case "mdx": case "mdd": return R.drawable.fileduo_dict_icon;
+            case "bak": case "backup": case "old": case "tmp": case "ab": return R.drawable.fileduo_backup_icon;
+            case "7z": return R.drawable.fileduo_7z_icon;
+            case "rar": return R.drawable.fileduo_rar_icon;
+            case "tar": case "gz": case "tgz": case "bz2": case "xz": case "zst": return R.drawable.fileduo_tar_icon;
+            default: return 0;
+        }
+    }
+
     /** Preset art for a file extension; unknown extensions fall back to the generic sheet. */
     public static int resolveFile(String extension, String style) {
         String ext = extension == null ? "" : extension.toLowerCase(Locale.ROOT);

@@ -1,7 +1,6 @@
 package io.github.abdurazaaqmohammed.feature.files;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.res.TypedArray;
 import android.graphics.Typeface;
 import android.view.Gravity;
@@ -20,7 +19,6 @@ import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
-import io.github.abdurazaaqmohammed.feature.system.DocumentsBrowserActivity;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
 import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
@@ -47,7 +45,7 @@ public final class AddStorageDialog {
         addRow(ctx, list, R.drawable.ic_side_internal_storage, R.string.add_storage_saf,
                 R.string.add_storage_saf_sub, () -> {
                     dismiss(holder);
-                    activity.startActivity(new Intent(activity, DocumentsBrowserActivity.class));
+                    activity.pickStorageFolder();
                 });
         addRow(ctx, list, R.drawable.ic_side_connections, R.string.add_storage_smb,
                 R.string.add_storage_smb_sub, () -> network(activity, holder, "smb"));

@@ -19,3 +19,9 @@ Entries written by whichever assistant continued the work. Format is in HANDOFF.
 - Done: saved the user's error log in `docs/notes/` and wrote analysis into HANDOFF.md section 4C.
 - Not done / untested: no fix for the classpath problem yet. Duotone per-extension art and special folders still unwired; popup menus not restyled; Appearance settings page (step B) not started.
 - Next step: user is testing build 219fc1e (icons + Add storage + rebuild fix). Wait for their screenshots, then step B.
+
+### 2026-12-21 08:00 — Claude Sonnet 5.5 — External folder now pinned to sidebar; Duotone art wired; error logs saved
+- Commit: see git log ("Add storage: pin picked folder..."). CI: check. Result: not checked when written.
+- Done: Add storage > External folder now opens the system folder picker directly (`MainActivity.pickStorageFolder`), keeps the grant, adds it to the Documents providers list and PINS it to the sidebar (`DocumentsBrowserActivity.addPinnedTree`), so it persists like Internal storage. Before, it only opened the Documents screen and the user had to long-press > Pin. Duotone preset: per-extension art (json, py, kt, html, ...) and special folders (Download, Music, Movies, Pictures/DCIM, Documents, Android) are wired into `FileIconLoader`. Saved two more Java->smali error logs and wrote the error families + plan into HANDOFF.md section 4C.
+- Not done / untested: not run on device. SMB/FTP/SFTP/WebDAV already pin via their own connect dialog ("pin" checkbox) — NOT changed. Popup/tool menus not restyled. Appearance settings page (step B) not started. Java->smali fixes not started.
+- Next step: confirm CI, then the smali/Java phase (start with the ECJ target flag, section 4C item d).

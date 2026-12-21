@@ -98,6 +98,25 @@ public class DocumentsBrowserActivity extends BaseActivity {
         loadLocations();
     }
 
+    /**
+     * Registers a tree the user just picked: keeps the grant across restarts, lists it on the
+     * Documents providers screen and pins it to the sidebar so it stays there like Internal storage.
+     */
+    public static void addPinnedTree(android.content.Context context, Uri uri, int grantFlags) {
+        try {
+            context.getContentResolver().takePersistableUriPermission(uri, grantFlags
+                    & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
+        } catch (Exception ignored) {
+            // Not persistable: it works this session only.
+        }
+        SharedPreferences sp = context.getSharedPreferences(PREFS, MODE_PRIVATE);
+        Set<String> granted = new LinkedHashSet<>(sp.getStringSet(KEY_TREES, Collections.emptySet()));
+        granted.add(uri.toString());
+        sp.edit().putStringSet(KEY_TREES, granted).apply();
+        String pin = SidebarPins.SAF_PREFIX + uri;
+        if (!SidebarPins.isPinned(context, pin)) SidebarPins.add(context, pin);
+    }
+
     private SharedPreferences prefs() {
         return getSharedPreferences(PREFS, MODE_PRIVATE);
     }
