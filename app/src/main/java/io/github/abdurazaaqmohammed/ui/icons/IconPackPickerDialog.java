@@ -55,10 +55,10 @@ public final class IconPackPickerDialog {
         String current = prefs.getAppIconStyle();
         List<StyleOption> options = Arrays.asList(
                 new StyleOption(IconStylePreferences.NAV_CLASSIC, "Classic (default)", "Round badges, as always", R.drawable.ic_side_terminal),
-                new StyleOption(IconStylePreferences.NAV_3D, "3D", "Full-color 3D icons with depth and shine", R.drawable.ic_side_apktool),
-                new StyleOption(IconStylePreferences.NAV_MODERN, "Modern", "Rounded outline icons with a soft fill", R.drawable.ic_side_applications),
-                new StyleOption(IconStylePreferences.NAV_SIMPLE, "Simple", "Background-free crafted duotone objects without tiles or boxes", R.drawable.ic_side_terminal),
-                new StyleOption(IconStylePreferences.NAV_LINEAR, "Linear", "Clean line icons in the accent color (Lucide, 2dp strokes)", R.drawable.ic_lin_terminal)
+                new StyleOption(IconStylePreferences.NAV_3D, "3D", "Full-color 3D icons with depth and shine", R.drawable.ui3d_terminal),
+                new StyleOption(IconStylePreferences.NAV_MODERN, "Modern", "Rounded outline icons with a soft fill", R.drawable.uimodern_terminal),
+                new StyleOption(IconStylePreferences.NAV_SIMPLE, "Simple", "Background-free crafted duotone objects without tiles or boxes", R.drawable.uisimple_terminal),
+                new StyleOption(IconStylePreferences.NAV_LINEAR, "Linear", "Clean line icons in the accent color (Lucide, 2dp strokes)", R.drawable.uilucide_terminal)
         );
         showDialog(context, "App icons (side bar and buttons)", R.drawable.ic_side_terminal, options, current, selected -> {
             prefs.setAppIconStyle(selected.key);

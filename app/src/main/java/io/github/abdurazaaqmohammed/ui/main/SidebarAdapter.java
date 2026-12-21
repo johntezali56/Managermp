@@ -851,6 +851,8 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         if (entry == null) return null;
         if (entry.type != EntryType.TOOL) return sidebarKeyForClassicIcon(entry.icon);
         return switch (ToolRegistry.canonicalId(entry.id)) {
+            case "add_storage" -> SidebarIconResolver.KEY_ADD_STORAGE;
+            case "recycle_bin" -> SidebarIconResolver.KEY_RECYCLE_BIN;
             case "tools" -> SidebarIconResolver.KEY_ROOT;
             case "extract" -> SidebarIconResolver.KEY_DOWNLOADS;
             case "documents" -> SidebarIconResolver.KEY_ANDROID_DATA;
