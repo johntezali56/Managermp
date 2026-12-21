@@ -35,6 +35,9 @@ repo, a new package name or a new build system. Everything below already exists.
 | `30df7f8` | **Add storage**: `feature/files/AddStorageDialog.java` + an "Add storage" row at the end of the sidebar Storage section (`SidebarAdapter.rebuild`, handled in `SidebarController.openSidebarToolChecked`). Rows: External folder (SAF -> `DocumentsBrowserActivity`), SMB, FTP, SFTP, WebDAV (-> `NetworkController.showConnectionDialog("smb"|"ftp"|"sftp"|"webdav")`). Strings `add_storage_*`. CI result: check it. |
 `main` was merged into the branch once (`8e2f72c`) and pushed to main at that time (before the later fixes). Later commits are NOT on main.
 
+- JavaScript tools (commit 131f640, branch only, CI run 50790903710 was still running when saved): `feature/js/JsTokenizer`, `JsTools`, `JsToolsHub`. Sidebar tool `js_tools` plus file long-press "JavaScript tools". Reversible obfuscation embeds the AES-GCM encrypted original in a `/*DMP1:...*/` block; deobfuscate restores it exactly. Checked with Node offline. NOT tested on a device. Known small gap: beautifier leaves `} ,` spacing.
+- Also done: `e4ebee9` (pinned storage, Duotone file icons) CI green, waiting on user test. Rebuild fix `771d11c` and Java-to-smali D8 fix `692524b` waiting on user test.
+
 ## 4. REMAINING (do in this order, slowly, push after each step)
 ### A. Replace Darknet's icons with OpenManager's real icons
 STATUS: app icons (sidebar/bottom bar) DONE in 6bd50ec; folder/file presets DONE in the commit after it (see HANDOFF_LOG.md). Still open in A: restyle popup/tool menus; delete the now-unused old `ic_lin_*`, `ic_folder_*`, `ic_file_*` drawables only after grepping that nothing references them.
