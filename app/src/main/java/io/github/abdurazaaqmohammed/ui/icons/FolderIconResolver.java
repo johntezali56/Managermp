@@ -114,7 +114,7 @@ public final class FolderIconResolver {
         }
     }
 
-    static String typeForExtension(String ext) {
+    public static String typeForExtension(String ext) {
         switch (ext) {
             case "apk": case "apks": case "xapk": case "apkm": return "apk";
             case "dex": case "smali": return "dex";
