@@ -3903,7 +3903,6 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="apktool_hub_no_project">No decompiled project found in this folder or the three levels below it. A project folder has AndroidManifest.xml, res and smali/dex folders. Open the folder you decompiled into, then try again.</string>
     <string name="apktool_hub_local_only">The Apktool hub works on local folders only.</string>
     <string name="add_storage_title">Add storage</string>
-    <string name="add_storage_subtitle">Select storage type or service to link</string>
     <string name="add_storage_saf">External folder (SAF)</string>
     <string name="add_storage_saf_sub">Select folder via system file picker</string>
     <string name="add_storage_smb">SMB server</string>
