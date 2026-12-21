@@ -70,9 +70,14 @@ public final class JsToolsHub {
                 activity.getString(R.string.js_tools_obfuscate),
                 activity.getString(R.string.js_tools_deobfuscate),
                 activity.getString(R.string.js_tools_beautify),
-                activity.getString(R.string.js_tools_minify)};
+                activity.getString(R.string.js_tools_minify),
+                activity.getString(R.string.ai_settings_title)};
         BaseDialog.builder(activity).setTitle(file.getName())
                 .setItems(labels, (d, w) -> {
+                    if (w == 4) {
+                        io.github.abdurazaaqmohammed.feature.js.ai.AiSettingsDialog.show(activity, null);
+                        return;
+                    }
                     Mode m = Mode.values()[w];
                     if (m == Mode.OBFUSCATE) askObfuscate(activity, file);
                     else if (m == Mode.DEOBFUSCATE) askDeobfuscate(activity, file);
