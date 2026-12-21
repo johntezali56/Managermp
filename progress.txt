@@ -1,0 +1,24 @@
+DARKNET PROGRESS LEDGER
+Repository: johntezali56/Managermp
+Branch: feature/darknet-advance-ui
+Rule: A step is PASSED/DONE only after its android.yml run completes successfully. Failed repairs do not advance the logical step counter.
+
+Baseline:
+- Last green workflow: #193, commit c3ad711 (as supplied in the operator handoff; not revalidated in this scan).
+- Current logical step: #211 — FAILED; counter remains 211.
+- Cancelled burst: #194–#209 (as supplied in the operator handoff).
+
+### Step #211 — FAILED
+- UTC timestamp: 2026-12-21T19:17:18Z (workflow completion)
+- Commit SHA: e1a2efaf9c227c1f5fd65ffc8429120d7545f34a
+- Files touched by failing commit: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java
+- android.yml run: #211 / 50878292680 — completed / failure
+- Failing location: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java:58
+- Exact compiler error: invalid method reference; cannot find symbol method onLocalFilePicked() in class GitHubGitActivity.
+- Root cause: the ActivityResultLauncher is registered with this::onLocalFilePicked, but GitHubGitActivity does not declare a matching onLocalFilePicked() method. This is a Java compile error, not a unit-test assertion failure. The job's "Run full and lite unit tests" step failed while compiling :app:compileFullDebugJavaWithJavac; APK build was skipped.
+- Key fact/gotcha: the earlier backslash character-literal error was not the only compile issue. Do not assume #211's repair is green from its commit message.
+- Next unlocked step: repair only the missing/mismatched onLocalFilePicked callback in GitHubGitActivity; make one repair commit, then wait for its android.yml run. Do not add Git features or refactor. The step counter stays at #211 until a successful run.
+
+Ledger initialization:
+- No existing progress.txt or dedicated progress prompt was present at the branch root or in docs/notes.
+- Existing repository guidance is in agent.md and docs/HANDOFF.md; docs/HANDOFF.md also requires an append-only docs/HANDOFF_LOG.md entry for pushed work.
