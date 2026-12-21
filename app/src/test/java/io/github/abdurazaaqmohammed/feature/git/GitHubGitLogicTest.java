@@ -2,6 +2,11 @@ package io.github.abdurazaaqmohammed.feature.git;
 
 import org.junit.Test;
 
+import javax.crypto.KeyGenerator;
+
+import io.github.abdurazaaqmohammed.util.security.AesGcmSecretCodec;
+import io.github.abdurazaaqmohammed.util.security.SecretCodec;
+
 import java.util.List;
 
 import static org.junit.Assert.*;
@@ -31,6 +36,17 @@ public class GitHubGitLogicTest {
         List<GitHubGitLogic.TreeEntry> filtered = GitHubGitLogic.filterTree(tree, "app/src", "git");
         assertEquals(1, filtered.size());
         assertEquals("app/src/Git.java", filtered.get(0).path());
+    }
+
+    @Test public void tokenVaultEncryptsAndRestoresThePat() throws Exception {
+        KeyGenerator generator = KeyGenerator.getInstance("AES");
+        generator.init(256);
+        SecretCodec codec = new AesGcmSecretCodec(generator.generateKey());
+        String token = "github_pat_12345678901234567890";
+        String sealed = GitHubTokenStore.seal(token, codec);
+        assertNotEquals(token, sealed);
+        assertTrue(sealed.startsWith("v1:"));
+        assertEquals(token, GitHubTokenStore.unseal(sealed, codec));
     }
 
     @Test public void onlyHttp409IsShaConflict() {
