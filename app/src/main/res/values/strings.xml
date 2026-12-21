@@ -3882,6 +3882,37 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="filename_ellipsize_none">None (wrap full name)</string>
 
     <!-- Apktool hub (sidebar tool) -->
+    <string name="github_pat_title">GitHub Personal Access Token (PAT)</string>
+    <string name="github_pat_hint">github_pat_… or classic PAT</string>
+    <string name="github_pat_clear">Clear</string>
+    <string name="github_pat_saved">GitHub token saved securely</string>
+    <string name="github_pat_invalid">Enter a valid GitHub PAT (20–512 letters, numbers or underscores)</string>
+    <string name="github_pat_cleared">GitHub token cleared</string>
+    <string name="github_pat_clear_failed">Could not clear GitHub token</string>
+    <string name="github_pat_testing">Testing GitHub connection…</string>
+    <string name="github_pat_connected">Connected as %1$s</string>
+    <string name="github_pat_test_failed">GitHub connection failed: %1$s</string>
+    <string name="github_git_title">GitHub Git</string>
+    <string name="github_git_subtitle">Browse repositories, edit files and push commits</string>
+    <string name="github_git_repo_search">Search repositories</string>
+    <string name="github_git_path_search">Filter repository files by path</string>
+    <string name="github_git_commit_hint">Commit message (default: Update file)</string>
+    <string name="github_git_no_token">Save a GitHub PAT in Settings → JavaScript tools → AI settings first.</string>
+    <string name="github_git_no_repos">No repositories found</string>
+    <string name="github_git_no_files">No files match this path</string>
+    <string name="github_git_file_loaded">Loaded %1$s</string>
+    <string name="github_git_push_done">Pushed %1$s</string>
+    <string name="github_git_conflict">GitHub rejected this update because the file SHA changed. Reload the latest file or force overwrite?</string>
+    <string name="github_git_force_confirm">Force overwrite %1$s with your edited content? This will replace the latest remote version.</string>
+    <string name="github_git_upload_path">Repository path for the uploaded file</string>
+    <string name="github_git_new_path">New file path (for example src/NewFile.java)</string>
+    <string name="github_git_download_title">Download edited file</string>
+    <string name="github_git_action_refresh">Refresh</string>
+    <string name="github_git_action_pull">Pull / Reload file</string>
+    <string name="github_git_action_new">New file</string>
+    <string name="github_git_action_upload">Upload local file</string>
+    <string name="github_git_action_download">Download to device</string>
+    <string name="github_git_action_push">Push</string>
     <string name="ai_settings_title">AI settings</string>
     <string name="ai_account_id">Account ID</string>
     <string name="ai_api_key">API key</string>
