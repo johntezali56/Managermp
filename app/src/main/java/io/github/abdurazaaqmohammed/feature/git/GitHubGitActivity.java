@@ -479,7 +479,7 @@ public final class GitHubGitActivity extends AppCompatActivity {
     }
 
     private boolean isSafeRepoPath(String path) {
-        if (path == null || path.isEmpty() || path.startsWith("/") || path.indexOf('\\\\') >= 0) return false;
+        if (path == null || path.isEmpty() || path.startsWith("/") || path.indexOf('\\') >= 0) return false;
         for (String segment : path.split("/")) {
             if (segment.isEmpty() || ".".equals(segment) || "..".equals(segment)) return false;
         }
