@@ -42,3 +42,10 @@ Entries written by whichever assistant continued the work. Format is in HANDOFF.
 - Done: changing only GitHubGitActivity's runIo task contract from Runnable to a private functional interface whose run() declares throws Exception; the existing centralized catch reports worker failures on the UI thread. Recorded run #213's exact compiler errors and root cause in progress.txt.
 - Not done / untested: this is a compile repair only; Android CI result and device behavior are not yet verified.
 - Next step: inspect the single android.yml run for this commit; if it fails, repair only its reported root cause.
+
+
+### 2026-12-21 19:50 — GPT-6 — Git sidebar and string-governance test repair
+- Commit: pending push. CI run: pending.
+- Done: used the #214 JUnit XML artifact to identify both exact failures. Updated the default-tools sidebar test expectation to include the intentionally registered github_git entry; removed the unused github_git_download_title resource because the document picker uses the selected filename directly.
+- Not done / untested: this repair has not yet been validated by android.yml; no feature step is marked passed.
+- Next step: inspect the single android.yml run for this repair commit. If green, record the pass and proceed only according to the progress ledger; if red, repair only the exact reported failure.

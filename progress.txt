@@ -47,3 +47,15 @@ Ledger initialization:
 - Root cause: runIo accepted java.lang.Runnable, whose run() method does not declare checked exceptions. Lambdas passed to runIo therefore could not legally call methods that throw IOException or FileNotFoundException, even though runIo already had a central catch(Exception) around task.run().
 - Key fact/gotcha: the callback-name issue was fixed in 2d6148d; #213 progressed compilation far enough to expose this separate worker-lambda contract issue. Keep the worker exception handling centralized so all I/O failures reach the status view.
 - Next unlocked step: replace the runIo Runnable parameter with a private checked-exception-capable functional interface (void run() throws Exception), retaining the existing worker-thread execution and UI-thread error reporting. Make one repair commit and inspect its android.yml run before proceeding. Logical step counter remains #211.
+
+
+### CI event #214 — FAILED (checked-exception repair commit)
+- UTC timestamp: 2026-12-21T19:46:46Z (workflow completion)
+- Commit SHA: 24569ded773c67bd86273ed0684572c2ef5aaeea
+- Files touched by failing commit: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java, progress.txt, docs/HANDOFF_LOG.md
+- android.yml run: #214 / 50883662293 — completed / failure
+- Failing locations: app/src/test/java/io/github/abdurazaaqmohammed/feature/system/ToolRegistrySidebarDefaultsTest.java:51 and app/src/test/java/io/github/abdurazaaqmohammed/res/StringGovernanceTest.java:229.
+- Exact failures from test XML: sidebar expected [tools, apktool, extract, documents, recycle_bin, ftp_server, http_server, lan_transfer, network_client, command_shell, web_preview_studio], but actual also contains github_git after apktool. String governance reported the sole unused key github_git_download_title.
+- Root cause: adding github_git as a default sidebar entry intentionally changes the shipped tools list, but the old test expectation was not updated. The download-title resource was unused because CreateDocument receives the selected filename directly and no code reads that string.
+- Key fact/gotcha: Java compilation now succeeds; 2,039 tests ran, with exactly these two failures (13 skipped). APK build was skipped because unit tests failed.
+- Next unlocked step: update the sidebar expected list to include github_git and remove the unused github_git_download_title resource. No production behavior change is needed for this test repair. Logical step counter remains #211 until android.yml passes.

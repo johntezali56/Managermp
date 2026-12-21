@@ -3906,7 +3906,6 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="github_git_force_confirm">Force overwrite %1$s with your edited content? This will replace the latest remote version.</string>
     <string name="github_git_upload_path">Repository path for the uploaded file</string>
     <string name="github_git_new_path">New file path (for example src/NewFile.java)</string>
-    <string name="github_git_download_title">Download edited file</string>
     <string name="github_git_action_refresh">Refresh</string>
     <string name="github_git_action_pull">Pull / Reload file</string>
     <string name="github_git_action_new">New file</string>
