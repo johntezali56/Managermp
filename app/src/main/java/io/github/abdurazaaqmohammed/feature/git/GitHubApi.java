@@ -30,7 +30,11 @@ public final class GitHubApi {
     public record FileContent(String content, String sha) {}
 
     public String testConnection() throws IOException {
-        return request("GET", "/user", null).getString("login");
+        try {
+            return request("GET", "/user", null).getString("login");
+        } catch (JSONException e) {
+            throw new IOException("GitHub user response did not contain a login.", e);
+        }
     }
 
     public List<GitHubGitLogic.Repository> listRepositories() throws IOException {
