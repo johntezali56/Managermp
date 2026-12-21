@@ -55,7 +55,7 @@ public final class GitHubGitActivity extends AppCompatActivity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        openLocalFile = registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::onLocalFilePicked);
+        openLocalFile = registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::openLocalFilePicked);
         createDownloadFile = registerForActivityResult(new ActivityResultContracts.CreateDocument("text/plain"), this::onDownloadTarget);
         buildScreen();
         String lastRepo = prefs().getString("last_repo", "");
