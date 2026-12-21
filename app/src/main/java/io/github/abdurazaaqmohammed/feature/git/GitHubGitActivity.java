@@ -359,7 +359,7 @@ public final class GitHubGitActivity extends AppCompatActivity {
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton("Use path", (d, w) -> {
                     String value = path.getText().toString().trim();
-                    if (value.isEmpty() || value.startsWith("/") || value.contains("..")) {
+                    if (!isSafeRepoPath(value)) {
                         showStatus("Enter a valid repository-relative file path.");
                         return;
                     }
