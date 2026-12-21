@@ -60,7 +60,12 @@ public final class GitHubApi {
     }
 
     public List<GitHubGitLogic.TreeEntry> listTree(String repo, String branch) throws IOException {
-        JSONObject response = request("GET", repoPath(repo) + "/git/trees/" + segment(branch) + "?recursive=1", null);
+        JSONObject commit = request("GET", repoPath(repo) + "/commits/" + segment(branch), null);
+        JSONObject commitData = commit.optJSONObject("commit");
+        JSONObject treeData = commitData == null ? null : commitData.optJSONObject("tree");
+        String treeSha = treeData == null ? "" : treeData.optString("sha");
+        if (treeSha.isEmpty()) throw new IOException("Could not resolve the selected branch tree SHA.");
+        JSONObject response = request("GET", repoPath(repo) + "/git/trees/" + segment(treeSha) + "?recursive=1", null);
         JSONArray tree = response.optJSONArray("tree");
         List<GitHubGitLogic.TreeEntry> result = new ArrayList<>();
         if (tree == null) return result;
