@@ -33,6 +33,8 @@ public final class ToolRegistry {
                     R.drawable.om_apktool, R.string.cat_storage, "tools", true, false),
             new Definition("js_tools", R.string.js_tools_title, R.string.js_tools_subtitle,
                     R.drawable.om_texteditor, R.string.cat_text, "tools", false, false),
+            new Definition("github_git", R.string.github_git_title, R.string.github_git_subtitle,
+                    R.drawable.ic_side_text_editor, R.string.cat_device, "tools", true, false),
             new Definition("extract", R.string.sidebar_extract, R.string.tool_extract_subtitle,
                     R.drawable.ic_side_downloads, R.string.cat_storage, "tools", true, false),
             new Definition("documents", R.string.docs_tool_title, R.string.docs_tool_subtitle,
