@@ -199,15 +199,17 @@ public final class GitHubGitActivity extends AppCompatActivity {
         currentFileSha = null;
         if (editor != null) editor.setText("");
         if (fileTitle != null) fileTitle.setText("No file selected");
-        prefs().edit().putString("last_repo", selectedRepo).apply();
-        showStatus("Loading branches for " + selectedRepo + "…");
+        final String repoName = selectedRepo;
+        prefs().edit().putString("last_repo", repoName).apply();
+        showStatus("Loading branches for " + repoName + "…");
         runIo(() -> {
-            List<String> branches = api().listBranches(selectedRepo);
-            String remembered = prefs().getString("last_branch_" + selectedRepo, repo.defaultBranch());
+            List<String> branches = api().listBranches(repoName);
+            String remembered = prefs().getString("last_branch_" + repoName, repo.defaultBranch());
             String chosen = branches.contains(remembered) ? remembered
                     : branches.contains(repo.defaultBranch()) ? repo.defaultBranch()
                     : branches.isEmpty() ? repo.defaultBranch() : branches.get(0);
             runOnUiThread(() -> {
+                if (!repoName.equals(selectedRepo)) return;
                 selectedBranch = chosen;
                 ignoreBranchSelection = true;
                 branchSpinner.setAdapter(new ArrayAdapter<>(this,
@@ -215,7 +217,7 @@ public final class GitHubGitActivity extends AppCompatActivity {
                 int index = branches.indexOf(chosen);
                 if (index >= 0) branchSpinner.setSelection(index);
                 ignoreBranchSelection = false;
-                prefs().edit().putString("last_branch_" + selectedRepo, selectedBranch).apply();
+                prefs().edit().putString("last_branch_" + repoName, selectedBranch).apply();
                 loadTree();
             });
         });
@@ -223,10 +225,13 @@ public final class GitHubGitActivity extends AppCompatActivity {
 
     private void loadTree() {
         if (selectedRepo == null || selectedBranch == null) return;
-        showStatus("Refreshing " + selectedRepo + " / " + selectedBranch + "…");
+        final String repoName = selectedRepo;
+        final String branchName = selectedBranch;
+        showStatus("Refreshing " + repoName + " / " + branchName + "…");
         runIo(() -> {
-            List<GitHubGitLogic.TreeEntry> result = api().listTree(selectedRepo, selectedBranch);
+            List<GitHubGitLogic.TreeEntry> result = api().listTree(repoName, branchName);
             runOnUiThread(() -> {
+                if (!repoName.equals(selectedRepo) || !branchName.equals(selectedBranch)) return;
                 tree.clear();
                 tree.addAll(result);
                 renderTree();
@@ -279,10 +284,13 @@ public final class GitHubGitActivity extends AppCompatActivity {
     }
 
     private void loadFile(String path) {
+        final String repoName = selectedRepo;
+        final String branchName = selectedBranch;
         showStatus("Pulling " + path + "…");
         runIo(() -> {
-            GitHubApi.FileContent file = api().readFile(selectedRepo, path, selectedBranch);
+            GitHubApi.FileContent file = api().readFile(repoName, path, branchName);
             runOnUiThread(() -> {
+                if (!repoName.equals(selectedRepo) || !branchName.equals(selectedBranch)) return;
                 currentFilePath = path;
                 currentFileSha = file.sha();
                 fileTitle.setText(path);
@@ -397,6 +405,8 @@ public final class GitHubGitActivity extends AppCompatActivity {
             showStatus("Select a repository, branch and file first.");
             return;
         }
+        final String repoName = selectedRepo;
+        final String branchName = selectedBranch;
         final String path = currentFilePath;
         final String content = editor.getText().toString();
         final String sha = currentFileSha;
@@ -404,16 +414,21 @@ public final class GitHubGitActivity extends AppCompatActivity {
         showStatus("Pushing " + path + "…");
         runIo(() -> {
             try {
-                api().writeFile(selectedRepo, path, selectedBranch, content, sha, message);
-                GitHubApi.FileContent saved = api().readFile(selectedRepo, path, selectedBranch);
+                api().writeFile(repoName, path, branchName, content, sha, message);
+                GitHubApi.FileContent saved = api().readFile(repoName, path, branchName);
                 runOnUiThread(() -> {
+                    if (!repoName.equals(selectedRepo) || !branchName.equals(selectedBranch)
+                            || !path.equals(currentFilePath)) return;
                     currentFileSha = saved.sha();
                     showStatus(getString(R.string.github_git_push_done, path));
                     loadTree();
                 });
             } catch (GitHubApi.GitHubApiException e) {
                 if (GitHubGitLogic.isShaConflictStatus(e.statusCode())) {
-                    runOnUiThread(() -> showShaConflict(path, content));
+                    runOnUiThread(() -> {
+                        if (repoName.equals(selectedRepo) && branchName.equals(selectedBranch)
+                                && path.equals(currentFilePath)) showShaConflict(path, content);
+                    });
                 } else throw e;
             }
         });
@@ -436,13 +451,16 @@ public final class GitHubGitActivity extends AppCompatActivity {
     }
 
     private void forceOverwrite(String path, String localContent) {
+        final String repoName = selectedRepo;
+        final String branchName = selectedBranch;
+        final String message = commitMessage.getText().toString();
         showStatus("Fetching latest SHA before overwrite…");
         runIo(() -> {
-            GitHubApi.FileContent latest = api().readFile(selectedRepo, path, selectedBranch);
-            api().writeFile(selectedRepo, path, selectedBranch, localContent, latest.sha(),
-                    commitMessage.getText().toString());
-            GitHubApi.FileContent saved = api().readFile(selectedRepo, path, selectedBranch);
+            GitHubApi.FileContent latest = api().readFile(repoName, path, branchName);
+            api().writeFile(repoName, path, branchName, localContent, latest.sha(), message);
+            GitHubApi.FileContent saved = api().readFile(repoName, path, branchName);
             runOnUiThread(() -> {
+                if (!repoName.equals(selectedRepo) || !branchName.equals(selectedBranch)) return;
                 currentFilePath = path;
                 currentFileSha = saved.sha();
                 editor.setText(localContent);
