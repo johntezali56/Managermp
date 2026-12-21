@@ -98,6 +98,10 @@ public final class GitHubGitActivity extends AppCompatActivity {
                     selectedBranch = next;
                     prefs().edit().putString("last_branch_" + selectedRepo, selectedBranch).apply();
                     currentPath = "";
+                    currentFilePath = null;
+                    currentFileSha = null;
+                    editor.setText("");
+                    fileTitle.setText("No file selected");
                     loadTree();
                 }
             }
@@ -143,7 +147,7 @@ public final class GitHubGitActivity extends AppCompatActivity {
                 button(getString(R.string.github_git_action_pull), v -> pullCurrentFile()));
         actionRow(body,
                 button(getString(R.string.github_git_action_new), v -> createNewFile()),
-                button(getString(R.string.github_git_action_upload), v -> openLocalFile.launch(new String[]{"*/*"})));
+                button(getString(R.string.github_git_action_upload), v -> openLocalFile.launch(new String[]{"text/*", "application/json", "application/xml", "application/javascript", "application/x-yaml"})));
         actionRow(body,
                 button(getString(R.string.github_git_action_download), v -> downloadCurrentFile()),
                 button(getString(R.string.github_git_action_push), v -> pushCurrentFile()));
@@ -193,6 +197,8 @@ public final class GitHubGitActivity extends AppCompatActivity {
         currentPath = "";
         currentFilePath = null;
         currentFileSha = null;
+        if (editor != null) editor.setText("");
+        if (fileTitle != null) fileTitle.setText("No file selected");
         prefs().edit().putString("last_repo", selectedRepo).apply();
         showStatus("Loading branches for " + selectedRepo + "…");
         runIo(() -> {
@@ -301,7 +307,7 @@ public final class GitHubGitActivity extends AppCompatActivity {
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton("Create", (d, w) -> {
                     String value = path.getText().toString().trim();
-                    if (value.isEmpty() || value.startsWith("/") || value.contains("..")) {
+                    if (!isSafeRepoPath(value)) {
                         showStatus("Enter a valid repository-relative file path.");
                         return;
                     }
@@ -452,6 +458,14 @@ public final class GitHubGitActivity extends AppCompatActivity {
         else {
             loadRepositories();
         }
+    }
+
+    private boolean isSafeRepoPath(String path) {
+        if (path == null || path.isEmpty() || path.startsWith("/") || path.indexOf('\\\\') >= 0) return false;
+        for (String segment : path.split("/")) {
+            if (segment.isEmpty() || ".".equals(segment) || "..".equals(segment)) return false;
+        }
+        return true;
     }
 
     private GitHubApi api() {
