@@ -191,7 +191,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
-           <activity
+                   <activity
+            android:name="io.github.abdurazaaqmohammed.feature.git.GitHubGitActivity"
+            android:exported="false"
+            android:label="@string/github_git_title" />
+<activity
                android:theme="@style/Theme.MyApp.Black"
                android:name="io.github.abdurazaaqmohammed.feature.apk.APKExtractorActivity"
             android:exported="false">
