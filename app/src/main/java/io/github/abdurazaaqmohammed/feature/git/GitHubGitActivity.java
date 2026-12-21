@@ -25,6 +25,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -128,7 +130,6 @@ public final class GitHubGitActivity extends AppCompatActivity {
         editor.setGravity(Gravity.TOP | Gravity.START);
         editor.setSingleLine(false);
         editor.setMinLines(9);
-        editor.setTextIsSelectable(true);
         editor.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                 | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -318,11 +319,19 @@ public final class GitHubGitActivity extends AppCompatActivity {
             String content;
             try (InputStream in = getContentResolver().openInputStream(uri)) {
                 if (in == null) throw new IllegalStateException("Could not open selected file.");
-                content = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                content = new String(readFully(in), StandardCharsets.UTF_8);
             }
             String name = displayName(uri);
             runOnUiThread(() -> askUploadPath(name, content));
         });
+    }
+
+    private byte[] readFully(InputStream input) throws IOException {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        int count;
+        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+        return output.toByteArray();
     }
 
     private String displayName(Uri uri) {
