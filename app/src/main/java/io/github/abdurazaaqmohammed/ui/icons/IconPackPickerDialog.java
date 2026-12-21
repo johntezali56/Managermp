@@ -37,12 +37,12 @@ public final class IconPackPickerDialog {
         String current = prefs.getFolderIconStyle();
         List<StyleOption> options = Arrays.asList(
                 new StyleOption(IconStylePreferences.FOLDER_CLASSIC, "Classic (default)", "Badges like MT Manager", R.drawable.ic_folder_classic),
-                new StyleOption(IconStylePreferences.FOLDER_3D, "3D", "Glossy tiles and 3D folders", R.drawable.ic_folder_3d),
-                new StyleOption(IconStylePreferences.FOLDER_PAPER, "Paper", "Paper sheets with a colored label", R.drawable.ic_folder_paper),
-                new StyleOption(IconStylePreferences.FOLDER_DESKTOP, "Desktop", "Manila folders and white sheets, Windows 11 style", R.drawable.ic_folder_desktop),
-                new StyleOption(IconStylePreferences.FOLDER_MATERIAL, "Material", "Flat matte amber folders, files on one sheet with a small badge", R.drawable.ic_folder_material),
-                new StyleOption(IconStylePreferences.FOLDER_MATERIAL_YOU, "Material You", "Flat folders in your wallpaper colors (Android 12+), files on one sheet", R.drawable.ic_folder_material_you),
-                new StyleOption(IconStylePreferences.FOLDER_DUOTONE, "Duotone", "Crafted folded sheets with badges, black-and-grey layered folders", R.drawable.ic_folder_duotone)
+                new StyleOption(IconStylePreferences.FOLDER_3D, "3D", "Glossy tiles and 3D folders", R.drawable.file3d_directory_icon),
+                new StyleOption(IconStylePreferences.FOLDER_PAPER, "Paper", "Paper sheets with a colored label", R.drawable.filepaper_directory_icon),
+                new StyleOption(IconStylePreferences.FOLDER_DESKTOP, "Desktop", "Manila folders and white sheets, Windows 11 style", R.drawable.filedesk_directory_icon),
+                new StyleOption(IconStylePreferences.FOLDER_MATERIAL, "Material", "Flat matte amber folders, files on one sheet with a small badge", R.drawable.filem3_directory_icon),
+                new StyleOption(IconStylePreferences.FOLDER_MATERIAL_YOU, "Material You", "Flat folders in your wallpaper colors (Android 12+), files on one sheet", R.drawable.fileyou_directory_icon),
+                new StyleOption(IconStylePreferences.FOLDER_DUOTONE, "Duotone", "Crafted folded sheets with badges, black-and-grey layered folders", R.drawable.fileduo_directory_icon)
         );
         showDialog(context, "Folder and file icons", R.drawable.ic_folder_desktop, options, current, selected -> {
             prefs.setFolderIconStyle(selected.key);

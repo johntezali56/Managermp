@@ -36,7 +36,8 @@ repo, a new package name or a new build system. Everything below already exists.
 `main` was merged into the branch once (`8e2f72c`) and pushed to main at that time (before the later fixes). Later commits are NOT on main.
 
 ## 4. REMAINING (do in this order, slowly, push after each step)
-### A. Replace Darknet's icons with OpenManager's real icons  <-- START HERE
+### A. Replace Darknet's icons with OpenManager's real icons
+STATUS: app icons (sidebar/bottom bar) DONE in 6bd50ec; folder/file presets DONE in the commit after it (see HANDOFF_LOG.md). Still open in A: restyle popup/tool menus; delete the now-unused old `ic_lin_*`, `ic_folder_*`, `ic_file_*` drawables only after grepping that nothing references them.
 User request: "use the icon from OM manager, replace mine". The icons I added from `icon.zip` look worse than OpenManager's.
 - Source of truth: OpenManager `app/src/main/res/drawable*/`:
   - Nav/sidebar/bar sets: `ui3d_*`, `uilucide_*`, `uimodern_*`, `uisimple_*` (e.g. `ui3d_internal`, `ui3d_root`, `ui3d_downloads`, `ui3d_androiddata`, `ui3d_apktool`, `ui3d_addstorage`, `ui3d_recyclebin`, `ui3d_connections`, `ui3d_installedapps`, `ui3d_runningapps`, `ui3d_terminal`, `ui3d_texteditor`, `ui3d_bar_add|back|forward|home|swap`).
