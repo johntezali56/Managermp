@@ -9,8 +9,8 @@
 - **Application ID:** `com.darknet.tool`
 - **Active development branch:** `feature/darknet-advance-ui`
 - **This handoff is stored on:** `main`
-- **Current feature branch head recorded by the previous operator:** `7696cab8c98c693ee39d7819eae57e3b7e06a0c1`
-- **Latest known logical feature step:** **#211 — still FAILED / not unlocked.**
+- **Last green build (2026-12-22):** run #221, commit `428b27e`.
+- **Latest logical feature step:** **#214 — passed.**
 - **Primary Android workflow:** `android.yml`
 
 **Important branch separation:** The active implementation work is on `feature/darknet-advance-ui`. This document being committed to `main` does not authorize moving feature work to `main`. Do not merge, reset, force-push, or otherwise alter either branch without explicit instruction.
@@ -31,29 +31,28 @@ This is an implementation task, not a mockup or a proposal. Study the actual Ope
 
 The user has already addressed the earlier rights/licensing discussion. **Do not reopen that discussion** unless a genuinely new legal issue arises. Focus on the agreed technical implementation.
 
-## **3. Existing work and project documentation**
+## **3. Current state**
 
-The repository already contains the UI audit and implementation plan:
+### Git tool (user's priority)
+The user wants a mini GitHub app in the side bar: minimal, useful buttons, works like the web UI from a phone, easy access to local files, uses their own token, and never fails a push because the branch moved.
 
-- `docs/OPENMANAGER-UI-PORT-AUDIT.md`
-- `docs/DARKNET-UI-PORT-PLAN.md`
+Done (`feature/git/`):
+- Connect screen, file list, full-screen editor; repository and branch pickers.
+- Buttons: Upload, New file, History, Create branch; in a file: Commit, Reload, Download.
+- Multi-file upload from the phone as one commit, on the latest branch head, never forced.
+- The token is entered on the Connect screen and stored encrypted.
 
-Previously implemented UI work on the feature branch includes:
+Next:
+1. Fix whatever the user reports after trying the APK.
+2. Long-press "Push to GitHub" on files in the file manager.
+3. Upload a whole folder, keeping its paths.
+4. Delete/rename files, pull requests, Actions run status.
 
-- **Quick-jump chips** expanded.
-- **AMOLED switch** synchronized with theme presets.
-- **Filename truncation modes** — End, Middle, Start, and None — applied to local/remote file rows and preview.
+### JavaScript AI
+"JavaScript tools → Ask AI about this file" sends one `.js` file to the provider chosen in AI settings. The reply is saved only on tap.
 
-Earlier related commits include:
-
-- `8d121f6c71082182ed4bc08db6848811f8f2e491`
-- `8f1415733a04743a63718f502c83d4843ab15b0b`
-- `58550f8fdb4843b3c5b1b184efd5d62c822458dd`
-- `ffcafc84427a7d9ab00d3dc61785ec769c4a7684`
-- `0d0bf5fdf5392095a82411dce328de225ab4c8aa`
-- `5646f46be87b120a486f9c5c1719d7d2f09150a1`
-
-**Known incomplete UI work:** custom background image dim/blur/restore behavior, a proper Network settings section, and broader OpenManager settings/main-interface parity. Before implementing, inspect the current feature branch and the existing audit/plan so completed work is not duplicated.
+### OpenManager UI port
+See `docs/OPENMANAGER-UI-PORT-AUDIT.md` and `docs/DARKNET-UI-PORT-PLAN.md` on the feature branch. Still open: background image dim/blur/restore, Network settings section, wider settings parity.
 
 ## **4. Mandatory progress and CI rules**
 
@@ -81,69 +80,16 @@ After a successful feature commit:
 
 **Do not claim CI success based on a commit existing, a workflow being queued, compilation alone, or a partial test result.**
 
-## **5. CI history — exact failures already diagnosed**
+## **5. CI history**
 
-### **Run #211 — FAILED**
-
-- **Commit:** `e1a2efaf9c227c1f5fd65ffc8429120d7545f34a`
-- **File/location:** `app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java:58`
-- **Error:** invalid method reference; `onLocalFilePicked()` was not found.
-- **Cause:** the launcher referenced `this::onLocalFilePicked`, but the implemented Uri callback was named `openLocalFilePicked(Uri)`.
-
-### **Run #212 — FAILED**
-
-- **Commit:** `bdf4f35df6e8d6600663ab0df8f1fea06540c26a`
-- **Workflow ID:** `50880798884`
-- **Failure:** the same callback-name compile error remained in the branch.
-- **Cause:** the ledger-initialization commit triggered Android CI while the source defect still existed.
-
-### **Run #213 — FAILED**
-
-- **Commit:** `2d6148dcaebd5e69102b5a7d170d6411e988d88a`
-- **Workflow ID:** `50881344277`
-- **File:** `GitHubGitActivity.java`
-- **Locations:** lines 163, 206, 232, 291, 334, 336, 395, 397, 417, 418, 432, 459, 460, 461.
-- **Errors:** unreported checked `IOException`, `FileNotFoundException`, and `GitHubApiException`.
-- **Cause:** `runIo()` accepted `Runnable`, whose `run()` method cannot declare checked exceptions, while the lambdas called APIs and ContentResolver methods that throw them.
-- **Repair subsequently made:** use a private checked-exception-capable functional interface with `void run() throws Exception`, retaining centralized worker-thread exception handling and UI-thread reporting.
-
-### **Run #214 — FAILED**
-
-- **Commit:** `24569ded773c67bd86273ed0684572c2ef5aaeea`
-- **Workflow ID:** `50883662293`
-- **Java compilation:** succeeded.
-- **Tests:** 2,039 executed, 2 failed, 13 skipped. APK build was skipped.
-- **Failure A:** `app/src/test/java/io/github/abdurazaaqmohammed/feature/system/ToolRegistrySidebarDefaultsTest.java:51`
-  - Expected default sidebar tools did not include `github_git`.
-  - Actual list included `github_git` after `apktool`.
-  - **Cause:** the test expectation was stale after the GitHub tool was intentionally added to the default sidebar.
-- **Failure B:** `app/src/test/java/io/github/abdurazaaqmohammed/res/StringGovernanceTest.java:229`
-  - Sole unused resource key: `github_git_download_title`.
-  - **Cause:** the resource was not referenced; the CreateDocument flow passes the selected filename directly.
-
-### **Latest repair commit — workflow result not yet verified in the prior check**
-
-- **Commit:** `7696cab8c98c693ee39d7819eae57e3b7e06a0c1`
-- **Commit message:** `Repair Git sidebar and string governance tests`
-- **Files changed:**
-  - `app/src/test/java/io/github/abdurazaaqmohammed/feature/system/ToolRegistrySidebarDefaultsTest.java` — expected list updated to include `github_git`.
-  - `app/src/main/res/values/strings.xml` — unused `github_git_download_title` removed.
-  - `progress.txt` — #214 failure and next action recorded.
-  - `docs/HANDOFF_LOG.md` — repair handoff appended.
-- **Last known workflow check:** an exact-commit lookup immediately after push returned no workflow run. **This is not evidence of success or failure.**
-- **Logical step:** remains **#211** until the correct Android workflow passes.
+Full details are in `progress.txt` on the feature branch. Lessons: pushing several commits back to back cancels runs; there is no Android SDK in the sandbox, so GitHub Actions is the only compiler. Runs #218 to #221 passed. Nothing from them is tested on a device or against live APIs.
 
 ## **6. First actions for the next AI**
 
-**Do these in order; do not skip the ledger:**
-
 1. Read `progress.txt` from `feature/darknet-advance-ui`.
-2. Check GitHub Actions for the exact commit `7696cab8c98c693ee39d7819eae57e3b7e06a0c1` in `johntezali56/Managermp`. Identify the matching `android.yml` run and its actual conclusion.
-3. If no run is visible, check the branch's latest workflow list once. Do not infer success from absence of a run.
-4. If **IN_PROGRESS/QUEUED**, do not push. If your environment cannot maintain background polling, state that plainly and wait for the operator's next instruction.
-5. If **SUCCESS**, create the required bookkeeping commit updating `progress.txt` and appending `docs/HANDOFF_LOG.md` in one commit; then wait for that commit's workflow.
-6. If **FAILED**, inspect only the failing job/log tail and relevant test report, record the exact failure, and make one focused repair commit. Do not advance logical step #211.
-7. Once CI is green and the ledger unlocks work, continue the real OpenManager UI/settings port from the audit/plan and current source. Choose one coherent concern per commit.
+2. Check the latest `android.yml` run before pushing.
+3. Ask the user what they saw on their phone, or take the next item in section 3.
+4. Text-only commits may use `[skip ci]`.
 
 ## **7. Technical working standards**
 
@@ -165,5 +111,3 @@ At the end of each work session, report:
 - **CI:** exact `android.yml` run number/ID and status, or explicitly say no run was visible.
 - **Logical step:** current number and whether it is unlocked.
 - **Next action:** exact next operation, with no speculative claims.
-
-**Start by reading `progress.txt` and verifying the workflow for `7696cab8c98c693ee39d7819eae57e3b7e06a0c1`. Do not begin another feature change until that status and the required ledger sequence are resolved.**
