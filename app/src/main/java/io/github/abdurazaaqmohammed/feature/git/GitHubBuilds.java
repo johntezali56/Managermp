@@ -1,6 +1,8 @@
 package io.github.abdurazaaqmohammed.feature.git;
 
 import android.os.Environment;
+import android.widget.ScrollView;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,11 +16,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
 
 /** GitHub Actions runs, workflow dispatch, and release/artifact downloads, shown as dialogs. */
 final class GitHubBuilds {
+    private static final long MONITOR_INTERVAL_SECONDS = 3;
+
     /** What the screen lends to these dialogs. */
     interface Host {
         GitHubApi api();
@@ -34,6 +41,8 @@ final class GitHubBuilds {
     private final AppCompatActivity activity;
     private final Host host;
     private final ExecutorService downloads = Executors.newSingleThreadExecutor();
+    private final ScheduledExecutorService monitorTimer = Executors.newSingleThreadScheduledExecutor();
+    private volatile boolean closed;
 
     GitHubBuilds(AppCompatActivity activity, Host host) {
         this.activity = activity;
@@ -41,6 +50,8 @@ final class GitHubBuilds {
     }
 
     void shutdown() {
+        closed = true;
+        monitorTimer.shutdownNow();
         downloads.shutdownNow();
     }
 
@@ -60,18 +71,98 @@ final class GitHubBuilds {
         });
     }
 
-    /** Jobs and their steps, which is enough to see where a build failed. */
-    private void showRun(String repo, GitHubApi.Item run) {
+    /** Opens a monitor that refreshes run and job/step state until closed or completed. */
+    private void showRun(String repo, GitHubApi.Item selected) {
+        TextView output = new TextView(activity);
+        output.setTextSize(13);
+        output.setTextIsSelectable(true);
+        output.setPadding(24, 16, 24, 16);
+        ScrollView scroll = new ScrollView(activity);
+        scroll.addView(output);
+
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(selected.label())
+                .setView(scroll)
+                .setPositiveButton(R.string.github_git_artifacts, (d, w) -> showArtifacts(repo, selected.id()))
+                .setNeutralButton("Cancel run", (d, w) -> cancelRun(repo, selected.id(), output))
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        Monitor monitor = new Monitor(repo, selected.id(), output, dialog);
+        dialog.setOnDismissListener(d -> monitor.stop());
+        dialog.setOnShowListener(d -> monitor.refresh());
+        dialog.show();
+    }
+
+    private final class Monitor {
+        final String repo;
+        final long runId;
+        final TextView output;
+        final AlertDialog dialog;
+        volatile boolean stopped;
+        volatile boolean inFlight;
+        ScheduledFuture<?> next;
+
+        Monitor(String repo, long runId, TextView output, AlertDialog dialog) {
+            this.repo = repo;
+            this.runId = runId;
+            this.output = output;
+            this.dialog = dialog;
+        }
+
+        void refresh() {
+            if (stopped || closed || inFlight || !dialog.isShowing()) return;
+            inFlight = true;
+            host.io(() -> {
+                try {
+                    GitHubApi.Run run = host.api().getRun(repo, runId);
+                    String steps = host.api().runSteps(repo, runId);
+                    String summary = "Run #" + run.id()
+                            + "\nStatus: " + run.status()
+                            + (run.conclusion().isEmpty() ? "" : " (" + run.conclusion() + ")")
+                            + "\nBranch: " + run.branch()
+                            + "\nUpdated: " + run.updatedAt()
+                            + (run.htmlUrl().isEmpty() ? "" : "\n" + run.htmlUrl())
+                            + "\n\n" + steps;
+                    host.ui(() -> {
+                        if (stopped || !dialog.isShowing()) return;
+                        output.setText(summary);
+                        if ("completed".equals(run.status())) stop();
+                    });
+                } catch (Exception e) {
+                    host.ui(() -> {
+                        if (!stopped && dialog.isShowing())
+                            output.setText("Unable to refresh run #" + runId + "\n" + e.getMessage());
+                    });
+                } finally {
+                    inFlight = false;
+                    if (!stopped && !closed) {
+                        next = monitorTimer.schedule(this::refresh, MONITOR_INTERVAL_SECONDS, TimeUnit.SECONDS);
+                    }
+                }
+            });
+        }
+
+        void stop() {
+            stopped = true;
+            if (next != null) next.cancel(false);
+        }
+    }
+
+    private void cancelRun(String repo, long runId, TextView output) {
         host.status(activity.getString(R.string.github_git_loading));
         host.io(() -> {
-            String steps = host.api().runSteps(repo, run.id());
-            host.ui(() -> {
-                host.status("");
-                new AlertDialog.Builder(activity).setTitle(run.label()).setMessage(steps)
-                        .setPositiveButton(R.string.github_git_artifacts, (d, w) -> showArtifacts(repo, run.id()))
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show();
-            });
+            try {
+                host.api().cancelRun(repo, runId);
+                host.ui(() -> {
+                    host.status("");
+                    output.setText("Cancellation requested for run #" + runId + ". Waiting for GitHub to update its status…");
+                });
+            } catch (Exception e) {
+                host.ui(() -> {
+                    host.status("");
+                    output.setText("Unable to cancel run #" + runId + "\n" + e.getMessage());
+                });
+            }
         });
     }
 
