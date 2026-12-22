@@ -66,6 +66,17 @@ public class GitHubGitLogicTest {
         assertEquals("100644", GitHubGitLogic.fileMode("src/Main.java"));
     }
 
+    @Test public void errorsShowTheGitHubMessage() {
+        assertEquals("Not Found", GitHubGitLogic.errorText("{\"message\":\"Not Found\",\"status\":\"404\"}"));
+        assertEquals("plain", GitHubGitLogic.errorText("plain"));
+    }
+
+    @Test public void downloadNamesStayInTheFolder() {
+        assertEquals("_.._etc", GitHubGitLogic.safeFileName("../../etc"));
+        assertEquals("app-release.apk", GitHubGitLogic.safeFileName("app-release.apk"));
+        assertEquals("download", GitHubGitLogic.safeFileName(".."));
+    }
+
     @Test public void branchNamesFollowGitRules() {
         assertTrue(GitHubGitLogic.isValidBranchName("feature/git-history"));
         for (String bad : new String[]{"", "-x", "a b", "a..b", "a/", "/a", "a.lock", ".a", "a\\b", "a[1", "a~1"}) {

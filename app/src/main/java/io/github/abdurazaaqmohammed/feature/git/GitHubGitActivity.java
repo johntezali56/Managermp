@@ -24,6 +24,8 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
@@ -52,7 +54,9 @@ import io.github.rosemoe.sora.widget.CodeEditor;
 public final class GitHubGitActivity extends BaseActivity {
     private static final int MENU_COMMIT = 1, MENU_RELOAD = 2, MENU_DOWNLOAD = 3, MENU_HISTORY = 4,
             MENU_BRANCH = 5, MENU_NEW = 6, MENU_UPLOAD = 7, MENU_REFRESH = 8, MENU_DISCONNECT = 9,
-            MENU_UNDO = 10, MENU_REDO = 11, MENU_WRAP = 12;
+            MENU_UNDO = 10, MENU_REDO = 11, MENU_WRAP = 12,
+            MENU_REPOS = 13, MENU_ACTIONS = 14, MENU_RELEASES = 15;
+    private static final int ACCENT = 0xFF22D3EE, PANEL = 0xFF111214, PANEL_TEXT = 0xFFF1F3F5, PANEL_MUTED = 0xFF9AA0A6;
     private static final int MAX_UPLOAD_BYTES = 20 * 1024 * 1024, MAX_UPLOAD_FILES = 100;
     private static final int MAX_EDIT_CHARS = 500_000;
 
@@ -62,6 +66,9 @@ public final class GitHubGitActivity extends BaseActivity {
     private final List<GitHubGitLogic.TreeEntry> rows = new ArrayList<>();
 
     private MaterialToolbar toolbar;
+    private DrawerLayout drawer;
+    private TextView accountName;
+    private GitHubBuilds builds;
     private LinearLayout connectView, listView, editorView, actions;
     private Button repoButton, branchButton;
     private EditText tokenField, filter;
@@ -79,6 +86,12 @@ public final class GitHubGitActivity extends BaseActivity {
         super.onCreate(state);
         openLocalFiles = registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(), this::onFilesPicked);
         createDownloadFile = registerForActivityResult(new ActivityResultContracts.CreateDocument("text/plain"), this::onDownloadTarget);
+        builds = new GitHubBuilds(this, new GitHubBuilds.Host() {
+            @Override public GitHubApi api() { return GitHubGitActivity.this.api(); }
+            @Override public void io(GitHubBuilds.IoTask task) { runIo(task::run); }
+            @Override public void ui(Runnable action) { GitHubGitActivity.this.ui(action); }
+            @Override public void status(String message) { showStatus(message); }
+        });
         buildScreen();
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { goBack(); }
@@ -96,8 +109,10 @@ public final class GitHubGitActivity extends BaseActivity {
         LinearLayout root = column();
 
         toolbar = new MaterialToolbar(this);
-        toolbar.setNavigationIcon(R.drawable.ic_back);
-        toolbar.setNavigationOnClickListener(v -> goBack());
+        toolbar.setNavigationOnClickListener(v -> {
+            if (atRepositoryTop()) drawer.openDrawer(GravityCompat.START);
+            else goBack();
+        });
         toolbar.setOnMenuItemClickListener(item -> onAction(item.getItemId()));
         root.addView(toolbar, new LinearLayout.LayoutParams(-1, -2));
 
@@ -152,11 +167,68 @@ public final class GitHubGitActivity extends BaseActivity {
         status.setTextSize(12);
         status.setPadding(dpPx(16), dpPx(4), dpPx(16), dpPx(4));
         root.addView(status);
-        setContentView(root);
+        drawer = new DrawerLayout(this);
+        drawer.addView(root, new DrawerLayout.LayoutParams(-1, -1));
+        DrawerLayout.LayoutParams side = new DrawerLayout.LayoutParams(dpPx(300), -1);
+        side.gravity = GravityCompat.START;
+        drawer.addView(buildSideMenu(), side);
+        setContentView(drawer);
+    }
+
+    private View buildSideMenu() {
+        LinearLayout panel = column();
+        panel.setPadding(dpPx(8), dpPx(24), dpPx(8), dpPx(16));
+        accountName = new TextView(this);
+        accountName.setTextColor(PANEL_TEXT);
+        accountName.setTextSize(20);
+        accountName.setTypeface(Typeface.DEFAULT_BOLD);
+        accountName.setPadding(dpPx(16), 0, dpPx(16), 0);
+        panel.addView(accountName);
+        TextView state = new TextView(this);
+        state.setText(R.string.github_git_token_saved);
+        state.setTextColor(PANEL_MUTED);
+        state.setPadding(dpPx(16), dpPx(4), dpPx(16), dpPx(16));
+        panel.addView(state);
+        sideItem(panel, R.string.github_git_repositories, MENU_REPOS);
+        sideItem(panel, R.string.github_git_actions, MENU_ACTIONS);
+        sideItem(panel, R.string.github_git_releases, MENU_RELEASES);
+        sideItem(panel, R.string.github_git_action_history, MENU_HISTORY);
+        sideItem(panel, R.string.github_git_action_branch, MENU_BRANCH);
+        sideItem(panel, R.string.github_git_action_refresh, MENU_REFRESH);
+        sideItem(panel, R.string.github_git_action_disconnect, MENU_DISCONNECT);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(PANEL);
+        scroll.setClickable(true);
+        scroll.addView(panel);
+        return scroll;
+    }
+
+    private void sideItem(LinearLayout panel, int label, int action) {
+        Button item = flatButton(v -> {
+            drawer.closeDrawer(GravityCompat.START);
+            onAction(action);
+        });
+        item.setText(label);
+        item.setTextColor(action == MENU_DISCONNECT ? PANEL_MUTED : ACCENT);
+        item.setTextSize(16);
+        item.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        panel.addView(item, new LinearLayout.LayoutParams(-1, dpPx(52)));
+    }
+
+    private boolean atRepositoryTop() {
+        return listView.getVisibility() == View.VISIBLE && currentPath.isEmpty();
+    }
+
+    /** The side menu belongs to the file list; other views only go back. */
+    private void updateNavigation(boolean menu) {
+        toolbar.setNavigationIcon(menu ? R.drawable.ic_git_menu : R.drawable.ic_back);
+        drawer.setDrawerLockMode(listView.getVisibility() == View.VISIBLE
+                ? DrawerLayout.LOCK_MODE_UNLOCKED : DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
     }
 
     private void showConnect() {
         setVisibleView(connectView);
+        updateNavigation(false);
         toolbar.setTitle(R.string.github_git_title);
         toolbar.getMenu().clear();
         actions.removeAllViews();
@@ -164,6 +236,8 @@ public final class GitHubGitActivity extends BaseActivity {
 
     private void showList() {
         setVisibleView(listView);
+        updateNavigation(currentPath.isEmpty());
+        accountName.setText(prefs().getString("login", getString(R.string.github_git_title)));
         filePath = null;
         fileSha = null;
         loadedContent = "";
@@ -175,7 +249,6 @@ public final class GitHubGitActivity extends BaseActivity {
         Menu menu = toolbar.getMenu();
         menu.clear();
         menu.add(0, MENU_REFRESH, 0, R.string.github_git_action_refresh);
-        menu.add(0, MENU_DISCONNECT, 0, R.string.github_git_action_disconnect);
         actions.removeAllViews();
         addAction(R.string.github_git_action_upload, MENU_UPLOAD);
         addAction(R.string.github_git_action_new, MENU_NEW);
@@ -185,6 +258,7 @@ public final class GitHubGitActivity extends BaseActivity {
 
     private void showEditor(String path, String sha, String saved, String shown) {
         setVisibleView(editorView);
+        updateNavigation(false);
         filePath = path;
         fileSha = sha;
         loadedContent = saved;
@@ -209,6 +283,10 @@ public final class GitHubGitActivity extends BaseActivity {
         button.setText(label);
         button.setAllCaps(false);
         button.setTextSize(13);
+        button.setCornerRadius(dpPx(20));
+        if (action != MENU_COMMIT) {
+            button.setStrokeColor(android.content.res.ColorStateList.valueOf(ACCENT));
+        }
         button.setPadding(dpPx(4), 0, dpPx(4), 0);
         button.setOnClickListener(v -> onAction(action));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -2, 1);
@@ -236,6 +314,13 @@ public final class GitHubGitActivity extends BaseActivity {
             case MENU_RELOAD -> unlessDirty(() -> loadFile(filePath));
             case MENU_DOWNLOAD -> createDownloadFile.launch(filePath.substring(filePath.lastIndexOf('/') + 1));
             case MENU_HISTORY -> showHistory();
+            case MENU_REPOS -> pickRepository();
+            case MENU_ACTIONS -> {
+                if (selectedRepo != null && selectedBranch != null) builds.showRuns(selectedRepo, selectedBranch);
+            }
+            case MENU_RELEASES -> {
+                if (selectedRepo != null) builds.showReleasesAndArtifacts(selectedRepo);
+            }
             case MENU_BRANCH -> askNewBranch();
             case MENU_NEW -> askPath(R.string.github_git_action_new, currentPath.isEmpty() ? "" : currentPath + "/",
                     path -> showEditor(path, null, "", ""));
@@ -248,7 +333,9 @@ public final class GitHubGitActivity extends BaseActivity {
     }
 
     private void goBack() {
-        if (editorView.getVisibility() == View.VISIBLE) {
+        if (drawer.isDrawerOpen(GravityCompat.START)) {
+            drawer.closeDrawer(GravityCompat.START);
+        } else if (editorView.getVisibility() == View.VISIBLE) {
             unlessDirty(this::showList);
         } else if (listView.getVisibility() == View.VISIBLE && !currentPath.isEmpty()) {
             int slash = currentPath.lastIndexOf('/');
@@ -302,6 +389,7 @@ public final class GitHubGitActivity extends BaseActivity {
                         showStatus(getString(R.string.github_pat_clear_failed));
                         return;
                     }
+                    prefs().edit().remove("login").apply();
                     repositories.clear();
                     tree.clear();
                     rows.clear();
@@ -318,6 +406,14 @@ public final class GitHubGitActivity extends BaseActivity {
 
     private void loadRepositories() {
         showStatus(getString(R.string.github_git_loading));
+        // Separate from the repository list so a failure here cannot block the screen.
+        runIo(() -> {
+            String login = api().testConnection();
+            ui(() -> {
+                prefs().edit().putString("login", login).apply();
+                accountName.setText(login);
+            });
+        });
         runIo(() -> {
             List<GitHubGitLogic.Repository> result = api().listRepositories();
             ui(() -> {
@@ -820,6 +916,7 @@ public final class GitHubGitActivity extends BaseActivity {
 
     @Override protected void onDestroy() {
         io.shutdownNow();
+        builds.shutdown();
         editor.release();
         super.onDestroy();
     }

@@ -63,6 +63,35 @@ public final class GitHubGitLogic {
         return name.equals("gradlew") || name.endsWith(".sh") ? "100755" : "100644";
     }
 
+    /** GitHub sends errors as JSON with a "message" field; anything else is shown as it is. */
+    public static String errorText(String response) {
+        if (response == null || response.isEmpty()) return "no details";
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("\"message\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(response);
+        return m.find() ? m.group(1).replace("\\\"", "\"") : response;
+    }
+
+    public static String statusMark(String status, String conclusion) {
+        if (!"completed".equals(status)) return "⏳";
+        if ("success".equals(conclusion)) return "✅";
+        if ("skipped".equals(conclusion)) return "⏭";
+        if ("cancelled".equals(conclusion)) return "⛔";
+        return "❌";
+    }
+
+    public static String size(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return bytes / 1024 + " KB";
+        return bytes / (1024 * 1024) + " MB";
+    }
+
+    /** A download name comes from GitHub, so it must not be able to leave the target folder. */
+    public static String safeFileName(String name) {
+        String clean = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_");
+        while (clean.startsWith(".")) clean = clean.substring(1);
+        return clean.isEmpty() ? "download" : clean;
+    }
+
     private static String normalize(String value) {
         return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
     }

@@ -30,6 +30,130 @@ public final class GitHubApi {
 
     public record FileContent(String content, String sha) {}
 
+    /** A run, workflow or downloadable file. For downloads, asset tells release files from artifacts. */
+    public record Item(long id, String label, String fileName, boolean asset) {}
+
+    public List<Item> listRuns(String repo) throws IOException {
+        JSONArray runs = list(repoPath(repo) + "/actions/runs?per_page=30", "workflow_runs");
+        List<Item> result = new ArrayList<>();
+        for (int i = 0; i < runs.length(); i++) {
+            JSONObject run = runs.optJSONObject(i);
+            if (run == null) continue;
+            result.add(new Item(run.optLong("id"),
+                    GitHubGitLogic.statusMark(run.optString("status"), run.optString("conclusion"))
+                            + " #" + run.optInt("run_number") + "  " + run.optString("display_title")
+                            + "\n" + run.optString("name") + " · " + run.optString("head_branch"), "", false));
+        }
+        return result;
+    }
+
+    public String runSteps(String repo, long runId) throws IOException {
+        JSONArray jobs = list(repoPath(repo) + "/actions/runs/" + runId + "/jobs", "jobs");
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < jobs.length(); i++) {
+            JSONObject job = jobs.optJSONObject(i);
+            if (job == null) continue;
+            out.append(GitHubGitLogic.statusMark(job.optString("status"), job.optString("conclusion")))
+                    .append(' ').append(job.optString("name")).append('\n');
+            JSONArray steps = job.optJSONArray("steps");
+            for (int s = 0; steps != null && s < steps.length(); s++) {
+                JSONObject step = steps.optJSONObject(s);
+                if (step == null) continue;
+                out.append("    ")
+                        .append(GitHubGitLogic.statusMark(step.optString("status"), step.optString("conclusion")))
+                        .append(' ').append(step.optString("name")).append('\n');
+            }
+        }
+        return out.toString();
+    }
+
+    public List<Item> listWorkflows(String repo) throws IOException {
+        JSONArray workflows = list(repoPath(repo) + "/actions/workflows?per_page=100", "workflows");
+        List<Item> result = new ArrayList<>();
+        for (int i = 0; i < workflows.length(); i++) {
+            JSONObject w = workflows.optJSONObject(i);
+            if (w != null) result.add(new Item(w.optLong("id"), w.optString("name"), "", false));
+        }
+        return result;
+    }
+
+    /** GitHub refuses this unless the workflow file has a workflow_dispatch trigger. */
+    public void dispatchWorkflow(String repo, long workflowId, String branch) throws IOException {
+        try {
+            request("POST", repoPath(repo) + "/actions/workflows/" + workflowId + "/dispatches",
+                    new JSONObject().put("ref", branch));
+        } catch (JSONException e) {
+            throw new IOException("Could not build the request.", e);
+        }
+    }
+
+    /** Artifacts of one run, or the newest of the repository when runId is 0. */
+    public List<Item> listArtifacts(String repo, long runId) throws IOException {
+        String path = runId == 0 ? "/actions/artifacts" : "/actions/runs/" + runId + "/artifacts";
+        JSONArray artifacts = list(repoPath(repo) + path + "?per_page=30", "artifacts");
+        List<Item> result = new ArrayList<>();
+        for (int i = 0; i < artifacts.length(); i++) {
+            JSONObject a = artifacts.optJSONObject(i);
+            if (a == null || a.optBoolean("expired")) continue;
+            String name = a.optString("name");
+            String day = a.optString("created_at");
+            result.add(new Item(a.optLong("id"), "Artifact: " + name + "\n"
+                    + GitHubGitLogic.size(a.optLong("size_in_bytes")) + " · "
+                    + (day.length() > 10 ? day.substring(0, 10) : day), name + ".zip", false));
+        }
+        return result;
+    }
+
+    public List<Item> listReleaseAssets(String repo) throws IOException {
+        JSONArray releases = requestArray("GET", repoPath(repo) + "/releases?per_page=15", null);
+        List<Item> result = new ArrayList<>();
+        for (int i = 0; i < releases.length(); i++) {
+            JSONObject release = releases.optJSONObject(i);
+            JSONArray assets = release == null ? null : release.optJSONArray("assets");
+            for (int a = 0; assets != null && a < assets.length(); a++) {
+                JSONObject asset = assets.optJSONObject(a);
+                if (asset == null) continue;
+                result.add(new Item(asset.optLong("id"), "Release " + release.optString("tag_name") + ": "
+                        + asset.optString("name") + "\n" + GitHubGitLogic.size(asset.optLong("size")),
+                        asset.optString("name"), true));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Opens a file download. GitHub redirects to signed storage, which is followed by hand so the
+     * token is never sent to that other host.
+     */
+    public InputStream openDownload(String repo, Item item) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(API + repoPath(repo)
+                + (item.asset() ? "/releases/assets/" + item.id() : "/actions/artifacts/" + item.id() + "/zip"))
+                .openConnection();
+        connection.setInstanceFollowRedirects(false);
+        connection.setConnectTimeout(15000);
+        connection.setReadTimeout(60000);
+        connection.setRequestProperty("Accept", item.asset() ? "application/octet-stream" : "application/vnd.github+json");
+        connection.setRequestProperty("Authorization", "Bearer " + token);
+        connection.setRequestProperty("User-Agent", "Darknet-MP-Git");
+        int code = connection.getResponseCode();
+        if (code >= 300 && code < 400) {
+            String location = connection.getHeaderField("Location");
+            connection.disconnect();
+            if (location == null || !location.startsWith("https://")) throw new IOException("Unsafe download redirect.");
+            connection = (HttpURLConnection) new URL(location).openConnection();
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(60000);
+            code = connection.getResponseCode();
+        }
+        if (code < 200 || code >= 300) throw new GitHubApiException(code, readAll(connection.getErrorStream()));
+        return connection.getInputStream();
+    }
+
+    private JSONArray list(String path, String key) throws IOException {
+        JSONArray array = request("GET", path, null).optJSONArray(key);
+        return array == null ? new JSONArray() : array;
+    }
+
     public String testConnection() throws IOException {
         try {
             return request("GET", "/user", null).getString("login");
@@ -251,7 +375,7 @@ public final class GitHubApi {
     public static final class GitHubApiException extends IOException {
         private final int statusCode;
         public GitHubApiException(int statusCode, String response) {
-            super("GitHub API " + statusCode + (response == null || response.isEmpty() ? "" : ": " + response));
+            super("GitHub API " + statusCode + ": " + GitHubGitLogic.errorText(response));
             this.statusCode = statusCode;
         }
         public int statusCode() { return statusCode; }

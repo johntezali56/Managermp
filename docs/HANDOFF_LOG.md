@@ -86,3 +86,9 @@ Plan board: https://claude.ai/artifact/UnAB763oXrZZ6wDkuY5nS6
 4. Big JS files: split by function.
 Also: AiRequests.MAX_SOURCE_CHARS (100,000) is too high for Cloudflare Llama 3.3 (24,000-token window, 8,192 reserved for the reply); lower it for that provider. The dex editor's AIOverViewActivity has its own Gemini key; move it to AI settings.
 Open question for the user: which provider should the smali helper use first?
+
+## 2026-12-22 — Git side menu, Actions, Releases and artifacts (step #216)
+- User gave a fuller spec (side drawer, 8 tools). Built into the existing Git screen, keeping encrypted token storage and no new dependencies.
+- Done: drawer, Actions runs with step status, run a workflow, release assets and artifacts downloading to /Download, readable API errors, cyan outlined dock.
+- Still to do from the spec: create/fork repository, starred repos, gists, issues and pull requests, secrets and visibility, breadcrumbs, file size and SHA in the list.
+- Running workflows needs a token with Actions write permission.
