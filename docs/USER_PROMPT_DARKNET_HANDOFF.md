@@ -9,8 +9,8 @@
 - **Application ID:** `com.darknet.tool`
 - **Active development branch:** `feature/darknet-advance-ui`
 - **This handoff is stored on:** `main`
-- **Last green build (2026-12-22):** run #222, commit `d62f47e`.
-- **Latest logical feature step:** **#215 — passed.**
+- **Last green build (2026-12-22):** run #223, commit `6ff3f0c`.
+- **Latest logical feature step:** **#216 — passed.**
 - **Primary Android workflow:** `android.yml`
 
 **Important branch separation:** The active implementation work is on `feature/darknet-advance-ui`. This document being committed to `main` does not authorize moving feature work to `main`. Do not merge, reset, force-push, or otherwise alter either branch without explicit instruction.
@@ -52,7 +52,11 @@ Next:
 ### JavaScript AI
 "JavaScript tools → Ask AI about this file" sends one `.js` file to the provider chosen in AI settings. The reply is saved only on tap.
 
-### AI inside DARKNET (next work, planned, not built)
+### Git tool: the user's fuller spec (2026-12-22)
+Done in #216: side drawer, Actions runs with step status, run workflow, release assets and artifacts downloading to /Download.
+Still to do: create and fork repositories, starred repos, gists, issues and pull requests (comment, merge), Actions secrets and repo visibility, clickable breadcrumbs, file size and SHA in the list. Keep encrypted token storage and build into the existing screen.
+
+### AI inside DARKNET (after the Git spec unless the user says otherwise; not built)
 Plan board: https://claude.ai/artifact/UnAB763oXrZZ6wDkuY5nS6
 1. **Start here:** Ask AI about selected lines in any editor.
 2. **Then:** smali helper that assembles the AI's edit, returns errors to the AI, and saves only after approval.
@@ -98,7 +102,7 @@ Full details are in `progress.txt` on the feature branch. Lessons: pushing sever
 
 1. Read `progress.txt` from `feature/darknet-advance-ui`.
 2. Check the latest `android.yml` run before pushing.
-3. Ask the user what they saw on their phone, or start "AI inside DARKNET" step 1 in section 3. The Git "Next" list comes after what the user reports.
+3. Ask the user what they saw on their phone, or continue the Git spec in section 3, then "AI inside DARKNET" step 1. The Git "Next" list comes after what the user reports.
 4. Text-only commits may use `[skip ci]`.
 
 ## **7. Technical working standards**
