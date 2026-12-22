@@ -103,3 +103,8 @@ Open question for the user: which provider should the smali helper use first?
 ## 2026-12-22 — Gists and visibility toggle (step #219)
 - List/view/edit/copy gists, create secret gists (token needs gist access); public/private toggle with confirmation.
 - Still to do from the spec: Actions secrets (needs a sealed-box library).
+
+## 2026-12-22 — AI chat (step #220)
+- AiChatActivity (tool "ai_chat" and Git side menu): conversation with the AI settings provider, Cloudflare model picker, attach file lines from the Git editor, long-press to copy code or reply.
+- Keys stay in the encrypted AiSettingsStore. History is in memory only.
+- Next: smali helper in the dex editor, attach lines from other editors, saved chat history.

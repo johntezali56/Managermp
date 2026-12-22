@@ -90,6 +90,32 @@ public final class AiRequests {
         }
     }
 
+    /** A conversation request; turns must start with a user turn. */
+    public static Request chat(AiConfig c, String system, java.util.List<AiChat.Turn> turns) {
+        Request base = build(c, system, "");
+        try {
+            JSONObject body = new JSONObject(base.body);
+            JSONArray messages = new JSONArray();
+            if (c.provider == AiProvider.GEMINI) {
+                for (AiChat.Turn t : turns) {
+                    messages.put(new JSONObject().put("role", t.fromUser() ? "user" : "model")
+                            .put("parts", new JSONArray().put(new JSONObject().put("text", t.text()))));
+                }
+                body.put("contents", messages);
+            } else {
+                messages.put(new JSONObject().put("role", "system").put("content", system));
+                for (AiChat.Turn t : turns) {
+                    messages.put(new JSONObject().put("role", t.role()).put("content", t.text()));
+                }
+                body.put("messages", messages);
+                if (c.provider == AiProvider.CLOUDFLARE) body.put("max_tokens", 4096);
+            }
+            return new Request(base.url, base.headers, body.toString());
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private static String chatBody(String model, String system, String user) throws JSONException {
         return new JSONObject().put("model", model).put("temperature", 0.1)
                 .put("messages", new JSONArray()
@@ -99,27 +125,53 @@ public final class AiRequests {
 
     /** Text of the reply, or throws AiException with a short reason the user can read. */
     public static String parse(AiProvider p, int httpCode, String body) {
+        Reply reply = read(p, httpCode, body);
+        if (reply.cutOff) throw cutOff();
+        String text = stripFences(reply.text);
+        if (text.trim().isEmpty()) throw new AiException("Empty reply");
+        return text;
+    }
+
+    /** Like parse, but keeps code fences and shows a cut-off reply with a note. */
+    public static String parseChat(AiProvider p, int httpCode, String body) {
+        Reply reply = read(p, httpCode, body);
+        String text = reply.text.trim();
+        if (text.isEmpty()) throw new AiException("Empty reply");
+        return reply.cutOff ? text + "\n\n(Reply was cut off. Ask it to continue.)" : text;
+    }
+
+    private static final class Reply {
+        final String text;
+        final boolean cutOff;
+
+        Reply(String text, boolean cutOff) {
+            this.text = text;
+            this.cutOff = cutOff;
+        }
+    }
+
+    private static Reply read(AiProvider p, int httpCode, String body) {
         if (httpCode == 401 || httpCode == 403) throw new AiException("Key rejected (HTTP " + httpCode + ")");
         if (httpCode == 429) throw new AiException("Rate limit reached (HTTP 429)");
         if (httpCode < 200 || httpCode >= 300) throw new AiException("Provider error (HTTP " + httpCode + ")");
         try {
             JSONObject o = new JSONObject(body);
-            String text;
             if (p == AiProvider.GEMINI) {
                 JSONObject first = o.getJSONArray("candidates").getJSONObject(0);
-                if ("MAX_TOKENS".equals(first.optString("finishReason"))) throw cutOff();
-                JSONArray parts = first.getJSONObject("content").getJSONArray("parts");
+                boolean cut = "MAX_TOKENS".equals(first.optString("finishReason"));
+                JSONObject content = first.optJSONObject("content");
+                JSONArray parts = content == null ? null : content.optJSONArray("parts");
                 StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < parts.length(); i++) sb.append(parts.getJSONObject(i).optString("text"));
-                text = sb.toString();
-            } else {
-                JSONObject first = o.getJSONArray("choices").getJSONObject(0);
-                if ("length".equals(first.optString("finish_reason"))) throw cutOff();
-                text = first.getJSONObject("message").getString("content");
+                for (int i = 0; parts != null && i < parts.length(); i++) {
+                    sb.append(parts.getJSONObject(i).optString("text"));
+                }
+                return new Reply(sb.toString(), cut);
             }
-            text = stripFences(text);
-            if (text.trim().isEmpty()) throw new AiException("Empty reply");
-            return text;
+            JSONObject first = o.getJSONArray("choices").getJSONObject(0);
+            boolean cut = "length".equals(first.optString("finish_reason"));
+            JSONObject message = first.optJSONObject("message");
+            String text = message == null || message.isNull("content") ? "" : message.optString("content");
+            return new Reply(text, cut);
         } catch (JSONException e) {
             throw new AiException("Unreadable reply");
         }

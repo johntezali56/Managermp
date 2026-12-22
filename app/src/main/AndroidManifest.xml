@@ -192,6 +192,12 @@
             </intent-filter>
         </activity-alias>
                    <activity
+            android:name="io.github.abdurazaaqmohammed.feature.js.ai.AiChatActivity"
+            android:exported="false"
+            android:label="@string/ai_chat_title"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard" />
+        <activity
             android:name="io.github.abdurazaaqmohammed.feature.git.GitHubGitActivity"
             android:exported="false"
             android:label="@string/github_git_title"

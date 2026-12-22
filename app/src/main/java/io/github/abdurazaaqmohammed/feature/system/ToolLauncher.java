@@ -90,6 +90,7 @@ public final class ToolLauncher {
             case "web_responsive_inspector" -> ResponsiveInspectorActivity.class;
             case "web_js_console" -> JavaScriptConsoleActivity.class;
             case "web_project_preview" -> ProjectPreviewActivity.class;
+            case "ai_chat" -> io.github.abdurazaaqmohammed.feature.js.ai.AiChatActivity.class;
             case "github_git" -> io.github.abdurazaaqmohammed.feature.git.GitHubGitActivity.class;
             case "file_crypto" -> io.github.abdurazaaqmohammed.feature.crypto.FileCryptoActivity.class;
             case "tools", "partition_dumper", "jiagu_dumper" -> ToolsHubActivity.class;

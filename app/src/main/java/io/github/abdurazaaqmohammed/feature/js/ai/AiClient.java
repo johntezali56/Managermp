@@ -21,13 +21,21 @@ public final class AiClient {
             .build();
 
     public static String ask(AiConfig config, String system, String user) {
-        AiRequests.Request r = AiRequests.build(config, system, user);
+        return send(config, AiRequests.build(config, system, user), false);
+    }
+
+    public static String chat(AiConfig config, String system, java.util.List<AiChat.Turn> turns) {
+        return send(config, AiRequests.chat(config, system, turns), true);
+    }
+
+    private static String send(AiConfig config, AiRequests.Request r, boolean chat) {
         Request.Builder rb = new Request.Builder().url(r.url)
                 .post(RequestBody.create(r.body, MediaType.parse("application/json")));
         for (Map.Entry<String, String> h : r.headers.entrySet()) rb.header(h.getKey(), h.getValue());
         try (Response resp = HTTP.newCall(rb.build()).execute()) {
             String body = resp.body() == null ? "" : resp.body().string();
-            return AiRequests.parse(config.provider, resp.code(), body);
+            return chat ? AiRequests.parseChat(config.provider, resp.code(), body)
+                    : AiRequests.parse(config.provider, resp.code(), body);
         } catch (IOException e) {
             throw new AiRequests.AiException("Network error: " + e.getClass().getSimpleName());
         }

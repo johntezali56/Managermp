@@ -15,11 +15,11 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
-import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.feature.git.GitHubApi;
 import io.github.abdurazaaqmohammed.feature.git.GitHubTokenStore;
 
@@ -29,7 +29,7 @@ public final class AiSettingsDialog {
 
     private static final String[] NAMES = {"Cloudflare Workers AI", "Gemini", "Grok (xAI)"};
 
-    public static void show(@NonNull MainActivity activity, @Nullable Runnable onSaved) {
+    public static void show(@NonNull AppCompatActivity activity, @Nullable Runnable onSaved) {
         Context ctx = BaseDialog.builder(activity).getContext();
         AiSettingsStore store = new AiSettingsStore(activity);
         AiProvider[] providers = AiProvider.values();

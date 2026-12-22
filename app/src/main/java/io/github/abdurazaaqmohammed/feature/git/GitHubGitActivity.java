@@ -1,5 +1,6 @@
 package io.github.abdurazaaqmohammed.feature.git;
 
+import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -49,6 +50,8 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.abdurazaaqmohammed.feature.js.ai.AiChat;
+import io.github.abdurazaaqmohammed.feature.js.ai.AiChatActivity;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.rosemoe.sora.widget.CodeEditor;
 
@@ -62,7 +65,7 @@ public final class GitHubGitActivity extends BaseActivity {
             MENU_UNDO = 10, MENU_REDO = 11, MENU_WRAP = 12,
             MENU_REPOS = 13, MENU_ACTIONS = 14, MENU_RELEASES = 15,
             MENU_NEW_REPO = 16, MENU_FORK = 17, MENU_ISSUES = 18, MENU_GISTS = 19,
-            MENU_VISIBILITY = 20;
+            MENU_VISIBILITY = 20, MENU_AI = 21;
     private static final int ACCENT = 0xFF22D3EE, PANEL = 0xFF111214, PANEL_TEXT = 0xFFF1F3F5, PANEL_MUTED = 0xFF9AA0A6;
     private static final int MAX_UPLOAD_BYTES = 20 * 1024 * 1024, MAX_UPLOAD_FILES = 100;
     private static final int MAX_EDIT_CHARS = 500_000;
@@ -215,6 +218,7 @@ public final class GitHubGitActivity extends BaseActivity {
         sideItem(panel, R.string.github_git_actions, MENU_ACTIONS);
         sideItem(panel, R.string.github_git_releases, MENU_RELEASES);
         sideItem(panel, R.string.github_git_issues, MENU_ISSUES);
+        sideItem(panel, R.string.ai_chat_title, MENU_AI);
         sideItem(panel, R.string.github_git_gists, MENU_GISTS);
         sideItem(panel, R.string.github_git_visibility, MENU_VISIBILITY);
         sideItem(panel, R.string.github_git_action_history, MENU_HISTORY);
@@ -325,6 +329,7 @@ public final class GitHubGitActivity extends BaseActivity {
         menu.add(0, MENU_UNDO, 0, R.string.undo);
         menu.add(0, MENU_REDO, 0, R.string.redo);
         menu.add(0, MENU_WRAP, 0, R.string.word_wrap);
+        menu.add(0, MENU_AI, 0, R.string.ai_chat_ask_lines);
         actions.removeAllViews();
         if (sha != null) addAction(R.string.github_git_action_pull, MENU_RELOAD);
         addAction(R.string.github_git_action_download, MENU_DOWNLOAD);
@@ -377,6 +382,10 @@ public final class GitHubGitActivity extends BaseActivity {
             }
             case MENU_FORK -> askFork();
             case MENU_GISTS -> gists.show();
+            case MENU_AI -> {
+                if (editorView.getVisibility() == View.VISIBLE) askAiAboutLines();
+                else startActivity(new Intent(this, AiChatActivity.class));
+            }
             case MENU_VISIBILITY -> askVisibility();
             case MENU_ACTIONS -> {
                 if (selectedRepo != null && selectedBranch != null) builds.showRuns(selectedRepo, selectedBranch);
@@ -566,6 +575,38 @@ public final class GitHubGitActivity extends BaseActivity {
                         });
                     });
                 }).show();
+    }
+
+    /** Starts from the selected lines, or the first 200. */
+    private void askAiAboutLines() {
+        String text = editor.getText().toString();
+        io.github.rosemoe.sora.text.Cursor cursor = editor.getCursor();
+        boolean selected = cursor.isSelected();
+        int lines = editor.getText().getLineCount();
+        EditText from = new EditText(this);
+        from.setInputType(InputType.TYPE_CLASS_NUMBER);
+        from.setText(String.valueOf(selected ? cursor.getLeftLine() + 1 : 1));
+        EditText to = new EditText(this);
+        to.setInputType(InputType.TYPE_CLASS_NUMBER);
+        to.setText(String.valueOf(selected ? cursor.getRightLine() + 1 : Math.min(200, lines)));
+        LinearLayout form = new LinearLayout(this);
+        form.addView(from, new LinearLayout.LayoutParams(0, -2, 1));
+        form.addView(to, new LinearLayout.LayoutParams(0, -2, 1));
+        String name = filePath;
+        new AlertDialog.Builder(this).setTitle(R.string.ai_chat_line_range).setView(form)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (d, w) -> startActivity(
+                        new Intent(this, AiChatActivity.class).putExtra(AiChatActivity.EXTRA_ATTACHMENT,
+                                AiChat.slice(name, text, number(from, 1), number(to, lines)))))
+                .show();
+    }
+
+    private static int number(EditText field, int fallback) {
+        try {
+            return Integer.parseInt(field.getText().toString().trim());
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     /** Changing who can see a repository always asks first, naming the repository. */
