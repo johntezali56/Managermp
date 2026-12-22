@@ -59,3 +59,14 @@ Ledger initialization:
 - Root cause: adding github_git as a default sidebar entry intentionally changes the shipped tools list, but the old test expectation was not updated. The download-title resource was unused because CreateDocument receives the selected filename directly and no code reads that string.
 - Key fact/gotcha: Java compilation now succeeds; 2,039 tests ran, with exactly these two failures (13 skipped). APK build was skipped because unit tests failed.
 - Next unlocked step: update the sidebar expected list to include github_git and remove the unused github_git_download_title resource. No production behavior change is needed for this test repair. Logical step counter remains #211 until android.yml passes.
+
+
+### CI event #215 — SUCCESS (Git sidebar and string-governance test repair)
+- UTC timestamp: 2026-12-22T05:20:00Z (verified in this session)
+- Commit SHA: 7696cab8c98c693ee39d7819eae57e3b7e06a0c1
+- Files touched by repair: app/src/test/java/io/github/abdurazaaqmohammed/feature/system/ToolRegistrySidebarDefaultsTest.java, app/src/main/res/values/strings.xml, progress.txt, docs/HANDOFF_LOG.md.
+- android.yml run: #215 / 50887313460 — completed / success.
+- Result: the focused test/resource-governance repair passed the Android workflow.
+- Key fact/gotcha: this validates the latest repair commit only. The next required action is the bookkeeping commit recording this pass; wait for its own Android workflow before starting another feature change.
+- Logical feature step: remains #211; do not increment the feature counter based solely on this repair workflow.
+- Next unlocked action: commit this progress/handoff update, then wait for that bookkeeping commit's android.yml result.
