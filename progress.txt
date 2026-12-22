@@ -118,3 +118,9 @@ Ledger initialization:
 - android.yml run: #225 / 51047508004 — completed / success.
 - Untested on a device and against the live API.
 - Next unlocked action: gists, visibility toggle, then Actions secrets, then AI inside DARKNET.
+
+### Step #219 — PASSED (gists, public/private toggle)
+- Commit SHA: a9c3589
+- android.yml run: #226 / 51049603250 — success on attempt 2 (attempt 1: LanTransferServerTest BindException, flaky, unrelated).
+- Untested on a device and against the live API.
+- Next unlocked action: Actions secrets, then AI inside DARKNET.
