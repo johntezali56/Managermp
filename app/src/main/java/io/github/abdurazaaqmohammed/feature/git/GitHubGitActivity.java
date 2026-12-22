@@ -61,7 +61,8 @@ public final class GitHubGitActivity extends BaseActivity {
             MENU_BRANCH = 5, MENU_NEW = 6, MENU_UPLOAD = 7, MENU_REFRESH = 8, MENU_DISCONNECT = 9,
             MENU_UNDO = 10, MENU_REDO = 11, MENU_WRAP = 12,
             MENU_REPOS = 13, MENU_ACTIONS = 14, MENU_RELEASES = 15,
-            MENU_NEW_REPO = 16, MENU_FORK = 17, MENU_ISSUES = 18;
+            MENU_NEW_REPO = 16, MENU_FORK = 17, MENU_ISSUES = 18, MENU_GISTS = 19,
+            MENU_VISIBILITY = 20;
     private static final int ACCENT = 0xFF22D3EE, PANEL = 0xFF111214, PANEL_TEXT = 0xFFF1F3F5, PANEL_MUTED = 0xFF9AA0A6;
     private static final int MAX_UPLOAD_BYTES = 20 * 1024 * 1024, MAX_UPLOAD_FILES = 100;
     private static final int MAX_EDIT_CHARS = 500_000;
@@ -79,6 +80,7 @@ public final class GitHubGitActivity extends BaseActivity {
     private TextView accountName;
     private GitHubBuilds builds;
     private GitHubIssues issues;
+    private GitHubGists gists;
     private LinearLayout connectView, listView, editorView, actions;
     private Button repoButton, branchButton;
     private EditText tokenField, filter;
@@ -104,6 +106,7 @@ public final class GitHubGitActivity extends BaseActivity {
         };
         builds = new GitHubBuilds(this, host);
         issues = new GitHubIssues(this, host);
+        gists = new GitHubGists(this, host);
         buildScreen();
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { goBack(); }
@@ -212,6 +215,8 @@ public final class GitHubGitActivity extends BaseActivity {
         sideItem(panel, R.string.github_git_actions, MENU_ACTIONS);
         sideItem(panel, R.string.github_git_releases, MENU_RELEASES);
         sideItem(panel, R.string.github_git_issues, MENU_ISSUES);
+        sideItem(panel, R.string.github_git_gists, MENU_GISTS);
+        sideItem(panel, R.string.github_git_visibility, MENU_VISIBILITY);
         sideItem(panel, R.string.github_git_action_history, MENU_HISTORY);
         sideItem(panel, R.string.github_git_action_branch, MENU_BRANCH);
         sideItem(panel, R.string.github_git_action_refresh, MENU_REFRESH);
@@ -371,6 +376,8 @@ public final class GitHubGitActivity extends BaseActivity {
                 if (selectedRepo != null) issues.show(selectedRepo);
             }
             case MENU_FORK -> askFork();
+            case MENU_GISTS -> gists.show();
+            case MENU_VISIBILITY -> askVisibility();
             case MENU_ACTIONS -> {
                 if (selectedRepo != null && selectedBranch != null) builds.showRuns(selectedRepo, selectedBranch);
             }
@@ -559,6 +566,28 @@ public final class GitHubGitActivity extends BaseActivity {
                         });
                     });
                 }).show();
+    }
+
+    /** Changing who can see a repository always asks first, naming the repository. */
+    private void askVisibility() {
+        String repo = selectedRepo;
+        if (repo == null) return;
+        showStatus(getString(R.string.github_git_loading));
+        runIo(() -> {
+            boolean isPrivate = api().isPrivate(repo);
+            ui(() -> {
+                showStatus("");
+                new AlertDialog.Builder(this)
+                        .setMessage(getString(isPrivate ? R.string.github_git_make_public
+                                : R.string.github_git_make_private, repo))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(android.R.string.ok, (d, w) -> runIo(() -> {
+                            api().setPrivate(repo, !isPrivate);
+                            ui(() -> showStatus(getString(R.string.github_git_visibility_changed)));
+                        }))
+                        .show();
+            });
+        });
     }
 
     private void askFork() {

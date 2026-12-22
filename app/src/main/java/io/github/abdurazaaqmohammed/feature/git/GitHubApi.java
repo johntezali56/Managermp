@@ -191,6 +191,65 @@ public final class GitHubApi {
         request("PUT", repoPath(repo) + "/pulls/" + number + "/merge", new JSONObject());
     }
 
+    public record Gist(String id, String label, List<String> files) {}
+
+    public List<Gist> listGists() throws IOException {
+        JSONArray array = requestArray("GET", "/gists?per_page=50", null);
+        List<Gist> result = new ArrayList<>();
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject gist = array.optJSONObject(i);
+            JSONObject files = gist == null ? null : gist.optJSONObject("files");
+            if (files == null) continue;
+            List<String> names = new ArrayList<>();
+            for (java.util.Iterator<String> keys = files.keys(); keys.hasNext(); ) names.add(keys.next());
+            String title = gist.isNull("description") ? "" : gist.optString("description");
+            if (title.isEmpty() && !names.isEmpty()) title = names.get(0);
+            result.add(new Gist(gist.optString("id"), title, names));
+        }
+        return result;
+    }
+
+    /** Refuses truncated files, so saving can never cut a gist short. */
+    public String gistFile(String id, String name) throws IOException {
+        JSONObject files = request("GET", "/gists/" + segment(id), null).optJSONObject("files");
+        JSONObject file = files == null ? null : files.optJSONObject(name);
+        if (file == null) throw new IOException("That gist file no longer exists.");
+        if (file.optBoolean("truncated")) throw new IOException("This gist file is too large to edit here.");
+        return file.optString("content");
+    }
+
+    public void createGist(String name, String content) throws IOException {
+        try {
+            request("POST", "/gists", gistBody(name, content).put("public", false));
+        } catch (JSONException e) {
+            throw new IOException("Could not build the request.", e);
+        }
+    }
+
+    public void updateGist(String id, String name, String content) throws IOException {
+        try {
+            request("PATCH", "/gists/" + segment(id), gistBody(name, content));
+        } catch (JSONException e) {
+            throw new IOException("Could not build the request.", e);
+        }
+    }
+
+    private static JSONObject gistBody(String name, String content) throws JSONException {
+        return new JSONObject().put("files", new JSONObject().put(name, new JSONObject().put("content", content)));
+    }
+
+    public boolean isPrivate(String repo) throws IOException {
+        return request("GET", repoPath(repo), null).optBoolean("private");
+    }
+
+    public void setPrivate(String repo, boolean isPrivate) throws IOException {
+        try {
+            request("PATCH", repoPath(repo), new JSONObject().put("private", isPrivate));
+        } catch (JSONException e) {
+            throw new IOException("Could not build the request.", e);
+        }
+    }
+
     private JSONArray list(String path, String key) throws IOException {
         JSONArray array = request("GET", path, null).optJSONArray(key);
         return array == null ? new JSONArray() : array;

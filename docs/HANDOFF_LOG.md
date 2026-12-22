@@ -99,3 +99,7 @@ Open question for the user: which provider should the smali helper use first?
 ## 2026-12-22 — Issues and pull requests (step #218)
 - #217 passed as run #224. Added open issues/PRs, thread view, comment, merge with confirmation.
 - Still to do from the spec: gists, Actions secrets (needs a sealed-box library), repo visibility toggle.
+
+## 2026-12-22 — Gists and visibility toggle (step #219)
+- List/view/edit/copy gists, create secret gists (token needs gist access); public/private toggle with confirmation.
+- Still to do from the spec: Actions secrets (needs a sealed-box library).
