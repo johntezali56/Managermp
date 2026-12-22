@@ -9,7 +9,24 @@ public final class GitHubGitLogic {
     private GitHubGitLogic() {}
 
     public record Repository(String fullName, String defaultBranch, boolean isPrivate) {}
-    public record TreeEntry(String path, boolean directory) {}
+    public record TreeEntry(String path, boolean directory, long size, String sha) {
+        public TreeEntry(String path, boolean directory) {
+            this(path, directory, 0, "");
+        }
+    }
+
+    public static boolean isValidRepoName(String name) {
+        return name != null && name.matches("[A-Za-z0-9._-]{1,100}") && !name.equals(".") && !name.equals("..");
+    }
+
+    /** Accepts "owner/repo" or a pasted github.com address; returns null for anything else. */
+    public static String parseRepoRef(String input) {
+        if (input == null) return null;
+        String value = input.trim().replaceFirst("^(https?://)?(www\\.)?github\\.com/", "")
+                .replaceFirst("/+$", "").replaceFirst("\\.git$", "");
+        String[] parts = value.split("/", -1);
+        return parts.length == 2 && isValidRepoName(parts[0]) && isValidRepoName(parts[1]) ? value : null;
+    }
 
     public static List<Repository> filterRepositories(List<Repository> source, String query) {
         String q = normalize(query);

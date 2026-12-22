@@ -14,7 +14,9 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ScrollView;
@@ -36,9 +38,12 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -55,7 +60,8 @@ public final class GitHubGitActivity extends BaseActivity {
     private static final int MENU_COMMIT = 1, MENU_RELOAD = 2, MENU_DOWNLOAD = 3, MENU_HISTORY = 4,
             MENU_BRANCH = 5, MENU_NEW = 6, MENU_UPLOAD = 7, MENU_REFRESH = 8, MENU_DISCONNECT = 9,
             MENU_UNDO = 10, MENU_REDO = 11, MENU_WRAP = 12,
-            MENU_REPOS = 13, MENU_ACTIONS = 14, MENU_RELEASES = 15;
+            MENU_REPOS = 13, MENU_ACTIONS = 14, MENU_RELEASES = 15,
+            MENU_NEW_REPO = 16, MENU_FORK = 17;
     private static final int ACCENT = 0xFF22D3EE, PANEL = 0xFF111214, PANEL_TEXT = 0xFFF1F3F5, PANEL_MUTED = 0xFF9AA0A6;
     private static final int MAX_UPLOAD_BYTES = 20 * 1024 * 1024, MAX_UPLOAD_FILES = 100;
     private static final int MAX_EDIT_CHARS = 500_000;
@@ -64,6 +70,9 @@ public final class GitHubGitActivity extends BaseActivity {
     private final List<GitHubGitLogic.Repository> repositories = new ArrayList<>();
     private final List<GitHubGitLogic.TreeEntry> tree = new ArrayList<>();
     private final List<GitHubGitLogic.TreeEntry> rows = new ArrayList<>();
+    private final Set<String> starred = new HashSet<>();
+    private LinearLayout crumbs;
+    private HorizontalScrollView crumbScroll;
 
     private MaterialToolbar toolbar;
     private DrawerLayout drawer;
@@ -140,6 +149,11 @@ public final class GitHubGitActivity extends BaseActivity {
         chips.addView(repoButton, new LinearLayout.LayoutParams(0, -2, 3));
         chips.addView(branchButton, new LinearLayout.LayoutParams(0, -2, 2));
         listView.addView(chips);
+        crumbScroll = new HorizontalScrollView(this);
+        crumbs = new LinearLayout(this);
+        crumbs.setPadding(dpPx(8), 0, dpPx(8), 0);
+        crumbScroll.addView(crumbs);
+        listView.addView(crumbScroll);
         filter = field(R.string.github_git_path_search);
         filter.addTextChangedListener(watcher(this::renderTree));
         listView.addView(filter, new LinearLayout.LayoutParams(-1, -2));
@@ -190,6 +204,8 @@ public final class GitHubGitActivity extends BaseActivity {
         state.setPadding(dpPx(16), dpPx(4), dpPx(16), dpPx(16));
         panel.addView(state);
         sideItem(panel, R.string.github_git_repositories, MENU_REPOS);
+        sideItem(panel, R.string.github_git_new_repo, MENU_NEW_REPO);
+        sideItem(panel, R.string.github_git_fork, MENU_FORK);
         sideItem(panel, R.string.github_git_actions, MENU_ACTIONS);
         sideItem(panel, R.string.github_git_releases, MENU_RELEASES);
         sideItem(panel, R.string.github_git_action_history, MENU_HISTORY);
@@ -246,6 +262,7 @@ public final class GitHubGitActivity extends BaseActivity {
         repoButton.setText(selectedRepo == null ? getString(R.string.github_git_pick_repo)
                 : selectedRepo.substring(selectedRepo.indexOf('/') + 1) + "  ▾");
         branchButton.setText(selectedBranch == null ? "" : selectedBranch + "  ▾");
+        renderCrumbs();
         Menu menu = toolbar.getMenu();
         menu.clear();
         menu.add(0, MENU_REFRESH, 0, R.string.github_git_action_refresh);
@@ -254,6 +271,36 @@ public final class GitHubGitActivity extends BaseActivity {
         addAction(R.string.github_git_action_new, MENU_NEW);
         addAction(R.string.github_git_action_history, MENU_HISTORY);
         addAction(R.string.github_git_action_branch, MENU_BRANCH);
+    }
+
+    /** repo / folder / subfolder, each part tappable. Hidden at the top level. */
+    private void renderCrumbs() {
+        crumbs.removeAllViews();
+        crumbScroll.setVisibility(currentPath.isEmpty() ? View.GONE : View.VISIBLE);
+        if (currentPath.isEmpty() || selectedRepo == null) return;
+        addCrumb(selectedRepo.substring(selectedRepo.indexOf('/') + 1), "");
+        String path = "";
+        for (String part : currentPath.split("/")) {
+            path = path.isEmpty() ? part : path + "/" + part;
+            addCrumb("/  " + part, path);
+        }
+        crumbScroll.post(() -> crumbScroll.fullScroll(View.FOCUS_RIGHT));
+    }
+
+    private void addCrumb(String label, String path) {
+        Button crumb = flatButton(v -> openFolder(path));
+        crumb.setText(label);
+        crumb.setMinWidth(0);
+        crumb.setMinimumWidth(0);
+        crumb.setPadding(dpPx(6), 0, dpPx(6), 0);
+        crumbs.addView(crumb);
+    }
+
+    private void openFolder(String path) {
+        currentPath = path;
+        filter.setText("");
+        showList();
+        renderTree();
     }
 
     private void showEditor(String path, String sha, String saved, String shown) {
@@ -315,6 +362,8 @@ public final class GitHubGitActivity extends BaseActivity {
             case MENU_DOWNLOAD -> createDownloadFile.launch(filePath.substring(filePath.lastIndexOf('/') + 1));
             case MENU_HISTORY -> showHistory();
             case MENU_REPOS -> pickRepository();
+            case MENU_NEW_REPO -> askNewRepository();
+            case MENU_FORK -> askFork();
             case MENU_ACTIONS -> {
                 if (selectedRepo != null && selectedBranch != null) builds.showRuns(selectedRepo, selectedBranch);
             }
@@ -416,15 +465,28 @@ public final class GitHubGitActivity extends BaseActivity {
         });
         runIo(() -> {
             List<GitHubGitLogic.Repository> result = api().listRepositories();
+            List<GitHubGitLogic.Repository> stars = new ArrayList<>();
+            try {
+                stars.addAll(api().listStarred());
+            } catch (IOException ignored) {
+                // Some tokens may not read stars; the user's own repositories still load.
+            }
             ui(() -> {
                 repositories.clear();
                 repositories.addAll(result);
-                if (result.isEmpty()) {
+                starred.clear();
+                Set<String> own = new HashSet<>();
+                for (GitHubGitLogic.Repository r : result) own.add(r.fullName());
+                for (GitHubGitLogic.Repository r : stars) {
+                    starred.add(r.fullName());
+                    if (!own.contains(r.fullName())) repositories.add(r);
+                }
+                if (repositories.isEmpty()) {
                     showStatus(getString(R.string.github_git_no_repos));
                     return;
                 }
-                GitHubGitLogic.Repository preferred = result.get(0);
-                for (GitHubGitLogic.Repository r : result) {
+                GitHubGitLogic.Repository preferred = repositories.get(0);
+                for (GitHubGitLogic.Repository r : repositories) {
                     if (r.fullName().equals(selectedRepo)) preferred = r;
                 }
                 selectRepository(preferred);
@@ -443,18 +505,71 @@ public final class GitHubGitActivity extends BaseActivity {
             shown.clear();
             shown.addAll(GitHubGitLogic.filterRepositories(repositories, search.getText().toString()));
             names.clear();
-            for (GitHubGitLogic.Repository r : shown) names.add(r.isPrivate() ? r.fullName() + "  🔒" : r.fullName());
+            for (GitHubGitLogic.Repository r : shown) {
+                names.add((starred.contains(r.fullName()) ? "⭐ " : "") + r.fullName()
+                        + (r.isPrivate() ? "  🔒" : ""));
+            }
         };
         search.addTextChangedListener(watcher(fill));
         fill.run();
         box.addView(search);
         box.addView(list, new LinearLayout.LayoutParams(-1, dpPx(360)));
         AlertDialog dialog = new AlertDialog.Builder(this).setView(box)
+                .setPositiveButton(R.string.github_git_new_repo, (d, w) -> askNewRepository())
+                .setNeutralButton(R.string.github_git_fork, (d, w) -> askFork())
                 .setNegativeButton(android.R.string.cancel, null).show();
         list.setOnItemClickListener((parent, view, position, id) -> {
             dialog.dismiss();
             selectRepository(shown.get(position));
         });
+    }
+
+    private void askNewRepository() {
+        LinearLayout box = column();
+        EditText name = field(R.string.github_git_repo_name);
+        CheckBox isPrivate = new CheckBox(this);
+        isPrivate.setText(R.string.github_git_private);
+        isPrivate.setChecked(true);
+        box.addView(name);
+        box.addView(isPrivate);
+        new AlertDialog.Builder(this).setTitle(R.string.github_git_new_repo).setView(box)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    String value = name.getText().toString().trim();
+                    boolean hidden = isPrivate.isChecked();
+                    if (!GitHubGitLogic.isValidRepoName(value)) {
+                        showStatus(getString(R.string.github_git_repo_invalid));
+                        return;
+                    }
+                    showStatus(getString(R.string.github_git_loading));
+                    runIo(() -> {
+                        GitHubGitLogic.Repository created = api().createRepository(value, hidden);
+                        ui(() -> {
+                            repositories.add(0, created);
+                            showStatus("");
+                            // An open editor belongs to the old repository, so leave it alone.
+                            if (listView.getVisibility() == View.VISIBLE) selectRepository(created);
+                        });
+                    });
+                }).show();
+    }
+
+    private void askFork() {
+        EditText name = field(R.string.github_git_fork_hint);
+        new AlertDialog.Builder(this).setTitle(R.string.github_git_fork).setView(name)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    String repo = GitHubGitLogic.parseRepoRef(name.getText().toString());
+                    if (repo == null) {
+                        showStatus(getString(R.string.github_git_repo_invalid));
+                        return;
+                    }
+                    showStatus(getString(R.string.github_git_loading));
+                    runIo(() -> {
+                        api().fork(repo);
+                        ui(() -> showStatus(getString(R.string.github_git_fork_started)));
+                    });
+                }).show();
     }
 
     private void selectRepository(GitHubGitLogic.Repository repo) {
@@ -597,9 +712,12 @@ public final class GitHubGitActivity extends BaseActivity {
             visible.merge(currentPath.isEmpty() ? child : currentPath + "/" + child,
                     slash >= 0 || entry.directory(), Boolean::logicalOr);
         }
+        Map<String, GitHubGitLogic.TreeEntry> known = new HashMap<>();
+        for (GitHubGitLogic.TreeEntry entry : tree) known.put(entry.path(), entry);
         rows.clear();
         for (Map.Entry<String, Boolean> e : visible.entrySet()) {
-            rows.add(new GitHubGitLogic.TreeEntry(e.getKey(), e.getValue()));
+            GitHubGitLogic.TreeEntry entry = known.get(e.getKey());
+            rows.add(entry != null ? entry : new GitHubGitLogic.TreeEntry(e.getKey(), e.getValue()));
         }
         rows.sort((a, b) -> a.directory() != b.directory() ? (a.directory() ? -1 : 1)
                 : a.path().compareToIgnoreCase(b.path()));
@@ -607,7 +725,9 @@ public final class GitHubGitActivity extends BaseActivity {
         for (GitHubGitLogic.TreeEntry row : rows) {
             String label = query.trim().isEmpty()
                     ? row.path().substring(row.path().lastIndexOf('/') + 1) : row.path();
-            rowAdapter.add((row.directory() ? "📁  " : "📄  ") + label);
+            String detail = row.directory() || row.sha().length() < 7 ? ""
+                    : "\n      " + GitHubGitLogic.size(row.size()) + " · " + row.sha().substring(0, 7);
+            rowAdapter.add((row.directory() ? "📁  " : "📄  ") + label + detail);
         }
     }
 
@@ -616,10 +736,7 @@ public final class GitHubGitActivity extends BaseActivity {
             loadFile(row.path());
             return;
         }
-        currentPath = row.path();
-        filter.setText("");
-        showList();
-        renderTree();
+        openFolder(row.path());
     }
 
     private void loadFile(String path) {

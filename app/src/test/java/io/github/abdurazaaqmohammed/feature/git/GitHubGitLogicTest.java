@@ -77,6 +77,13 @@ public class GitHubGitLogicTest {
         assertEquals("download", GitHubGitLogic.safeFileName(".."));
     }
 
+    @Test public void forkAcceptsNamesAndLinks() {
+        assertEquals("a/b", GitHubGitLogic.parseRepoRef("https://github.com/a/b.git"));
+        assertEquals("a/b", GitHubGitLogic.parseRepoRef(" a/b/ "));
+        assertEquals(null, GitHubGitLogic.parseRepoRef("just-a-name"));
+        assertFalse(GitHubGitLogic.isValidRepoName("bad name"));
+    }
+
     @Test public void branchNamesFollowGitRules() {
         assertTrue(GitHubGitLogic.isValidBranchName("feature/git-history"));
         for (String bad : new String[]{"", "-x", "a b", "a..b", "a/", "/a", "a.lock", ".a", "a\\b", "a[1", "a~1"}) {

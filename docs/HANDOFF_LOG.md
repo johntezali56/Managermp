@@ -92,3 +92,6 @@ Open question for the user: which provider should the smali helper use first?
 - Done: drawer, Actions runs with step status, run a workflow, release assets and artifacts downloading to /Download, readable API errors, cyan outlined dock.
 - Still to do from the spec: create/fork repository, starred repos, gists, issues and pull requests, secrets and visibility, breadcrumbs, file size and SHA in the list.
 - Running workflows needs a token with Actions write permission.
+
+## 2026-12-22 — Repositories: create, fork, starred, breadcrumbs, size and SHA (step #217)
+- From the user's spec. Still to do: gists, issues and pull requests, Actions secrets, repo visibility.

@@ -3942,6 +3942,13 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="github_git_no_downloads">Nothing to download yet</string>
     <string name="github_git_downloading">Downloading… %1$d MB</string>
     <string name="github_git_saved_to">Saved to %1$s</string>
+    <string name="github_git_new_repo">New repository</string>
+    <string name="github_git_fork">Fork a repository</string>
+    <string name="github_git_repo_name">Repository name</string>
+    <string name="github_git_private">Private repository</string>
+    <string name="github_git_repo_invalid">That repository name is not valid</string>
+    <string name="github_git_fork_hint">owner/repo or a GitHub link</string>
+    <string name="github_git_fork_started">Fork requested. Refresh in a moment.</string>
     <string name="ai_settings_title">AI settings</string>
     <string name="ai_account_id">Account ID</string>
     <string name="ai_api_key">API key</string>

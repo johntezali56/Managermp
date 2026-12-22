@@ -174,6 +174,36 @@ public final class GitHubApi {
         return result;
     }
 
+    public List<GitHubGitLogic.Repository> listStarred() throws IOException {
+        JSONArray array = requestArray("GET", "/user/starred?per_page=100", null);
+        List<GitHubGitLogic.Repository> result = new ArrayList<>();
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject item = array.optJSONObject(i);
+            if (item != null) result.add(repository(item));
+        }
+        return result;
+    }
+
+    /** Starts with a README, so there is a branch to browse straight away. */
+    public GitHubGitLogic.Repository createRepository(String name, boolean isPrivate) throws IOException {
+        try {
+            return repository(request("POST", "/user/repos",
+                    new JSONObject().put("name", name).put("private", isPrivate).put("auto_init", true)));
+        } catch (JSONException e) {
+            throw new IOException("Could not build the request.", e);
+        }
+    }
+
+    /** GitHub copies the repository in the background after accepting this. */
+    public void fork(String repo) throws IOException {
+        request("POST", repoPath(repo) + "/forks", new JSONObject());
+    }
+
+    private static GitHubGitLogic.Repository repository(JSONObject item) {
+        return new GitHubGitLogic.Repository(item.optString("full_name"),
+                item.optString("default_branch", "main"), item.optBoolean("private"));
+    }
+
     public List<String> listBranches(String repo) throws IOException {
         JSONArray array = requestArray("GET", repoPath(repo) + "/branches?per_page=100", null);
         List<String> result = new ArrayList<>();
@@ -198,7 +228,8 @@ public final class GitHubApi {
             JSONObject item = tree.optJSONObject(i);
             if (item == null) continue;
             String path = item.optString("path");
-            if (!path.isEmpty()) result.add(new GitHubGitLogic.TreeEntry(path, "tree".equals(item.optString("type"))));
+            if (!path.isEmpty()) result.add(new GitHubGitLogic.TreeEntry(path, "tree".equals(item.optString("type")),
+                    item.optLong("size"), item.optString("sha")));
         }
         return result;
     }
