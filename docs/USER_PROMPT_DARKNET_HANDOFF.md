@@ -9,8 +9,8 @@
 - **Application ID:** `com.darknet.tool`
 - **Active development branch:** `feature/darknet-advance-ui`
 - **This handoff is stored on:** `main`
-- **Last green build (2026-12-22):** run #223, commit `6ff3f0c`.
-- **Latest logical feature step:** **#216 — passed.**
+- **Last green build (2026-12-22):** run #226, commit `a9c3589` (attempt 2; attempt 1 hit a flaky LanTransferServerTest port bind).
+- **Latest logical feature step:** **#219 — passed.**
 - **Primary Android workflow:** `android.yml`
 
 **Important branch separation:** The active implementation work is on `feature/darknet-advance-ui`. This document being committed to `main` does not authorize moving feature work to `main`. Do not merge, reset, force-push, or otherwise alter either branch without explicit instruction.
@@ -47,14 +47,15 @@ Next:
 1. Fix whatever the user reports after trying the APK.
 2. Long-press "Push to GitHub" on files in the file manager.
 3. Upload a whole folder, keeping its paths.
-4. Delete/rename files, pull requests, Actions run status.
+4. Delete/rename files.
 
 ### JavaScript AI
 "JavaScript tools → Ask AI about this file" sends one `.js` file to the provider chosen in AI settings. The reply is saved only on tap.
 
 ### Git tool: the user's fuller spec (2026-12-22)
 Done in #216: side drawer, Actions runs with step status, run workflow, release assets and artifacts downloading to /Download.
-Still to do: create and fork repositories, starred repos, gists, issues and pull requests (comment, merge), Actions secrets and repo visibility, clickable breadcrumbs, file size and SHA in the list. Keep encrypted token storage and build into the existing screen.
+Done in #217 to #219: create and fork repositories, starred repos, breadcrumbs, size and SHA, issues and pull requests (read, comment, merge), gists (view, edit, copy, create), public/private toggle.
+Still to do: Actions secrets (needs a sealed-box encryption library), yellow folder icons, History as a bottom sheet, commit message on New file. Keep encrypted token storage and build into the existing screen.
 
 ### AI inside DARKNET (after the Git spec unless the user says otherwise; not built)
 Plan board: https://claude.ai/artifact/UnAB763oXrZZ6wDkuY5nS6
@@ -96,7 +97,7 @@ After a successful feature commit:
 
 ## **5. CI history**
 
-Full details are in `progress.txt` on the feature branch. Lessons: pushing several commits back to back cancels runs; there is no Android SDK in the sandbox, so GitHub Actions is the only compiler. Runs #218 to #222 passed. Nothing from them is tested on a device or against live APIs.
+Full details are in `progress.txt` on the feature branch. Lessons: pushing several commits back to back cancels runs; there is no Android SDK in the sandbox, so GitHub Actions is the only compiler. Runs #218 to #226 passed (#226 on rerun). Nothing from them is tested on a device or against live APIs.
 
 ## **6. First actions for the next AI**
 
