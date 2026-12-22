@@ -85,3 +85,12 @@ Ledger initialization:
 - Gotcha: AiClient existed but nothing sent a file to it. Cloudflare needs max_tokens or replies are cut short; cut-off replies are now rejected.
 - Untested: on a device and against live AI providers.
 - Next unlocked action: after this bookkeeping commit is green, Git screen History + Create branch.
+
+
+### Steps #213 and #214 — PASSED (Git redesign; button bar and multi-file upload)
+- #213: commit 696d957e92cad265fe1ce760f61e88df59ae3a3f, android.yml #220 / 50985433366 — success.
+- #214: commit 428b27e, android.yml #221 / 50987085104 — success.
+- Also green: #219 (ledger commit ac1832c).
+- Untested on a device and against the live GitHub and AI APIs.
+- This ledger commit uses [skip ci] because it changes text only.
+- Next unlocked action: fix what the user reports from the device; then long-press "Push to GitHub" in the file manager.
