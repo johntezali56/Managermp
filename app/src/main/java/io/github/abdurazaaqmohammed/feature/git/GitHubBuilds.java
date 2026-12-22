@@ -86,12 +86,16 @@ final class GitHubBuilds {
                 .setTitle(selected.label())
                 .setView(scroll)
                 .setPositiveButton(R.string.github_git_artifacts, (d, w) -> showArtifacts(repo, selected.id()))
-                .setNeutralButton("Cancel run", (d, w) -> cancelRun(repo, selected.id(), output))
+                .setNeutralButton("Cancel run", null)
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
         Monitor monitor = new Monitor(repo, selected.id(), output, scroll, dialog);
         dialog.setOnDismissListener(d -> monitor.stop());
-        dialog.setOnShowListener(d -> monitor.refresh());
+        dialog.setOnShowListener(d -> {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v ->
+                    cancelRun(repo, selected.id(), output));
+            monitor.refresh();
+        });
         dialog.show();
     }
 
