@@ -61,3 +61,9 @@ Entries written by whichever assistant continued the work. Format is in HANDOFF.
 - File menu "JavaScript tools" now has "Ask AI about this file": blank request = cleanup, or type your own. The dialog names the provider receiving the file. The reply is saved only on tap, as `name.ai.js` or `name.ai.js.txt`; the source is never changed. Limit 100,000 characters.
 - Not tested on a device or with real provider keys.
 - Next: Git screen History and Create branch; then replace the long repository button list with a picker.
+
+## 2026-12-22 — Git screen redesign, history and branches (step #213)
+- Replaced the single long form with three views: connect (token), file list, full-screen editor. Repo and branch are pickers; other actions are in the overflow menu.
+- Added commit History and Create branch. Now extends BaseActivity, which fixes the title overlapping the status bar.
+- Binary and very large files are refused so a text round trip cannot damage them.
+- Untested on a device until the user tries the CI APK.

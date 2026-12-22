@@ -1,27 +1,28 @@
 package io.github.abdurazaaqmohammed.feature.git;
 
-import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.Spinner;
+import android.widget.ListView;
 import android.widget.TextView;
-import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
@@ -33,23 +34,38 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 
-/** Standalone, non-AI GitHub repository browser and mobile Contents API editor. */
-public final class GitHubGitActivity extends AppCompatActivity {
+/**
+ * Minimal GitHub client: a file list, a full-screen editor, and everything else in the menu.
+ * The three views share one activity; only one of connect, list and editor is visible.
+ */
+public final class GitHubGitActivity extends BaseActivity {
+    private static final int MENU_COMMIT = 1, MENU_RELOAD = 2, MENU_DOWNLOAD = 3, MENU_HISTORY = 4,
+            MENU_BRANCH = 5, MENU_NEW = 6, MENU_UPLOAD = 7, MENU_REFRESH = 8, MENU_DISCONNECT = 9;
+    private static final int MAX_EDIT_CHARS = 500_000;
+
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final List<GitHubGitLogic.Repository> repositories = new ArrayList<>();
     private final List<GitHubGitLogic.TreeEntry> tree = new ArrayList<>();
-    private LinearLayout repoRows, treeRows;
-    private EditText repoSearch, pathSearch, editor, commitMessage;
-    private Spinner branchSpinner;
-    private TextView status, fileTitle;
-    private Button upButton;
-    private String selectedRepo, selectedBranch, currentPath = "", currentFilePath, currentFileSha;
-    private boolean ignoreBranchSelection;
+    private final List<GitHubGitLogic.TreeEntry> rows = new ArrayList<>();
+
+    private MaterialToolbar toolbar;
+    private LinearLayout connectView, listView, editorView;
+    private Button repoButton, branchButton;
+    private EditText tokenField, filter, editor;
+    private ArrayAdapter<String> rowAdapter;
+    private TextView status;
+
+    private String selectedRepo, selectedBranch, currentPath = "";
+    private String filePath, fileSha, loadedContent = "";
+    private boolean pushing;
     private ActivityResultLauncher<String[]> openLocalFile;
     private ActivityResultLauncher<String> createDownloadFile;
 
@@ -58,272 +74,457 @@ public final class GitHubGitActivity extends AppCompatActivity {
         openLocalFile = registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::openLocalFilePicked);
         createDownloadFile = registerForActivityResult(new ActivityResultContracts.CreateDocument("text/plain"), this::onDownloadTarget);
         buildScreen();
-        String lastRepo = prefs().getString("last_repo", "");
-        if (!lastRepo.isEmpty()) selectedRepo = lastRepo;
-        loadRepositories();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { goBack(); }
+        });
+        selectedRepo = prefs().getString("last_repo", null);
+        if (new GitHubTokenStore(this).hasToken()) {
+            showList();
+            loadRepositories();
+        } else showConnect();
     }
 
+    // ---------------------------------------------------------------- layout
+
     private void buildScreen() {
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        MaterialToolbar toolbar = new MaterialToolbar(this);
-        toolbar.setTitle(R.string.github_git_title);
-        toolbar.setNavigationIcon(android.R.drawable.ic_media_previous);
-        toolbar.setNavigationOnClickListener(v -> finish());
-        root.addView(toolbar, new LinearLayout.LayoutParams(-1, dp(56)));
+        LinearLayout root = column();
 
-        ScrollView scroll = new ScrollView(this);
-        LinearLayout body = new LinearLayout(this);
-        body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(dp(14), dp(8), dp(14), dp(24));
-        scroll.addView(body);
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        toolbar = new MaterialToolbar(this);
+        toolbar.setNavigationIcon(R.drawable.ic_back);
+        toolbar.setNavigationOnClickListener(v -> goBack());
+        toolbar.setOnMenuItemClickListener(this::onMenu);
+        root.addView(toolbar, new LinearLayout.LayoutParams(-1, -2));
 
-        label(body, "Repository");
-        repoSearch = input(R.string.github_git_repo_search, false);
-        body.addView(repoSearch);
-        repoRows = column();
-        body.addView(repoRows);
-        repoSearch.addTextChangedListener(watcher(this::renderRepositories));
+        connectView = column();
+        connectView.setGravity(Gravity.CENTER);
+        connectView.setPadding(dpPx(32), 0, dpPx(32), dpPx(64));
+        TextView help = new TextView(this);
+        help.setText(R.string.github_git_connect_help);
+        help.setGravity(Gravity.CENTER);
+        connectView.addView(help);
+        tokenField = field(R.string.github_pat_hint);
+        tokenField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        connectView.addView(tokenField, new LinearLayout.LayoutParams(-1, -2));
+        Button connect = new Button(this);
+        connect.setText(R.string.github_git_connect);
+        connect.setOnClickListener(v -> connect());
+        connectView.addView(connect, new LinearLayout.LayoutParams(-1, -2));
+        root.addView(connectView, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        label(body, "Branch");
-        branchSpinner = new Spinner(this);
-        body.addView(branchSpinner);
-        branchSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
-                if (ignoreBranchSelection || position < 0 || position >= parent.getCount()) return;
-                Object value = parent.getItemAtPosition(position);
-                String next = String.valueOf(value);
-                if (!next.equals(selectedBranch)) {
-                    selectedBranch = next;
-                    prefs().edit().putString("last_branch_" + selectedRepo, selectedBranch).apply();
-                    currentPath = "";
-                    currentFilePath = null;
-                    currentFileSha = null;
-                    editor.setText("");
-                    fileTitle.setText("No file selected");
-                    loadTree();
-                }
-            }
-            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
-        });
+        listView = column();
+        LinearLayout chips = new LinearLayout(this);
+        chips.setPadding(dpPx(8), 0, dpPx(8), 0);
+        repoButton = flatButton(v -> pickRepository());
+        branchButton = flatButton(v -> pickBranch());
+        chips.addView(repoButton, new LinearLayout.LayoutParams(0, -2, 3));
+        chips.addView(branchButton, new LinearLayout.LayoutParams(0, -2, 2));
+        listView.addView(chips);
+        filter = field(R.string.github_git_path_search);
+        filter.addTextChangedListener(watcher(this::renderTree));
+        listView.addView(filter, new LinearLayout.LayoutParams(-1, -2));
+        ListView files = new ListView(this);
+        rowAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<>());
+        files.setAdapter(rowAdapter);
+        files.setOnItemClickListener((parent, view, position, id) -> openRow(rows.get(position)));
+        listView.addView(files, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.addView(listView, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        label(body, "Repository files");
-        LinearLayout pathRow = new LinearLayout(this);
-        pathRow.setOrientation(LinearLayout.HORIZONTAL);
-        upButton = button("Up", v -> {
-            if (currentPath.isEmpty()) return;
-            int slash = currentPath.lastIndexOf('/');
-            currentPath = slash < 0 ? "" : currentPath.substring(0, slash);
-            renderTree();
-        });
-        pathRow.addView(upButton, new LinearLayout.LayoutParams(dp(64), -2));
-        pathSearch = input(R.string.github_git_path_search, false);
-        pathRow.addView(pathSearch, new LinearLayout.LayoutParams(0, -2, 1));
-        body.addView(pathRow);
-        treeRows = column();
-        body.addView(treeRows);
-        pathSearch.addTextChangedListener(watcher(this::renderTree));
-
-        label(body, "Selected file");
-        fileTitle = new TextView(this);
-        fileTitle.setText("No file selected");
-        body.addView(fileTitle);
-        editor = input(0, false);
-        editor.setHint("Tap a file above or create a new file");
+        editorView = column();
+        editor = new EditText(this);
+        editor.setTypeface(Typeface.MONOSPACE);
+        editor.setTextSize(13);
         editor.setGravity(Gravity.TOP | Gravity.START);
-        editor.setSingleLine(false);
-        editor.setMinLines(9);
-        editor.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-                | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        body.addView(editor, new LinearLayout.LayoutParams(-1, dp(260)));
+        editor.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        editor.setHorizontallyScrolling(true);
+        editor.setBackground(null);
+        editor.setPadding(dpPx(12), dpPx(8), dpPx(12), dpPx(8));
+        editorView.addView(editor, new LinearLayout.LayoutParams(-1, -1));
+        root.addView(editorView, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        commitMessage = input(R.string.github_git_commit_hint, false);
-        body.addView(commitMessage);
-
-        actionRow(body,
-                button(getString(R.string.github_git_action_refresh), v -> refresh()),
-                button(getString(R.string.github_git_action_pull), v -> pullCurrentFile()));
-        actionRow(body,
-                button(getString(R.string.github_git_action_new), v -> createNewFile()),
-                button(getString(R.string.github_git_action_upload), v -> openLocalFile.launch(new String[]{"text/*", "application/json", "application/xml", "application/javascript", "application/x-yaml"})));
-        actionRow(body,
-                button(getString(R.string.github_git_action_download), v -> downloadCurrentFile()),
-                button(getString(R.string.github_git_action_push), v -> pushCurrentFile()));
         status = new TextView(this);
-        status.setPadding(0, dp(10), 0, 0);
-        body.addView(status);
+        status.setTextSize(12);
+        status.setPadding(dpPx(16), dpPx(4), dpPx(16), dpPx(4));
+        root.addView(status);
         setContentView(root);
     }
 
-    private void loadRepositories() {
-        showStatus("Loading repositories…");
+    private void showConnect() {
+        setVisibleView(connectView);
+        toolbar.setTitle(R.string.github_git_title);
+        toolbar.getMenu().clear();
+    }
+
+    private void showList() {
+        setVisibleView(listView);
+        filePath = null;
+        fileSha = null;
+        loadedContent = "";
+        editor.setText("");
+        toolbar.setTitle(currentPath.isEmpty() ? getString(R.string.github_git_title) : currentPath);
+        repoButton.setText(selectedRepo == null ? getString(R.string.github_git_pick_repo)
+                : selectedRepo.substring(selectedRepo.indexOf('/') + 1) + "  ▾");
+        branchButton.setText(selectedBranch == null ? "" : selectedBranch + "  ▾");
+        Menu menu = toolbar.getMenu();
+        menu.clear();
+        menu.add(0, MENU_HISTORY, 0, R.string.github_git_action_history);
+        menu.add(0, MENU_BRANCH, 0, R.string.github_git_action_branch);
+        menu.add(0, MENU_NEW, 0, R.string.github_git_action_new);
+        menu.add(0, MENU_UPLOAD, 0, R.string.github_git_action_upload);
+        menu.add(0, MENU_REFRESH, 0, R.string.github_git_action_refresh);
+        menu.add(0, MENU_DISCONNECT, 0, R.string.github_git_action_disconnect);
+    }
+
+    private void showEditor(String path, String sha, String saved, String shown) {
+        setVisibleView(editorView);
+        filePath = path;
+        fileSha = sha;
+        loadedContent = saved;
+        editor.setText(shown);
+        toolbar.setTitle(path.substring(path.lastIndexOf('/') + 1));
+        Menu menu = toolbar.getMenu();
+        menu.clear();
+        menu.add(0, MENU_COMMIT, 0, R.string.github_git_action_push)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        if (sha != null) menu.add(0, MENU_RELOAD, 0, R.string.github_git_action_pull);
+        menu.add(0, MENU_DOWNLOAD, 0, R.string.github_git_action_download);
+    }
+
+    private void setVisibleView(View shown) {
+        for (View v : new View[]{connectView, listView, editorView}) {
+            v.setVisibility(v == shown ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private boolean onMenu(MenuItem item) {
+        switch (item.getItemId()) {
+            case MENU_COMMIT -> askCommit();
+            case MENU_RELOAD -> unlessDirty(() -> loadFile(filePath));
+            case MENU_DOWNLOAD -> createDownloadFile.launch(filePath.substring(filePath.lastIndexOf('/') + 1));
+            case MENU_HISTORY -> showHistory();
+            case MENU_BRANCH -> askNewBranch();
+            case MENU_NEW -> askPath(R.string.github_git_action_new, currentPath.isEmpty() ? "" : currentPath + "/",
+                    path -> showEditor(path, null, "", ""));
+            case MENU_UPLOAD -> openLocalFile.launch(new String[]{"*/*"});
+            case MENU_REFRESH -> loadRepositories();
+            case MENU_DISCONNECT -> disconnect();
+            default -> { return false; }
+        }
+        return true;
+    }
+
+    private void goBack() {
+        if (editorView.getVisibility() == View.VISIBLE) {
+            unlessDirty(this::showList);
+        } else if (listView.getVisibility() == View.VISIBLE && !currentPath.isEmpty()) {
+            int slash = currentPath.lastIndexOf('/');
+            currentPath = slash < 0 ? "" : currentPath.substring(0, slash);
+            showList();
+            renderTree();
+        } else finish();
+    }
+
+    /** Runs the action at once, or after the user agrees to drop unsaved edits. */
+    private void unlessDirty(Runnable action) {
+        if (editor.getText().toString().equals(loadedContent)) {
+            action.run();
+            return;
+        }
+        new AlertDialog.Builder(this).setMessage(R.string.github_git_discard)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.github_git_discard_action, (d, w) -> action.run())
+                .show();
+    }
+
+    // ---------------------------------------------------------------- account
+
+    private void connect() {
+        String candidate = tokenField.getText().toString().trim();
+        if (!GitHubTokenStore.isValidTokenFormat(candidate)) {
+            showStatus(getString(R.string.github_pat_invalid));
+            return;
+        }
+        showStatus(getString(R.string.github_pat_testing));
         runIo(() -> {
-            List<GitHubGitLogic.Repository> result = api().listRepositories();
-            runOnUiThread(() -> {
-                repositories.clear();
-                repositories.addAll(result);
-                renderRepositories();
-                if (repositories.isEmpty()) showStatus(getString(R.string.github_git_no_repos));
-                else {
-                    GitHubGitLogic.Repository preferred = null;
-                    for (GitHubGitLogic.Repository r : repositories) {
-                        if (r.fullName().equals(selectedRepo)) preferred = r;
-                    }
-                    if (preferred == null) preferred = repositories.get(0);
-                    selectRepository(preferred);
+            new GitHubApi(candidate).testConnection();
+            boolean saved = new GitHubTokenStore(this).save(candidate);
+            ui(() -> {
+                if (!saved) {
+                    showStatus(getString(R.string.ai_save_failed));
+                    return;
                 }
+                tokenField.setText("");
+                showList();
+                loadRepositories();
             });
         });
     }
 
-    private void renderRepositories() {
-        if (repoRows == null) return;
-        repoRows.removeAllViews();
-        List<GitHubGitLogic.Repository> filtered =
-                GitHubGitLogic.filterRepositories(repositories, repoSearch.getText().toString());
-        for (GitHubGitLogic.Repository repo : filtered) {
-            String title = repo.fullName() + (repo.isPrivate() ? "  •  Private" : "");
-            Button row = button(title, v -> selectRepository(repo));
-            row.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-            repoRows.addView(row);
-        }
+    private void disconnect() {
+        new AlertDialog.Builder(this).setMessage(R.string.github_git_disconnect_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.github_git_action_disconnect, (d, w) -> {
+                    if (!new GitHubTokenStore(this).clear()) {
+                        showStatus(getString(R.string.github_pat_clear_failed));
+                        return;
+                    }
+                    repositories.clear();
+                    tree.clear();
+                    rows.clear();
+                    rowAdapter.clear();
+                    selectedRepo = null;
+                    selectedBranch = null;
+                    currentPath = "";
+                    showStatus("");
+                    showConnect();
+                }).show();
+    }
+
+    // ---------------------------------------------------------------- repositories and branches
+
+    private void loadRepositories() {
+        showStatus(getString(R.string.github_git_loading));
+        runIo(() -> {
+            List<GitHubGitLogic.Repository> result = api().listRepositories();
+            ui(() -> {
+                repositories.clear();
+                repositories.addAll(result);
+                if (result.isEmpty()) {
+                    showStatus(getString(R.string.github_git_no_repos));
+                    return;
+                }
+                GitHubGitLogic.Repository preferred = result.get(0);
+                for (GitHubGitLogic.Repository r : result) {
+                    if (r.fullName().equals(selectedRepo)) preferred = r;
+                }
+                selectRepository(preferred);
+            });
+        });
+    }
+
+    private void pickRepository() {
+        LinearLayout box = column();
+        EditText search = field(R.string.github_git_repo_search);
+        ListView list = new ListView(this);
+        ArrayAdapter<String> names = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<>());
+        list.setAdapter(names);
+        List<GitHubGitLogic.Repository> shown = new ArrayList<>();
+        Runnable fill = () -> {
+            shown.clear();
+            shown.addAll(GitHubGitLogic.filterRepositories(repositories, search.getText().toString()));
+            names.clear();
+            for (GitHubGitLogic.Repository r : shown) names.add(r.isPrivate() ? r.fullName() + "  🔒" : r.fullName());
+        };
+        search.addTextChangedListener(watcher(fill));
+        fill.run();
+        box.addView(search);
+        box.addView(list, new LinearLayout.LayoutParams(-1, dpPx(360)));
+        AlertDialog dialog = new AlertDialog.Builder(this).setView(box)
+                .setNegativeButton(android.R.string.cancel, null).show();
+        list.setOnItemClickListener((parent, view, position, id) -> {
+            dialog.dismiss();
+            selectRepository(shown.get(position));
+        });
     }
 
     private void selectRepository(GitHubGitLogic.Repository repo) {
+        if (!repo.fullName().equals(selectedRepo)) currentPath = "";
         selectedRepo = repo.fullName();
-        selectedBranch = repo.defaultBranch();
-        currentPath = "";
-        currentFilePath = null;
-        currentFileSha = null;
-        if (editor != null) editor.setText("");
-        if (fileTitle != null) fileTitle.setText("No file selected");
+        selectedBranch = prefs().getString("last_branch_" + selectedRepo, repo.defaultBranch());
+        prefs().edit().putString("last_repo", selectedRepo).apply();
         final String repoName = selectedRepo;
-        prefs().edit().putString("last_repo", repoName).apply();
-        showStatus("Loading branches for " + repoName + "…");
+        final String wanted = selectedBranch;
+        clearTree();
         runIo(() -> {
             List<String> branches = api().listBranches(repoName);
-            String remembered = prefs().getString("last_branch_" + repoName, repo.defaultBranch());
-            String chosen = branches.contains(remembered) ? remembered
-                    : branches.contains(repo.defaultBranch()) ? repo.defaultBranch()
-                    : branches.isEmpty() ? repo.defaultBranch() : branches.get(0);
-            runOnUiThread(() -> {
+            ui(() -> {
                 if (!repoName.equals(selectedRepo)) return;
-                selectedBranch = chosen;
-                ignoreBranchSelection = true;
-                branchSpinner.setAdapter(new ArrayAdapter<>(this,
-                        android.R.layout.simple_spinner_dropdown_item, branches));
-                int index = branches.indexOf(chosen);
-                if (index >= 0) branchSpinner.setSelection(index);
-                ignoreBranchSelection = false;
-                prefs().edit().putString("last_branch_" + repoName, selectedBranch).apply();
+                if (!branches.isEmpty() && !branches.contains(wanted)) {
+                    selectedBranch = branches.contains(repo.defaultBranch()) ? repo.defaultBranch() : branches.get(0);
+                }
+                refreshChips();
                 loadTree();
             });
         });
     }
 
-    private void loadTree() {
-        if (selectedRepo == null || selectedBranch == null) return;
+    private void pickBranch() {
+        if (selectedRepo == null) return;
         final String repoName = selectedRepo;
-        final String branchName = selectedBranch;
-        showStatus("Refreshing " + repoName + " / " + branchName + "…");
+        showStatus(getString(R.string.github_git_loading));
         runIo(() -> {
-            List<GitHubGitLogic.TreeEntry> result = api().listTree(repoName, branchName);
-            runOnUiThread(() -> {
-                if (!repoName.equals(selectedRepo) || !branchName.equals(selectedBranch)) return;
-                tree.clear();
-                tree.addAll(result);
-                renderTree();
-                showStatus(result.size() + " repository paths loaded");
+            List<String> branches = api().listBranches(repoName);
+            ui(() -> {
+                if (!repoName.equals(selectedRepo)) return;
+                showStatus("");
+                new AlertDialog.Builder(this)
+                        .setItems(branches.toArray(new String[0]), (d, w) -> switchBranch(branches.get(w)))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
             });
         });
     }
 
+    private void switchBranch(String branch) {
+        selectedBranch = branch;
+        currentPath = "";
+        prefs().edit().putString("last_branch_" + selectedRepo, branch).apply();
+        clearTree();
+        refreshChips();
+        loadTree();
+    }
+
+    /** Updates the list header without leaving an open editor. */
+    private void refreshChips() {
+        if (listView.getVisibility() == View.VISIBLE) showList();
+    }
+
+    private void clearTree() {
+        tree.clear();
+        rows.clear();
+        rowAdapter.clear();
+        refreshChips();
+    }
+
+    private void askNewBranch() {
+        if (selectedRepo == null || selectedBranch == null) return;
+        final String repoName = selectedRepo;
+        final String from = selectedBranch;
+        EditText name = field(R.string.github_git_branch_hint);
+        new AlertDialog.Builder(this).setTitle(getString(R.string.github_git_branch_from, from))
+                .setView(name)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.github_git_action_branch, (d, w) -> {
+                    String value = name.getText().toString().trim();
+                    if (!GitHubGitLogic.isValidBranchName(value)) {
+                        showStatus(getString(R.string.github_git_branch_invalid));
+                        return;
+                    }
+                    runIo(() -> {
+                        api().createBranch(repoName, value, from);
+                        ui(() -> {
+                            if (repoName.equals(selectedRepo)) switchBranch(value);
+                        });
+                    });
+                }).show();
+    }
+
+    private void showHistory() {
+        if (selectedRepo == null || selectedBranch == null) return;
+        final String repoName = selectedRepo;
+        final String branchName = selectedBranch;
+        showStatus(getString(R.string.github_git_loading));
+        runIo(() -> {
+            List<String> commits = api().listCommits(repoName, branchName);
+            ui(() -> {
+                if (!repoName.equals(selectedRepo) || !branchName.equals(selectedBranch)) return;
+                showStatus("");
+                new AlertDialog.Builder(this).setTitle(branchName)
+                        .setItems(commits.toArray(new String[0]), null)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            });
+        });
+    }
+
+    // ---------------------------------------------------------------- files
+
+    private void loadTree() {
+        loadTree("");
+    }
+
+    private void loadTree(String done) {
+        if (selectedRepo == null || selectedBranch == null) return;
+        final String repoName = selectedRepo;
+        final String branchName = selectedBranch;
+        showStatus(getString(R.string.github_git_loading));
+        runIo(() -> {
+            List<GitHubGitLogic.TreeEntry> result = api().listTree(repoName, branchName);
+            ui(() -> {
+                if (!repoName.equals(selectedRepo) || !branchName.equals(selectedBranch)) return;
+                tree.clear();
+                tree.addAll(result);
+                renderTree();
+                showStatus(done);
+            });
+        });
+    }
+
+    /** Folders first, then files, for the open folder; a filter searches everything below it. */
     private void renderTree() {
-        if (treeRows == null) return;
-        treeRows.removeAllViews();
-        if (upButton != null) upButton.setEnabled(!currentPath.isEmpty());
-        String query = pathSearch == null ? "" : pathSearch.getText().toString();
-        List<GitHubGitLogic.TreeEntry> filtered = GitHubGitLogic.filterTree(tree, currentPath, query);
-        LinkedHashMap<String, Boolean> visible = new LinkedHashMap<>();
-        for (GitHubGitLogic.TreeEntry entry : filtered) {
+        String query = filter.getText().toString();
+        Map<String, Boolean> visible = new LinkedHashMap<>();
+        for (GitHubGitLogic.TreeEntry entry : GitHubGitLogic.filterTree(tree, currentPath, query)) {
             String path = entry.path();
-            if (query.trim().isEmpty()) {
-                String relative = currentPath.isEmpty() ? path : path.substring(Math.min(path.length(), currentPath.length() + 1));
-                if (relative.isEmpty()) continue;
-                int slash = relative.indexOf('/');
-                String child = slash < 0 ? relative : relative.substring(0, slash);
-                String full = currentPath.isEmpty() ? child : currentPath + "/" + child;
-                boolean directory = slash >= 0 || entry.directory();
-                visible.put(full, directory);
-            } else {
+            if (!query.trim().isEmpty()) {
                 visible.put(path, entry.directory());
+                continue;
             }
+            if (path.equals(currentPath)) continue;
+            String relative = currentPath.isEmpty() ? path : path.substring(currentPath.length() + 1);
+            int slash = relative.indexOf('/');
+            String child = slash < 0 ? relative : relative.substring(0, slash);
+            visible.merge(currentPath.isEmpty() ? child : currentPath + "/" + child,
+                    slash >= 0 || entry.directory(), Boolean::logicalOr);
         }
-        if (visible.isEmpty()) {
-            TextView empty = new TextView(this);
-            empty.setText(R.string.github_git_no_files);
-            treeRows.addView(empty);
+        rows.clear();
+        for (Map.Entry<String, Boolean> e : visible.entrySet()) {
+            rows.add(new GitHubGitLogic.TreeEntry(e.getKey(), e.getValue()));
+        }
+        rows.sort((a, b) -> a.directory() != b.directory() ? (a.directory() ? -1 : 1)
+                : a.path().compareToIgnoreCase(b.path()));
+        rowAdapter.clear();
+        for (GitHubGitLogic.TreeEntry row : rows) {
+            String label = query.trim().isEmpty()
+                    ? row.path().substring(row.path().lastIndexOf('/') + 1) : row.path();
+            rowAdapter.add((row.directory() ? "📁  " : "📄  ") + label);
+        }
+    }
+
+    private void openRow(GitHubGitLogic.TreeEntry row) {
+        if (!row.directory()) {
+            loadFile(row.path());
             return;
         }
-        for (String path : visible.keySet()) {
-            boolean directory = visible.get(path);
-            String name = path.substring(path.lastIndexOf('/') + 1);
-            Button row = button((directory ? "📁  " : "📄  ") + name, v -> {
-                if (directory) {
-                    currentPath = path;
-                    renderTree();
-                } else {
-                    loadFile(path);
-                }
-            });
-            row.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-            treeRows.addView(row);
-        }
+        currentPath = row.path();
+        filter.setText("");
+        showList();
+        renderTree();
     }
 
     private void loadFile(String path) {
         final String repoName = selectedRepo;
         final String branchName = selectedBranch;
-        showStatus("Pulling " + path + "…");
+        showStatus(getString(R.string.github_git_loading));
         runIo(() -> {
             GitHubApi.FileContent file = api().readFile(repoName, path, branchName);
-            runOnUiThread(() -> {
+            ui(() -> {
                 if (!repoName.equals(selectedRepo) || !branchName.equals(selectedBranch)) return;
-                currentFilePath = path;
-                currentFileSha = file.sha();
-                fileTitle.setText(path);
-                editor.setText(file.content());
-                showStatus(getString(R.string.github_git_file_loaded, path));
+                if (!isEditableText(file.content())) {
+                    showStatus(getString(R.string.github_git_not_text));
+                    return;
+                }
+                showEditor(path, file.sha(), file.content(), file.content());
+                showStatus(path);
             });
         });
     }
 
-    private void pullCurrentFile() {
-        if (currentFilePath == null) {
-            showStatus("Select a repository file first.");
-            return;
-        }
-        loadFile(currentFilePath);
+    /** Binary content would be damaged by a text round trip, so it is never opened or pushed. */
+    private static boolean isEditableText(String content) {
+        return content.length() <= MAX_EDIT_CHARS
+                && content.indexOf('\u0000') < 0 && content.indexOf('\uFFFD') < 0;
     }
 
-    private void createNewFile() {
-        EditText path = input(R.string.github_git_new_path, false);
-        new AlertDialog.Builder(this).setTitle(R.string.github_git_action_new)
-                .setView(path)
+    private void askPath(int title, String initial, Consumer<String> use) {
+        EditText path = field(R.string.github_git_new_path);
+        path.setText(initial);
+        new AlertDialog.Builder(this).setTitle(title).setView(path)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton("Create", (d, w) -> {
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
                     String value = path.getText().toString().trim();
-                    if (!isSafeRepoPath(value)) {
-                        showStatus("Enter a valid repository-relative file path.");
-                        return;
-                    }
-                    currentFilePath = value;
-                    currentFileSha = null;
-                    fileTitle.setText(value + "  •  New file");
-                    editor.setText("");
-                    showStatus("New file ready. Edit it, then Push.");
+                    if (isSafeRepoPath(value)) use.accept(value);
+                    else showStatus(getString(R.string.github_git_bad_path));
                 }).show();
     }
 
@@ -332,20 +533,31 @@ public final class GitHubGitActivity extends AppCompatActivity {
         runIo(() -> {
             String content;
             try (InputStream in = getContentResolver().openInputStream(uri)) {
-                if (in == null) throw new IllegalStateException("Could not open selected file.");
-                content = new String(readFully(in), StandardCharsets.UTF_8);
+                if (in == null) throw new IOException(getString(R.string.github_git_not_text));
+                content = readText(in);
             }
             String name = displayName(uri);
-            runOnUiThread(() -> askUploadPath(name, content));
+            ui(() -> {
+                if (!isEditableText(content)) {
+                    showStatus(getString(R.string.github_git_not_text));
+                    return;
+                }
+                askPath(R.string.github_git_action_upload, currentPath.isEmpty() ? name : currentPath + "/" + name,
+                        path -> showEditor(path, null, "", content));
+            });
         });
     }
 
-    private byte[] readFully(InputStream input) throws IOException {
+    /** Stops reading just past the editor limit so a huge pick cannot exhaust memory. */
+    private String readText(InputStream input) throws IOException {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
         int count;
-        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-        return output.toByteArray();
+        while ((count = input.read(buffer)) != -1) {
+            output.write(buffer, 0, count);
+            if (output.size() > MAX_EDIT_CHARS * 3) throw new IOException(getString(R.string.github_git_not_text));
+        }
+        return new String(output.toByteArray(), StandardCharsets.UTF_8);
     }
 
     private String displayName(Uri uri) {
@@ -355,37 +567,7 @@ public final class GitHubGitActivity extends AppCompatActivity {
                 if (index >= 0) return cursor.getString(index);
             }
         } catch (Exception ignored) {}
-        String last = uri.getLastPathSegment();
-        return last == null ? "upload.txt" : last;
-    }
-
-    private void askUploadPath(String name, String content) {
-        EditText path = input(R.string.github_git_upload_path, false);
-        path.setText(name);
-        new AlertDialog.Builder(this).setTitle(R.string.github_git_action_upload)
-                .setView(path)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton("Use path", (d, w) -> {
-                    String value = path.getText().toString().trim();
-                    if (!isSafeRepoPath(value)) {
-                        showStatus("Enter a valid repository-relative file path.");
-                        return;
-                    }
-                    currentFilePath = value;
-                    currentFileSha = null;
-                    fileTitle.setText(value + "  •  New upload");
-                    editor.setText(content);
-                    showStatus("Local file loaded. Push to add it to GitHub.");
-                }).show();
-    }
-
-    private void downloadCurrentFile() {
-        if (currentFilePath == null) {
-            showStatus("Select or create a file first.");
-            return;
-        }
-        String name = currentFilePath.substring(currentFilePath.lastIndexOf('/') + 1);
-        createDownloadFile.launch(name.isEmpty() ? "download.txt" : name);
+        return "upload.txt";
     }
 
     private void onDownloadTarget(Uri uri) {
@@ -393,94 +575,81 @@ public final class GitHubGitActivity extends AppCompatActivity {
         String content = editor.getText().toString();
         runIo(() -> {
             try (OutputStream out = getContentResolver().openOutputStream(uri)) {
-                if (out == null) throw new IllegalStateException("Could not create the device file.");
+                if (out == null) throw new IOException(getString(R.string.github_git_bad_path));
                 out.write(content.getBytes(StandardCharsets.UTF_8));
             }
-            runOnUiThread(() -> showStatus("Downloaded edited content to device."));
+            ui(() -> showStatus(getString(R.string.ai_saved)));
         });
     }
 
-    private void pushCurrentFile() {
-        if (selectedRepo == null || selectedBranch == null || currentFilePath == null) {
-            showStatus("Select a repository, branch and file first.");
-            return;
-        }
-        final String repoName = selectedRepo;
-        final String branchName = selectedBranch;
-        final String path = currentFilePath;
-        final String content = editor.getText().toString();
-        final String sha = currentFileSha;
-        final String message = commitMessage.getText().toString();
-        showStatus("Pushing " + path + "…");
-        runIo(() -> {
-            try {
-                api().writeFile(repoName, path, branchName, content, sha, message);
-                GitHubApi.FileContent saved = api().readFile(repoName, path, branchName);
-                runOnUiThread(() -> {
-                    if (!repoName.equals(selectedRepo) || !branchName.equals(selectedBranch)
-                            || !path.equals(currentFilePath)) return;
-                    currentFileSha = saved.sha();
-                    showStatus(getString(R.string.github_git_push_done, path));
-                    loadTree();
-                });
-            } catch (GitHubApi.GitHubApiException e) {
-                if (GitHubGitLogic.isShaConflictStatus(e.statusCode())) {
-                    runOnUiThread(() -> {
-                        if (repoName.equals(selectedRepo) && branchName.equals(selectedBranch)
-                                && path.equals(currentFilePath)) showShaConflict(path, content);
-                    });
-                } else throw e;
-            }
-        });
-    }
+    // ---------------------------------------------------------------- commit
 
-    private void showShaConflict(String path, String localContent) {
-        new AlertDialog.Builder(this)
-                .setTitle("SHA conflict")
-                .setMessage(R.string.github_git_conflict)
+    private void askCommit() {
+        if (pushing || filePath == null) return;
+        final String path = filePath;
+        EditText message = field(R.string.github_git_commit_hint);
+        message.setText("Update " + path.substring(path.lastIndexOf('/') + 1));
+        new AlertDialog.Builder(this).setTitle(selectedRepo + " / " + selectedBranch).setView(message)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton("Reload Latest", (d, w) -> loadFile(path))
-                .setNeutralButton("Force Overwrite", (d, w) ->
-                        new AlertDialog.Builder(this)
-                                .setTitle("Confirm overwrite")
-                                .setMessage(getString(R.string.github_git_force_confirm, path))
-                                .setNegativeButton(android.R.string.cancel, null)
-                                .setPositiveButton("Overwrite", (dialog, which) -> forceOverwrite(path, localContent))
-                                .show())
+                .setPositiveButton(R.string.github_git_action_push, (d, w) ->
+                        push(path, fileSha, editor.getText().toString(), message.getText().toString()))
                 .show();
     }
 
-    private void forceOverwrite(String path, String localContent) {
+    private void push(String path, String sha, String content, String message) {
+        if (pushing) return;
+        pushing = true;
         final String repoName = selectedRepo;
         final String branchName = selectedBranch;
-        final String message = commitMessage.getText().toString();
-        showStatus("Fetching latest SHA before overwrite…");
+        showStatus(getString(R.string.github_git_loading));
         runIo(() -> {
-            GitHubApi.FileContent latest = api().readFile(repoName, path, branchName);
-            api().writeFile(repoName, path, branchName, localContent, latest.sha(), message);
-            GitHubApi.FileContent saved = api().readFile(repoName, path, branchName);
-            runOnUiThread(() -> {
-                if (!repoName.equals(selectedRepo) || !branchName.equals(selectedBranch)) return;
-                currentFilePath = path;
-                currentFileSha = saved.sha();
-                editor.setText(localContent);
-                fileTitle.setText(path);
-                showStatus(getString(R.string.github_git_push_done, path));
-                loadTree();
-            });
+            try {
+                String newSha = api().writeFile(repoName, path, branchName, content, sha, message);
+                ui(() -> {
+                    if (path.equals(filePath)) {
+                        fileSha = newSha;
+                        loadedContent = content;
+                    }
+                    loadTree(getString(R.string.github_git_push_done, path));
+                });
+            } catch (GitHubApi.GitHubApiException e) {
+                if (!GitHubGitLogic.isShaConflictStatus(e.statusCode())) throw e;
+                ui(() -> showConflict(path, content, message));
+            } finally {
+                ui(() -> pushing = false);
+            }
         });
     }
 
-    private void refresh() {
-        if (selectedRepo == null) loadRepositories();
-        else {
-            loadRepositories();
-        }
+    private void showConflict(String path, String content, String message) {
+        if (!path.equals(filePath)) return;
+        new AlertDialog.Builder(this)
+                .setMessage(R.string.github_git_conflict)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.github_git_action_pull, (d, w) -> loadFile(path))
+                .setNeutralButton(R.string.github_git_overwrite, (d, w) -> overwrite(path, content, message))
+                .show();
     }
+
+    /** Asks once more, then pushes on top of whatever SHA is latest. */
+    private void overwrite(String path, String content, String message) {
+        final String repoName = selectedRepo;
+        final String branchName = selectedBranch;
+        new AlertDialog.Builder(this)
+                .setMessage(getString(R.string.github_git_force_confirm, path))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.github_git_overwrite, (d, w) -> runIo(() -> {
+                    String latest = api().readFile(repoName, path, branchName).sha();
+                    ui(() -> push(path, latest, content, message));
+                }))
+                .show();
+    }
+
+    // ---------------------------------------------------------------- helpers
 
     private boolean isSafeRepoPath(String path) {
         if (path == null || path.isEmpty() || path.startsWith("/") || path.indexOf('\\') >= 0) return false;
-        for (String segment : path.split("/")) {
+        for (String segment : path.split("/", -1)) {
             if (segment.isEmpty() || ".".equals(segment) || "..".equals(segment)) return false;
         }
         return true;
@@ -501,13 +670,19 @@ public final class GitHubGitActivity extends AppCompatActivity {
         io.execute(() -> {
             try { task.run(); }
             catch (Exception e) {
-                runOnUiThread(() -> showStatus(String.valueOf(e.getMessage())));
+                ui(() -> showStatus(String.valueOf(e.getMessage())));
             }
         });
     }
 
+    private void ui(Runnable action) {
+        runOnUiThread(() -> {
+            if (!isFinishing() && !isDestroyed()) action.run();
+        });
+    }
+
     private void showStatus(String message) {
-        if (status != null) status.setText(message == null ? "" : message);
+        status.setText(message);
     }
 
     private android.content.SharedPreferences prefs() {
@@ -522,13 +697,11 @@ public final class GitHubGitActivity extends AppCompatActivity {
         };
     }
 
-    private EditText input(int hint, boolean password) {
+    private EditText field(int hint) {
         EditText field = new EditText(this);
-        if (hint != 0) field.setHint(hint);
+        field.setHint(hint);
         field.setSingleLine(true);
-        field.setPadding(dp(12), dp(8), dp(12), dp(8));
-        if (password) field.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        field.setPadding(dpPx(16), dpPx(10), dpPx(16), dpPx(10));
         return field;
     }
 
@@ -538,33 +711,12 @@ public final class GitHubGitActivity extends AppCompatActivity {
         return layout;
     }
 
-    private void label(LinearLayout parent, String value) {
-        TextView label = new TextView(this);
-        label.setText(value);
-        label.setTextSize(14);
-        label.setPadding(0, dp(12), 0, dp(4));
-        parent.addView(label);
-    }
-
-    private Button button(String title, View.OnClickListener click) {
-        Button button = new Button(this);
-        button.setText(title);
+    private Button flatButton(View.OnClickListener click) {
+        Button button = new Button(this, null, android.R.attr.borderlessButtonStyle);
         button.setAllCaps(false);
-        button.setMinHeight(dp(44));
+        button.setSingleLine(true);
         button.setOnClickListener(click);
         return button;
-    }
-
-    private void actionRow(LinearLayout parent, Button first, Button second) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.addView(first, new LinearLayout.LayoutParams(0, -2, 1));
-        row.addView(second, new LinearLayout.LayoutParams(0, -2, 1));
-        parent.addView(row);
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     @Override protected void onDestroy() {

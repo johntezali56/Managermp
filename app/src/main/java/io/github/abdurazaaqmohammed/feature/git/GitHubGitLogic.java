@@ -38,6 +38,25 @@ public final class GitHubGitLogic {
         return statusCode == 409;
     }
 
+    /** Short SHA, first line of the message, then author and day. */
+    public static String commitLine(String sha, String message, String author, String date) {
+        String shortSha = sha.length() > 7 ? sha.substring(0, 7) : sha;
+        int newline = message.indexOf('\n');
+        String title = newline < 0 ? message : message.substring(0, newline);
+        String day = date.length() > 10 ? date.substring(0, 10) : date;
+        return shortSha + "  " + title.trim() + "\n" + author + "  " + day;
+    }
+
+    /** The common git ref-name rules; GitHub rejects anything rarer with its own message. */
+    public static boolean isValidBranchName(String name) {
+        if (name == null || name.isEmpty() || name.startsWith("-") || name.endsWith(".")) return false;
+        if (name.contains("..") || name.contains("@{") || name.matches(".*[\\s~^:?*\\[\\\\].*")) return false;
+        for (String part : name.split("/", -1)) {
+            if (part.isEmpty() || part.startsWith(".") || part.endsWith(".lock")) return false;
+        }
+        return true;
+    }
+
     private static String normalize(String value) {
         return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
     }

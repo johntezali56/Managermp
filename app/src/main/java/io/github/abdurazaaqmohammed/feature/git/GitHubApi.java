@@ -78,6 +78,35 @@ public final class GitHubApi {
         return result;
     }
 
+    /** Latest commits on a branch, newest first, one line each. */
+    public List<String> listCommits(String repo, String branch) throws IOException {
+        JSONArray array = requestArray("GET", repoPath(repo) + "/commits?per_page=30&sha=" + segment(branch), null);
+        List<String> result = new ArrayList<>();
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject item = array.optJSONObject(i);
+            JSONObject commit = item == null ? null : item.optJSONObject("commit");
+            if (commit == null) continue;
+            JSONObject author = commit.optJSONObject("author");
+            result.add(GitHubGitLogic.commitLine(item.optString("sha"), commit.optString("message"),
+                    author == null ? "" : author.optString("name"),
+                    author == null ? "" : author.optString("date")));
+        }
+        return result;
+    }
+
+    /** Creates a branch that starts at the head of an existing one. */
+    public void createBranch(String repo, String name, String from) throws IOException {
+        JSONObject head = request("GET", repoPath(repo) + "/commits/" + segment(from), null);
+        JSONObject body = new JSONObject();
+        try {
+            body.put("ref", "refs/heads/" + name);
+            body.put("sha", head.getString("sha"));
+        } catch (JSONException e) {
+            throw new IOException("Could not resolve the source branch.", e);
+        }
+        request("POST", repoPath(repo) + "/git/refs", body);
+    }
+
     public FileContent readFile(String repo, String path, String branch) throws IOException {
         JSONObject response = request("GET", repoPath(repo) + "/contents/" + pathPath(path) + "?ref=" + segment(branch), null);
         String encoded = response.optString("content", "").replace("\n", "").replace("\r", "");
@@ -91,7 +120,7 @@ public final class GitHubApi {
         return new FileContent(new String(decoded, StandardCharsets.UTF_8), response.optString("sha"));
     }
 
-    public void writeFile(String repo, String path, String branch, String content, String sha, String message) throws IOException {
+    public String writeFile(String repo, String path, String branch, String content, String sha, String message) throws IOException {
         JSONObject body = new JSONObject();
         try {
             body.put("message", message == null || message.trim().isEmpty() ? "Update " + path : message.trim());
@@ -101,7 +130,9 @@ public final class GitHubApi {
         } catch (JSONException e) {
             throw new IOException("Could not prepare GitHub commit request.", e);
         }
-        request("PUT", repoPath(repo) + "/contents/" + pathPath(path), body);
+        JSONObject saved = request("PUT", repoPath(repo) + "/contents/" + pathPath(path), body)
+                .optJSONObject("content");
+        return saved == null ? null : saved.optString("sha");
     }
 
     private JSONObject request(String method, String path, JSONObject body) throws IOException {

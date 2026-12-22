@@ -54,4 +54,16 @@ public class GitHubGitLogicTest {
         assertFalse(GitHubGitLogic.isShaConflictStatus(401));
         assertFalse(GitHubGitLogic.isShaConflictStatus(422));
     }
+
+    @Test public void commitLineShowsShortShaTitleAuthorAndDay() {
+        assertEquals("abcdef1  Fix bug\nAli  2026-12-22",
+                GitHubGitLogic.commitLine("abcdef1234", "Fix bug\n\nbody", "Ali", "2026-12-22T05:00:00Z"));
+    }
+
+    @Test public void branchNamesFollowGitRules() {
+        assertTrue(GitHubGitLogic.isValidBranchName("feature/git-history"));
+        for (String bad : new String[]{"", "-x", "a b", "a..b", "a/", "/a", "a.lock", ".a", "a\\b", "a[1", "a~1"}) {
+            assertFalse(bad, GitHubGitLogic.isValidBranchName(bad));
+        }
+    }
 }
