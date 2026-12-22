@@ -101,3 +101,10 @@ Ledger initialization:
 - android.yml run: #222 / 50995449017 — completed / success.
 - Untested on a device.
 - Next unlocked action: see docs/HANDOFF_LOG.md, "Next: AI inside DARKNET".
+
+
+### Step #216 — PASSED (Git side menu, Actions, releases/artifacts download)
+- Commit SHA: 6ff3f0c
+- android.yml run: #223 / 51042125995 — completed / success.
+- Untested on a device and against the live API.
+- Next unlocked action: rest of the user spec (see docs/HANDOFF_LOG.md), then AI inside DARKNET.
