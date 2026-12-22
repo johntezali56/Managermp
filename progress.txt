@@ -124,3 +124,10 @@ Ledger initialization:
 - android.yml run: #226 / 51049603250 — success on attempt 2 (attempt 1: LanTransferServerTest BindException, flaky, unrelated).
 - Untested on a device and against the live API.
 - Next unlocked action: Actions secrets, then AI inside DARKNET.
+
+### Step #220 — PASSED (AI chat, ask about lines)
+- Commit SHA: 0b00d4f
+- android.yml run: #228 / 51057311059 — completed / success.
+- Untested on a device and against a live provider.
+- Open report: user saw "invalid stored block lengths" extracting an entry from a downloaded artifact; not reproduced.
+- New user doc docs/DARKNET-DEOBFUSCATOR-HANDOFF.md (1f91951): not started.
