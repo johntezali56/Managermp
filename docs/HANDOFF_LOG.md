@@ -95,3 +95,7 @@ Open question for the user: which provider should the smali helper use first?
 
 ## 2026-12-22 — Repositories: create, fork, starred, breadcrumbs, size and SHA (step #217)
 - From the user's spec. Still to do: gists, issues and pull requests, Actions secrets, repo visibility.
+
+## 2026-12-22 — Issues and pull requests (step #218)
+- #217 passed as run #224. Added open issues/PRs, thread view, comment, merge with confirmation.
+- Still to do from the spec: gists, Actions secrets (needs a sealed-box library), repo visibility toggle.

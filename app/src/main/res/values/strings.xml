@@ -3949,6 +3949,13 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="github_git_repo_invalid">That repository name is not valid</string>
     <string name="github_git_fork_hint">owner/repo or a GitHub link</string>
     <string name="github_git_fork_started">Fork requested. Refresh in a moment.</string>
+    <string name="github_git_issues">Issues and pull requests</string>
+    <string name="github_git_no_issues">No open issues or pull requests</string>
+    <string name="github_git_comment">Comment</string>
+    <string name="github_git_comment_hint">Write a comment</string>
+    <string name="github_git_merge">Merge</string>
+    <string name="github_git_merge_confirm">Merge this pull request?\n%1$s</string>
+    <string name="github_git_merged">Pull request merged</string>
     <string name="ai_settings_title">AI settings</string>
     <string name="ai_account_id">Account ID</string>
     <string name="ai_api_key">API key</string>

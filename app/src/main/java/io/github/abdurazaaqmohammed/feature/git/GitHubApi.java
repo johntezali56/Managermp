@@ -149,6 +149,48 @@ public final class GitHubApi {
         return connection.getInputStream();
     }
 
+    /** GitHub lists pull requests among issues; asset marks them and id is the number. */
+    public List<Item> listIssues(String repo) throws IOException {
+        JSONArray array = requestArray("GET", repoPath(repo) + "/issues?state=open&per_page=50", null);
+        List<Item> result = new ArrayList<>();
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject issue = array.optJSONObject(i);
+            if (issue == null) continue;
+            boolean pull = issue.has("pull_request");
+            result.add(new Item(issue.optLong("number"), (pull ? "PR #" : "Issue #") + issue.optLong("number")
+                    + "  " + issue.optString("title"), "", pull));
+        }
+        return result;
+    }
+
+    public String issueThread(String repo, long number) throws IOException {
+        StringBuilder out = new StringBuilder(entry(request("GET", repoPath(repo) + "/issues/" + number, null)));
+        JSONArray comments = requestArray("GET", repoPath(repo) + "/issues/" + number + "/comments?per_page=50", null);
+        for (int i = 0; i < comments.length(); i++) {
+            JSONObject comment = comments.optJSONObject(i);
+            if (comment != null) out.append("\n\n———\n").append(entry(comment));
+        }
+        return out.toString();
+    }
+
+    private static String entry(JSONObject item) {
+        JSONObject user = item.optJSONObject("user");
+        String body = item.isNull("body") ? "" : item.optString("body");
+        return (user == null ? "" : user.optString("login")) + ":\n" + body;
+    }
+
+    public void comment(String repo, long number, String body) throws IOException {
+        try {
+            request("POST", repoPath(repo) + "/issues/" + number + "/comments", new JSONObject().put("body", body));
+        } catch (JSONException e) {
+            throw new IOException("Could not build the request.", e);
+        }
+    }
+
+    public void merge(String repo, long number) throws IOException {
+        request("PUT", repoPath(repo) + "/pulls/" + number + "/merge", new JSONObject());
+    }
+
     private JSONArray list(String path, String key) throws IOException {
         JSONArray array = request("GET", path, null).optJSONArray(key);
         return array == null ? new JSONArray() : array;
