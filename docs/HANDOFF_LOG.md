@@ -73,3 +73,7 @@ Entries written by whichever assistant continued the work. Format is in HANDOFF.
 - Upload takes several phone files of any type and makes one commit through the Git Data API on the branch head; the ref is never forced and is rebuilt if someone pushed in between. Limit 100 files, 20 MB. Replacing existing files asks first.
 - Untested on a device and against the live API.
 - Next: long-press "Push to GitHub" in the file manager; upload a whole folder.
+
+## 2026-12-22 — Git editor uses the app's code editor (step #215)
+- After the user's device screenshot: replaced the plain text box with sora CodeEditor (line numbers, syntax colours, word wrap on by default, undo/redo). Commit is now a filled button.
+- Untested on a device.

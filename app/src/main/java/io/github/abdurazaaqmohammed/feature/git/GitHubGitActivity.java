@@ -26,6 +26,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -42,6 +43,7 @@ import java.util.function.Consumer;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
+import io.github.rosemoe.sora.widget.CodeEditor;
 
 /**
  * Minimal GitHub client: a file list, a full-screen editor, and everything else in the menu.
@@ -49,7 +51,8 @@ import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
  */
 public final class GitHubGitActivity extends BaseActivity {
     private static final int MENU_COMMIT = 1, MENU_RELOAD = 2, MENU_DOWNLOAD = 3, MENU_HISTORY = 4,
-            MENU_BRANCH = 5, MENU_NEW = 6, MENU_UPLOAD = 7, MENU_REFRESH = 8, MENU_DISCONNECT = 9;
+            MENU_BRANCH = 5, MENU_NEW = 6, MENU_UPLOAD = 7, MENU_REFRESH = 8, MENU_DISCONNECT = 9,
+            MENU_UNDO = 10, MENU_REDO = 11, MENU_WRAP = 12;
     private static final int MAX_UPLOAD_BYTES = 20 * 1024 * 1024, MAX_UPLOAD_FILES = 100;
     private static final int MAX_EDIT_CHARS = 500_000;
 
@@ -61,7 +64,8 @@ public final class GitHubGitActivity extends BaseActivity {
     private MaterialToolbar toolbar;
     private LinearLayout connectView, listView, editorView, actions;
     private Button repoButton, branchButton;
-    private EditText tokenField, filter, editor;
+    private EditText tokenField, filter;
+    private CodeEditor editor;
     private ArrayAdapter<String> rowAdapter;
     private TextView status;
 
@@ -132,15 +136,11 @@ public final class GitHubGitActivity extends BaseActivity {
         root.addView(listView, new LinearLayout.LayoutParams(-1, 0, 1));
 
         editorView = column();
-        editor = new EditText(this);
-        editor.setTypeface(Typeface.MONOSPACE);
+        editor = new CodeEditor(this);
+        editor.setTypefaceText(Typeface.MONOSPACE);
+        editor.setTypefaceLineNumber(Typeface.MONOSPACE);
         editor.setTextSize(13);
-        editor.setGravity(Gravity.TOP | Gravity.START);
-        editor.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        editor.setHorizontallyScrolling(true);
-        editor.setBackground(null);
-        editor.setPadding(dpPx(12), dpPx(8), dpPx(12), dpPx(8));
+        editor.setWordwrap(prefs().getBoolean("word_wrap", true));
         editorView.addView(editor, new LinearLayout.LayoutParams(-1, -1));
         root.addView(editorView, new LinearLayout.LayoutParams(-1, 0, 1));
 
@@ -192,18 +192,29 @@ public final class GitHubGitActivity extends BaseActivity {
         toolbar.setTitle(path.substring(path.lastIndexOf('/') + 1));
         Menu menu = toolbar.getMenu();
         menu.clear();
+        menu.add(0, MENU_UNDO, 0, R.string.undo);
+        menu.add(0, MENU_REDO, 0, R.string.redo);
+        menu.add(0, MENU_WRAP, 0, R.string.word_wrap);
         actions.removeAllViews();
-        addAction(R.string.github_git_action_push, MENU_COMMIT);
         if (sha != null) addAction(R.string.github_git_action_pull, MENU_RELOAD);
         addAction(R.string.github_git_action_download, MENU_DOWNLOAD);
+        addAction(R.string.github_git_action_push, MENU_COMMIT);
+        GitEditorSyntax.apply(editor, path);
     }
 
     private void addAction(int label, int action) {
-        Button button = flatButton(v -> onAction(action));
+        // Commit is the one filled button; everything else is outlined.
+        MaterialButton button = action == MENU_COMMIT ? new MaterialButton(this)
+                : new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
         button.setText(label);
-        button.setSingleLine(false);
+        button.setAllCaps(false);
         button.setTextSize(13);
-        actions.addView(button, new LinearLayout.LayoutParams(0, -2, 1));
+        button.setPadding(dpPx(4), 0, dpPx(4), 0);
+        button.setOnClickListener(v -> onAction(action));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -2, 1);
+        params.setMarginStart(dpPx(3));
+        params.setMarginEnd(dpPx(3));
+        actions.addView(button, params);
     }
 
     private void setVisibleView(View shown) {
@@ -215,6 +226,13 @@ public final class GitHubGitActivity extends BaseActivity {
     private boolean onAction(int action) {
         switch (action) {
             case MENU_COMMIT -> askCommit();
+            case MENU_UNDO -> editor.undo();
+            case MENU_REDO -> editor.redo();
+            case MENU_WRAP -> {
+                boolean wrap = !editor.isWordwrap();
+                editor.setWordwrap(wrap);
+                prefs().edit().putBoolean("word_wrap", wrap).apply();
+            }
             case MENU_RELOAD -> unlessDirty(() -> loadFile(filePath));
             case MENU_DOWNLOAD -> createDownloadFile.launch(filePath.substring(filePath.lastIndexOf('/') + 1));
             case MENU_HISTORY -> showHistory();
@@ -521,7 +539,7 @@ public final class GitHubGitActivity extends BaseActivity {
                     return;
                 }
                 showEditor(path, file.sha(), file.content(), file.content());
-                showStatus(path);
+                showStatus("");
             });
         });
     }
@@ -802,6 +820,7 @@ public final class GitHubGitActivity extends BaseActivity {
 
     @Override protected void onDestroy() {
         io.shutdownNow();
+        editor.release();
         super.onDestroy();
     }
 }

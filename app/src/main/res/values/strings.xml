@@ -3907,7 +3907,7 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="github_git_action_pull">Reload latest</string>
     <string name="github_git_action_new">New file</string>
     <string name="github_git_action_upload">Upload</string>
-    <string name="github_git_action_download">Download to device</string>
+    <string name="github_git_action_download">Download</string>
     <string name="github_git_action_push">Commit</string>
     <string name="github_git_action_history">History</string>
     <string name="github_git_action_branch">Create branch</string>
