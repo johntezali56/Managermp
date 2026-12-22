@@ -1,6 +1,7 @@
 package io.github.abdurazaaqmohammed.feature.git;
 
 import android.os.Environment;
+import android.view.View;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -16,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -87,7 +89,7 @@ final class GitHubBuilds {
                 .setNeutralButton("Cancel run", (d, w) -> cancelRun(repo, selected.id(), output))
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
-        Monitor monitor = new Monitor(repo, selected.id(), output, dialog);
+        Monitor monitor = new Monitor(repo, selected.id(), output, scroll, dialog);
         dialog.setOnDismissListener(d -> monitor.stop());
         dialog.setOnShowListener(d -> monitor.refresh());
         dialog.show();
@@ -97,49 +99,66 @@ final class GitHubBuilds {
         final String repo;
         final long runId;
         final TextView output;
+        final ScrollView scroll;
         final AlertDialog dialog;
         volatile boolean stopped;
         volatile boolean inFlight;
         ScheduledFuture<?> next;
 
-        Monitor(String repo, long runId, TextView output, AlertDialog dialog) {
+        Monitor(String repo, long runId, TextView output, ScrollView scroll, AlertDialog dialog) {
             this.repo = repo;
             this.runId = runId;
             this.output = output;
+            this.scroll = scroll;
             this.dialog = dialog;
         }
 
         void refresh() {
             if (stopped || closed || inFlight || !dialog.isShowing()) return;
             inFlight = true;
-            host.io(() -> {
-                try {
-                    GitHubApi.Run run = host.api().getRun(repo, runId);
-                    String steps = host.api().runSteps(repo, runId);
-                    String summary = "Run #" + run.id()
-                            + "\nStatus: " + run.status()
-                            + (run.conclusion().isEmpty() ? "" : " (" + run.conclusion() + ")")
-                            + "\nBranch: " + run.branch()
-                            + "\nUpdated: " + run.updatedAt()
-                            + (run.htmlUrl().isEmpty() ? "" : "\n" + run.htmlUrl())
-                            + "\n\n" + steps;
-                    host.ui(() -> {
-                        if (stopped || !dialog.isShowing()) return;
-                        output.setText(summary);
-                        if ("completed".equals(run.status())) stop();
-                    });
-                } catch (Exception e) {
-                    host.ui(() -> {
-                        if (!stopped && dialog.isShowing())
-                            output.setText("Unable to refresh run #" + runId + "\n" + e.getMessage());
-                    });
-                } finally {
-                    inFlight = false;
-                    if (!stopped && !closed) {
-                        next = monitorTimer.schedule(this::refresh, MONITOR_INTERVAL_SECONDS, TimeUnit.SECONDS);
+            try {
+                host.io(() -> {
+                    try {
+                        GitHubApi.Run run = host.api().getRun(repo, runId);
+                        String steps = host.api().runSteps(repo, runId);
+                        String summary = "Run #" + run.id()
+                                + "\nStatus: " + run.status()
+                                + (run.conclusion().isEmpty() ? "" : " (" + run.conclusion() + ")")
+                                + "\nBranch: " + run.branch()
+                                + "\nUpdated: " + run.updatedAt()
+                                + (run.htmlUrl().isEmpty() ? "" : "\n" + run.htmlUrl())
+                                + "\n\n" + steps;
+                        host.ui(() -> {
+                            if (stopped || !dialog.isShowing()) return;
+                            output.setText(summary);
+                            scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
+                            if ("completed".equals(run.status())) stop();
+                        });
+                    } catch (Exception e) {
+                        host.ui(() -> {
+                            if (!stopped && dialog.isShowing()) {
+                                output.setText("Unable to refresh run #" + runId + "\n" + e.getMessage());
+                                scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
+                            }
+                        });
+                    } finally {
+                        inFlight = false;
+                        scheduleNext();
                     }
-                }
-            });
+                });
+            } catch (RejectedExecutionException e) {
+                inFlight = false;
+                stop();
+            }
+        }
+
+        private void scheduleNext() {
+            if (stopped || closed) return;
+            try {
+                next = monitorTimer.schedule(this::refresh, MONITOR_INTERVAL_SECONDS, TimeUnit.SECONDS);
+            } catch (RejectedExecutionException ignored) {
+                stop();
+            }
         }
 
         void stop() {
