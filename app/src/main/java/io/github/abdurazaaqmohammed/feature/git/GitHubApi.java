@@ -30,6 +30,28 @@ public final class GitHubApi {
 
     public record FileContent(String content, String sha) {}
 
+    /** Current state of a GitHub Actions workflow run. */
+    public record Run(long id, String status, String conclusion, String title,
+                      String branch, String htmlUrl, String updatedAt) {
+        public boolean completed() { return "completed".equals(status); }
+    }
+
+    /** Fetch the latest server-side state for one workflow run. */
+    public Run getRun(String repo, long runId) throws IOException {
+        JSONObject run = request("GET", repoPath(repo) + "/actions/runs/" + runId, null);
+        return new Run(run.optLong("id", runId),
+                run.optString("status"), run.optString("conclusion"),
+                run.optString("display_title", run.optString("name")),
+                run.optString("head_branch"), run.optString("html_url"),
+                run.optString("updated_at"));
+    }
+
+    /** Request cancellation of an in-progress workflow run. */
+    public void cancelRun(String repo, long runId) throws IOException {
+        request("POST", repoPath(repo) + "/actions/runs/" + runId + "/cancel", new JSONObject());
+    }
+
+
     /** A run, workflow or downloadable file. For downloads, asset tells release files from artifacts. */
     public record Item(long id, String label, String fileName, boolean asset) {}
 
