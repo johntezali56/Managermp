@@ -16,6 +16,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Small synchronous GitHub REST client. Call it only from a worker thread. */
 public final class GitHubApi {
@@ -133,6 +134,44 @@ public final class GitHubApi {
         JSONObject saved = request("PUT", repoPath(repo) + "/contents/" + pathPath(path), body)
                 .optJSONObject("content");
         return saved == null ? null : saved.optString("sha");
+    }
+
+    /**
+     * Commits several files at once on top of the branch head. The ref is never forced; if someone
+     * else pushed in between, the commit is rebuilt on the new head.
+     */
+    public void commitFiles(String repo, String branch, Map<String, byte[]> files, String message) throws IOException {
+        try {
+            JSONArray entries = new JSONArray();
+            for (Map.Entry<String, byte[]> file : files.entrySet()) {
+                JSONObject blob = request("POST", repoPath(repo) + "/git/blobs", new JSONObject()
+                        .put("content", Base64.encodeToString(file.getValue(), Base64.NO_WRAP))
+                        .put("encoding", "base64"));
+                entries.put(new JSONObject().put("path", file.getKey())
+                        .put("mode", GitHubGitLogic.fileMode(file.getKey()))
+                        .put("type", "blob").put("sha", blob.getString("sha")));
+            }
+            for (int attempt = 1; ; attempt++) {
+                String head = request("GET", repoPath(repo) + "/git/ref/heads/" + pathPath(branch), null)
+                        .getJSONObject("object").getString("sha");
+                String baseTree = request("GET", repoPath(repo) + "/git/commits/" + segment(head), null)
+                        .getJSONObject("tree").getString("sha");
+                String tree = request("POST", repoPath(repo) + "/git/trees",
+                        new JSONObject().put("base_tree", baseTree).put("tree", entries)).getString("sha");
+                String commit = request("POST", repoPath(repo) + "/git/commits", new JSONObject()
+                        .put("message", message).put("tree", tree)
+                        .put("parents", new JSONArray().put(head))).getString("sha");
+                try {
+                    request("PATCH", repoPath(repo) + "/git/refs/heads/" + pathPath(branch),
+                            new JSONObject().put("sha", commit).put("force", false));
+                    return;
+                } catch (GitHubApiException e) {
+                    if (e.statusCode() != 422 || attempt == 3) throw e;
+                }
+            }
+        } catch (JSONException e) {
+            throw new IOException("Unexpected GitHub response while committing.", e);
+        }
     }
 
     private JSONObject request(String method, String path, JSONObject body) throws IOException {

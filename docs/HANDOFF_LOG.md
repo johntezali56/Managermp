@@ -67,3 +67,9 @@ Entries written by whichever assistant continued the work. Format is in HANDOFF.
 - Added commit History and Create branch. Now extends BaseActivity, which fixes the title overlapping the status bar.
 - Binary and very large files are refused so a text round trip cannot damage them.
 - Untested on a device until the user tries the CI APK.
+
+## 2026-12-22 — Git buttons and multi-file upload (step #214)
+- Button bar: Upload, New file, History, Create branch (file view: Commit, Reload, Download).
+- Upload takes several phone files of any type and makes one commit through the Git Data API on the branch head; the ref is never forced and is rebuilt if someone pushed in between. Limit 100 files, 20 MB. Replacing existing files asks first.
+- Untested on a device and against the live API.
+- Next: long-press "Push to GitHub" in the file manager; upload a whole folder.

@@ -60,6 +60,12 @@ public class GitHubGitLogicTest {
                 GitHubGitLogic.commitLine("abcdef1234", "Fix bug\n\nbody", "Ali", "2026-12-22T05:00:00Z"));
     }
 
+    @Test public void scriptsStayExecutable() {
+        assertEquals("100755", GitHubGitLogic.fileMode("gradlew"));
+        assertEquals("100755", GitHubGitLogic.fileMode("tools/build.sh"));
+        assertEquals("100644", GitHubGitLogic.fileMode("src/Main.java"));
+    }
+
     @Test public void branchNamesFollowGitRules() {
         assertTrue(GitHubGitLogic.isValidBranchName("feature/git-history"));
         for (String bad : new String[]{"", "-x", "a b", "a..b", "a/", "/a", "a.lock", ".a", "a\\b", "a[1", "a~1"}) {

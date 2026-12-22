@@ -57,6 +57,12 @@ public final class GitHubGitLogic {
         return true;
     }
 
+    /** Scripts keep their executable bit so a re-uploaded gradlew still runs in CI. */
+    public static String fileMode(String path) {
+        String name = path.substring(path.lastIndexOf('/') + 1);
+        return name.equals("gradlew") || name.endsWith(".sh") ? "100755" : "100644";
+    }
+
     private static String normalize(String value) {
         return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
     }

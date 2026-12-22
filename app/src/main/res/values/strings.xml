@@ -3906,7 +3906,7 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="github_git_action_refresh">Refresh</string>
     <string name="github_git_action_pull">Reload latest</string>
     <string name="github_git_action_new">New file</string>
-    <string name="github_git_action_upload">Upload local file</string>
+    <string name="github_git_action_upload">Upload</string>
     <string name="github_git_action_download">Download to device</string>
     <string name="github_git_action_push">Commit</string>
     <string name="github_git_action_history">History</string>
@@ -3925,6 +3925,11 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="github_git_not_text">Only text files up to 500,000 characters can be opened</string>
     <string name="github_git_bad_path">Enter a valid file path</string>
     <string name="github_git_overwrite">Force overwrite</string>
+    <string name="github_git_reading">Reading phone files…</string>
+    <string name="github_git_too_large">Upload limit is 100 files and 20 MB per commit</string>
+    <string name="github_git_same_name">Two picked files are both named %1$s</string>
+    <string name="github_git_folder_hint">Folder in the repository (empty for the top)</string>
+    <string name="github_git_replace_confirm">%1$d file(s) already exist and will be replaced. Continue?</string>
     <string name="ai_settings_title">AI settings</string>
     <string name="ai_account_id">Account ID</string>
     <string name="ai_api_key">API key</string>

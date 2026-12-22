@@ -17,6 +17,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -49,6 +50,7 @@ import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 public final class GitHubGitActivity extends BaseActivity {
     private static final int MENU_COMMIT = 1, MENU_RELOAD = 2, MENU_DOWNLOAD = 3, MENU_HISTORY = 4,
             MENU_BRANCH = 5, MENU_NEW = 6, MENU_UPLOAD = 7, MENU_REFRESH = 8, MENU_DISCONNECT = 9;
+    private static final int MAX_UPLOAD_BYTES = 20 * 1024 * 1024, MAX_UPLOAD_FILES = 100;
     private static final int MAX_EDIT_CHARS = 500_000;
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -57,7 +59,7 @@ public final class GitHubGitActivity extends BaseActivity {
     private final List<GitHubGitLogic.TreeEntry> rows = new ArrayList<>();
 
     private MaterialToolbar toolbar;
-    private LinearLayout connectView, listView, editorView;
+    private LinearLayout connectView, listView, editorView, actions;
     private Button repoButton, branchButton;
     private EditText tokenField, filter, editor;
     private ArrayAdapter<String> rowAdapter;
@@ -66,12 +68,12 @@ public final class GitHubGitActivity extends BaseActivity {
     private String selectedRepo, selectedBranch, currentPath = "";
     private String filePath, fileSha, loadedContent = "";
     private boolean pushing;
-    private ActivityResultLauncher<String[]> openLocalFile;
+    private ActivityResultLauncher<String[]> openLocalFiles;
     private ActivityResultLauncher<String> createDownloadFile;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        openLocalFile = registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::openLocalFilePicked);
+        openLocalFiles = registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(), this::onFilesPicked);
         createDownloadFile = registerForActivityResult(new ActivityResultContracts.CreateDocument("text/plain"), this::onDownloadTarget);
         buildScreen();
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -92,7 +94,7 @@ public final class GitHubGitActivity extends BaseActivity {
         toolbar = new MaterialToolbar(this);
         toolbar.setNavigationIcon(R.drawable.ic_back);
         toolbar.setNavigationOnClickListener(v -> goBack());
-        toolbar.setOnMenuItemClickListener(this::onMenu);
+        toolbar.setOnMenuItemClickListener(item -> onAction(item.getItemId()));
         root.addView(toolbar, new LinearLayout.LayoutParams(-1, -2));
 
         connectView = column();
@@ -142,6 +144,10 @@ public final class GitHubGitActivity extends BaseActivity {
         editorView.addView(editor, new LinearLayout.LayoutParams(-1, -1));
         root.addView(editorView, new LinearLayout.LayoutParams(-1, 0, 1));
 
+        actions = new LinearLayout(this);
+        actions.setPadding(dpPx(4), 0, dpPx(4), 0);
+        root.addView(actions);
+
         status = new TextView(this);
         status.setTextSize(12);
         status.setPadding(dpPx(16), dpPx(4), dpPx(16), dpPx(4));
@@ -153,6 +159,7 @@ public final class GitHubGitActivity extends BaseActivity {
         setVisibleView(connectView);
         toolbar.setTitle(R.string.github_git_title);
         toolbar.getMenu().clear();
+        actions.removeAllViews();
     }
 
     private void showList() {
@@ -167,12 +174,13 @@ public final class GitHubGitActivity extends BaseActivity {
         branchButton.setText(selectedBranch == null ? "" : selectedBranch + "  ▾");
         Menu menu = toolbar.getMenu();
         menu.clear();
-        menu.add(0, MENU_HISTORY, 0, R.string.github_git_action_history);
-        menu.add(0, MENU_BRANCH, 0, R.string.github_git_action_branch);
-        menu.add(0, MENU_NEW, 0, R.string.github_git_action_new);
-        menu.add(0, MENU_UPLOAD, 0, R.string.github_git_action_upload);
         menu.add(0, MENU_REFRESH, 0, R.string.github_git_action_refresh);
         menu.add(0, MENU_DISCONNECT, 0, R.string.github_git_action_disconnect);
+        actions.removeAllViews();
+        addAction(R.string.github_git_action_upload, MENU_UPLOAD);
+        addAction(R.string.github_git_action_new, MENU_NEW);
+        addAction(R.string.github_git_action_history, MENU_HISTORY);
+        addAction(R.string.github_git_action_branch, MENU_BRANCH);
     }
 
     private void showEditor(String path, String sha, String saved, String shown) {
@@ -184,10 +192,18 @@ public final class GitHubGitActivity extends BaseActivity {
         toolbar.setTitle(path.substring(path.lastIndexOf('/') + 1));
         Menu menu = toolbar.getMenu();
         menu.clear();
-        menu.add(0, MENU_COMMIT, 0, R.string.github_git_action_push)
-                .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
-        if (sha != null) menu.add(0, MENU_RELOAD, 0, R.string.github_git_action_pull);
-        menu.add(0, MENU_DOWNLOAD, 0, R.string.github_git_action_download);
+        actions.removeAllViews();
+        addAction(R.string.github_git_action_push, MENU_COMMIT);
+        if (sha != null) addAction(R.string.github_git_action_pull, MENU_RELOAD);
+        addAction(R.string.github_git_action_download, MENU_DOWNLOAD);
+    }
+
+    private void addAction(int label, int action) {
+        Button button = flatButton(v -> onAction(action));
+        button.setText(label);
+        button.setSingleLine(false);
+        button.setTextSize(13);
+        actions.addView(button, new LinearLayout.LayoutParams(0, -2, 1));
     }
 
     private void setVisibleView(View shown) {
@@ -196,8 +212,8 @@ public final class GitHubGitActivity extends BaseActivity {
         }
     }
 
-    private boolean onMenu(MenuItem item) {
-        switch (item.getItemId()) {
+    private boolean onAction(int action) {
+        switch (action) {
             case MENU_COMMIT -> askCommit();
             case MENU_RELOAD -> unlessDirty(() -> loadFile(filePath));
             case MENU_DOWNLOAD -> createDownloadFile.launch(filePath.substring(filePath.lastIndexOf('/') + 1));
@@ -205,7 +221,7 @@ public final class GitHubGitActivity extends BaseActivity {
             case MENU_BRANCH -> askNewBranch();
             case MENU_NEW -> askPath(R.string.github_git_action_new, currentPath.isEmpty() ? "" : currentPath + "/",
                     path -> showEditor(path, null, "", ""));
-            case MENU_UPLOAD -> openLocalFile.launch(new String[]{"*/*"});
+            case MENU_UPLOAD -> openLocalFiles.launch(new String[]{"*/*"});
             case MENU_REFRESH -> loadRepositories();
             case MENU_DISCONNECT -> disconnect();
             default -> { return false; }
@@ -528,36 +544,101 @@ public final class GitHubGitActivity extends BaseActivity {
                 }).show();
     }
 
-    private void openLocalFilePicked(Uri uri) {
-        if (uri == null) return;
+    /** Reads the picked phone files, any type, then asks where to put them. */
+    private void onFilesPicked(List<Uri> uris) {
+        if (uris == null || uris.isEmpty() || selectedRepo == null) return;
+        showStatus(getString(R.string.github_git_reading));
         runIo(() -> {
-            String content;
-            try (InputStream in = getContentResolver().openInputStream(uri)) {
-                if (in == null) throw new IOException(getString(R.string.github_git_not_text));
-                content = readText(in);
-            }
-            String name = displayName(uri);
-            ui(() -> {
-                if (!isEditableText(content)) {
-                    showStatus(getString(R.string.github_git_not_text));
-                    return;
+            if (uris.size() > MAX_UPLOAD_FILES) throw new IOException(getString(R.string.github_git_too_large));
+            Map<String, byte[]> files = new LinkedHashMap<>();
+            int total = 0;
+            for (Uri uri : uris) {
+                try (InputStream in = getContentResolver().openInputStream(uri)) {
+                    if (in == null) throw new IOException(getString(R.string.github_git_bad_path));
+                    byte[] data = readBytes(in, MAX_UPLOAD_BYTES - total);
+                    total += data.length;
+                    String name = displayName(uri);
+                    if (files.put(name, data) != null) throw new IOException(getString(R.string.github_git_same_name, name));
                 }
-                askPath(R.string.github_git_action_upload, currentPath.isEmpty() ? name : currentPath + "/" + name,
-                        path -> showEditor(path, null, "", content));
+            }
+            ui(() -> {
+                showStatus("");
+                askUpload(files);
             });
         });
     }
 
-    /** Stops reading just past the editor limit so a huge pick cannot exhaust memory. */
-    private String readText(InputStream input) throws IOException {
+    private byte[] readBytes(InputStream input, int limit) throws IOException {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
         int count;
         while ((count = input.read(buffer)) != -1) {
             output.write(buffer, 0, count);
-            if (output.size() > MAX_EDIT_CHARS * 3) throw new IOException(getString(R.string.github_git_not_text));
+            if (output.size() > limit) throw new IOException(getString(R.string.github_git_too_large));
         }
-        return new String(output.toByteArray(), StandardCharsets.UTF_8);
+        return output.toByteArray();
+    }
+
+    private void askUpload(Map<String, byte[]> picked) {
+        final String repoName = selectedRepo;
+        final String branchName = selectedBranch;
+        LinearLayout box = column();
+        EditText folder = field(R.string.github_git_folder_hint);
+        folder.setText(currentPath);
+        EditText message = field(R.string.github_git_commit_hint);
+        message.setText("Upload " + (picked.size() == 1 ? picked.keySet().iterator().next() : picked.size() + " files"));
+        TextView names = new TextView(this);
+        names.setText(String.join("\n", picked.keySet()));
+        names.setPadding(dpPx(16), dpPx(8), dpPx(16), 0);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(names);
+        box.addView(folder);
+        box.addView(message);
+        box.addView(scroll, new LinearLayout.LayoutParams(-1, dpPx(140)));
+        new AlertDialog.Builder(this).setTitle(repoName + " / " + branchName).setView(box)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.github_git_action_push, (d, w) -> {
+                    String dir = folder.getText().toString().trim();
+                    if (dir.endsWith("/")) dir = dir.substring(0, dir.length() - 1);
+                    Map<String, byte[]> files = new LinkedHashMap<>();
+                    int replaced = 0;
+                    for (Map.Entry<String, byte[]> e : picked.entrySet()) {
+                        String path = dir.isEmpty() ? e.getKey() : dir + "/" + e.getKey();
+                        if (!isSafeRepoPath(path)) {
+                            showStatus(getString(R.string.github_git_bad_path));
+                            return;
+                        }
+                        for (GitHubGitLogic.TreeEntry entry : tree) if (entry.path().equals(path)) replaced++;
+                        files.put(path, e.getValue());
+                    }
+                    String text = message.getText().toString().trim();
+                    if (text.isEmpty()) text = "Upload files";
+                    confirmUpload(repoName, branchName, files, text, replaced);
+                }).show();
+    }
+
+    private void confirmUpload(String repoName, String branchName, Map<String, byte[]> files,
+                               String message, int replaced) {
+        Runnable send = () -> {
+            showStatus(getString(R.string.github_git_loading));
+            runIo(() -> {
+                api().commitFiles(repoName, branchName, files, message);
+                ui(() -> {
+                    if (repoName.equals(selectedRepo) && branchName.equals(selectedBranch)) {
+                        loadTree(getString(R.string.github_git_push_done, files.size() == 1
+                                ? files.keySet().iterator().next() : files.size() + " files"));
+                    }
+                });
+            });
+        };
+        if (replaced == 0) {
+            send.run();
+            return;
+        }
+        new AlertDialog.Builder(this).setMessage(getString(R.string.github_git_replace_confirm, replaced))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.github_git_overwrite, (d, w) -> send.run())
+                .show();
     }
 
     private String displayName(Uri uri) {
