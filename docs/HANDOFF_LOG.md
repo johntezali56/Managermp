@@ -77,3 +77,12 @@ Entries written by whichever assistant continued the work. Format is in HANDOFF.
 ## 2026-12-22 — Git editor uses the app's code editor (step #215)
 - After the user's device screenshot: replaced the plain text box with sora CodeEditor (line numbers, syntax colours, word wrap on by default, undo/redo). Commit is now a filled button.
 - Untested on a device.
+
+## 2026-12-22 — Next: AI inside DARKNET (planned, not built)
+Plan board: https://claude.ai/artifact/UnAB763oXrZZ6wDkuY5nS6
+1. Ask AI about selected lines in any editor (send only the selection and nearby code).
+2. Smali helper: one method in, edit out, assemble with the app's smali tool, errors back to the AI, save only after approval.
+3. AI chat tab in the side bar with saved history (borrow the layout of the user's Cloudflare server.py; no Python server needed).
+4. Big JS files: split by function.
+Also: AiRequests.MAX_SOURCE_CHARS (100,000) is too high for Cloudflare Llama 3.3 (24,000-token window, 8,192 reserved for the reply); lower it for that provider. The dex editor's AIOverViewActivity has its own Gemini key; move it to AI settings.
+Open question for the user: which provider should the smali helper use first?
