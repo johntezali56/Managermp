@@ -9,8 +9,8 @@
 - **Application ID:** `com.darknet.tool`
 - **Active development branch:** `feature/darknet-advance-ui`
 - **This handoff is stored on:** `main`
-- **Last green build (2026-12-22):** run #226, commit `a9c3589` (attempt 2; attempt 1 hit a flaky LanTransferServerTest port bind).
-- **Latest logical feature step:** **#219 — passed.**
+- **Last green build (2026-12-22):** run #228, commit `0b00d4f`.
+- **Latest logical feature step:** **#220 — passed (AI chat).**
 - **Primary Android workflow:** `android.yml`
 
 **Important branch separation:** The active implementation work is on `feature/darknet-advance-ui`. This document being committed to `main` does not authorize moving feature work to `main`. Do not merge, reset, force-push, or otherwise alter either branch without explicit instruction.
@@ -56,6 +56,12 @@ Next:
 Done in #216: side drawer, Actions runs with step status, run workflow, release assets and artifacts downloading to /Download.
 Done in #217 to #219: create and fork repositories, starred repos, breadcrumbs, size and SHA, issues and pull requests (read, comment, merge), gists (view, edit, copy, create), public/private toggle.
 Still to do: Actions secrets (needs a sealed-box encryption library), yellow folder icons, History as a bottom sheet, commit message on New file. Keep encrypted token storage and build into the existing screen.
+
+### Deobfuscator (separate handoff, not started)
+See `docs/DARKNET-DEOBFUSCATOR-HANDOFF.md` on the feature branch. Its rules apply to that work: no push or CI until the whole feature is implemented and reviewed, then one build.
+
+### Built in #220
+AI chat screen (side menu and tools list), model picker, ask about lines of an open Git file, copy code. Still to build: smali helper in the dex editor, saved chat history.
 
 ### AI inside DARKNET (after the Git spec unless the user says otherwise; not built)
 Plan board: https://claude.ai/artifact/UnAB763oXrZZ6wDkuY5nS6
