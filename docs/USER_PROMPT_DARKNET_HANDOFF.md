@@ -9,8 +9,8 @@
 - **Application ID:** `com.darknet.tool`
 - **Active development branch:** `feature/darknet-advance-ui`
 - **This handoff is stored on:** `main`
-- **Last green build (2026-12-22):** run #221, commit `428b27e`.
-- **Latest logical feature step:** **#214 — passed.**
+- **Last green build (2026-12-22):** run #222, commit `d62f47e`.
+- **Latest logical feature step:** **#215 — passed.**
 - **Primary Android workflow:** `android.yml`
 
 **Important branch separation:** The active implementation work is on `feature/darknet-advance-ui`. This document being committed to `main` does not authorize moving feature work to `main`. Do not merge, reset, force-push, or otherwise alter either branch without explicit instruction.
@@ -41,6 +41,7 @@ Done (`feature/git/`):
 - Buttons: Upload, New file, History, Create branch; in a file: Commit, Reload, Download.
 - Multi-file upload from the phone as one commit, on the latest branch head, never forced.
 - The token is entered on the Connect screen and stored encrypted.
+- File view uses the app code editor: line numbers, syntax colours, word wrap, undo/redo.
 
 Next:
 1. Fix whatever the user reports after trying the APK.
@@ -50,6 +51,15 @@ Next:
 
 ### JavaScript AI
 "JavaScript tools → Ask AI about this file" sends one `.js` file to the provider chosen in AI settings. The reply is saved only on tap.
+
+### AI inside DARKNET (next work, planned, not built)
+Plan board: https://claude.ai/artifact/UnAB763oXrZZ6wDkuY5nS6
+1. **Start here:** Ask AI about selected lines in any editor.
+2. **Then:** smali helper that assembles the AI's edit, returns errors to the AI, and saves only after approval.
+3. AI chat tab in the side bar with saved history and in-app help.
+4. Big JS files split by function.
+
+Known limit to fix: the 100,000-character cap is too high for Cloudflare Llama 3.3 (24,000-token window). Ask the user which provider the smali helper should use first.
 
 ### OpenManager UI port
 See `docs/OPENMANAGER-UI-PORT-AUDIT.md` and `docs/DARKNET-UI-PORT-PLAN.md` on the feature branch. Still open: background image dim/blur/restore, Network settings section, wider settings parity.
@@ -82,13 +92,13 @@ After a successful feature commit:
 
 ## **5. CI history**
 
-Full details are in `progress.txt` on the feature branch. Lessons: pushing several commits back to back cancels runs; there is no Android SDK in the sandbox, so GitHub Actions is the only compiler. Runs #218 to #221 passed. Nothing from them is tested on a device or against live APIs.
+Full details are in `progress.txt` on the feature branch. Lessons: pushing several commits back to back cancels runs; there is no Android SDK in the sandbox, so GitHub Actions is the only compiler. Runs #218 to #222 passed. Nothing from them is tested on a device or against live APIs.
 
 ## **6. First actions for the next AI**
 
 1. Read `progress.txt` from `feature/darknet-advance-ui`.
 2. Check the latest `android.yml` run before pushing.
-3. Ask the user what they saw on their phone, or take the next item in section 3.
+3. Ask the user what they saw on their phone, or start "AI inside DARKNET" step 1 in section 3. The Git "Next" list comes after what the user reports.
 4. Text-only commits may use `[skip ci]`.
 
 ## **7. Technical working standards**
