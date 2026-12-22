@@ -3932,6 +3932,13 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="js_tools_deobfuscate">Deobfuscate / restore</string>
     <string name="js_tools_beautify">Beautify</string>
     <string name="js_tools_minify">Minify</string>
+    <string name="js_tools_ask_ai">Ask AI about this file</string>
+    <string name="js_tools_ai_setup">Choose an AI provider and save its key first</string>
+    <string name="js_tools_ai_notice">This file will be sent to %1$s (%2$s).</string>
+    <string name="js_tools_ai_hint">What should the AI do? Leave empty to clean up the code.</string>
+    <string name="js_tools_ai_send">Send to AI</string>
+    <string name="js_tools_ai_reply">AI reply</string>
+    <string name="js_tools_ai_too_big">File is too large for AI (limit 100,000 characters)</string>
     <string name="js_tools_pick">Choose a JavaScript file</string>
     <string name="js_tools_no_js">No .js files in this folder</string>
     <string name="js_tools_local_only">Open a local folder first</string>

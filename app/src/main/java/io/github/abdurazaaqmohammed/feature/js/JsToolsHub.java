@@ -5,6 +5,8 @@ import android.text.InputType;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -13,12 +15,18 @@ import androidx.annotation.StringRes;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.abdurazaaqmohammed.feature.js.ai.AiClient;
+import io.github.abdurazaaqmohammed.feature.js.ai.AiConfig;
+import io.github.abdurazaaqmohammed.feature.js.ai.AiRequests;
+import io.github.abdurazaaqmohammed.feature.js.ai.AiSettingsDialog;
+import io.github.abdurazaaqmohammed.feature.js.ai.AiSettingsStore;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
@@ -71,11 +79,16 @@ public final class JsToolsHub {
                 activity.getString(R.string.js_tools_deobfuscate),
                 activity.getString(R.string.js_tools_beautify),
                 activity.getString(R.string.js_tools_minify),
+                activity.getString(R.string.js_tools_ask_ai),
                 activity.getString(R.string.ai_settings_title)};
         BaseDialog.builder(activity).setTitle(file.getName())
                 .setItems(labels, (d, w) -> {
                     if (w == 4) {
-                        io.github.abdurazaaqmohammed.feature.js.ai.AiSettingsDialog.show(activity, null);
+                        askAi(activity, file);
+                        return;
+                    }
+                    if (w == 5) {
+                        AiSettingsDialog.show(activity, null);
                         return;
                     }
                     Mode m = Mode.values()[w];
@@ -84,6 +97,91 @@ public final class JsToolsHub {
                     else run(activity, file, m, null);
                 })
                 .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    /** Send this file and an optional request to the provider chosen in AI settings. */
+    private static void askAi(MainActivity activity, File file) {
+        AiConfig config = new AiSettingsStore(activity).activeConfig();
+        if (config == null) {
+            Toast.makeText(activity, R.string.js_tools_ai_setup, Toast.LENGTH_LONG).show();
+            AiSettingsDialog.show(activity, () -> {
+                if (new AiSettingsStore(activity).activeConfig() != null) askAi(activity, file);
+            });
+            return;
+        }
+        Context ctx = BaseDialog.builder(activity).getContext();
+        LinearLayout box = new LinearLayout(ctx);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = UiButtons.dp(ctx, 20);
+        box.setPadding(pad, pad / 2, pad, 0);
+        TextView notice = new TextView(ctx);
+        notice.setText(activity.getString(R.string.js_tools_ai_notice,
+                config.provider.id, config.model));
+        EditText request = new EditText(ctx);
+        request.setHint(R.string.js_tools_ai_hint);
+        request.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        request.setMaxLines(5);
+        box.addView(notice);
+        box.addView(request);
+        BaseDialog.builder(activity).setTitle(R.string.js_tools_ask_ai).setView(box)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.js_tools_ai_send,
+                        (d, w) -> sendToAi(activity, file, config, request.getText().toString()))
+                .show();
+    }
+
+    private static void sendToAi(MainActivity activity, File file, AiConfig config, String request) {
+        Toast.makeText(activity, R.string.js_tools_working, Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            String reply = null;
+            String error = null;
+            try {
+                String src = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+                if (src.length() > AiRequests.MAX_SOURCE_CHARS) {
+                    error = activity.getString(R.string.js_tools_ai_too_big);
+                } else {
+                    reply = AiClient.ask(config, AiRequests.systemFor(request),
+                            AiRequests.userFor(request, src));
+                }
+            } catch (Throwable t) {
+                error = activity.getString(R.string.js_tools_failed, String.valueOf(t.getMessage()));
+            }
+            final String text = reply;
+            final String problem = error;
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                if (problem != null) Toast.makeText(activity, problem, Toast.LENGTH_LONG).show();
+                else showReply(activity, file, AiRequests.isBlank(request), text);
+            });
+        }, "js-ask-ai").start();
+    }
+
+    /** The reply is only written to disk when the user taps Save; the source is never changed. */
+    private static void showReply(MainActivity activity, File file, boolean isCode, String reply) {
+        Context ctx = BaseDialog.builder(activity).getContext();
+        TextView text = new TextView(ctx);
+        text.setText(reply);
+        text.setTextIsSelectable(true);
+        int pad = UiButtons.dp(ctx, 20);
+        text.setPadding(pad, pad / 2, pad, 0);
+        ScrollView scroll = new ScrollView(ctx);
+        scroll.addView(text);
+        BaseDialog.builder(activity).setTitle(R.string.js_tools_ai_reply).setView(scroll)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.ai_save, (d, w) -> {
+                    String message;
+                    try {
+                        File target = unused(file, ".ai");
+                        if (!isCode) target = new File(target.getPath() + ".txt");
+                        Files.write(target.toPath(), reply.getBytes(StandardCharsets.UTF_8),
+                                StandardOpenOption.CREATE_NEW);
+                        message = activity.getString(R.string.js_tools_done, target.getName());
+                    } catch (Exception e) {
+                        message = activity.getString(R.string.js_tools_failed, String.valueOf(e.getMessage()));
+                    }
+                    Toast.makeText(activity, message, Toast.LENGTH_LONG).show();
+                    activity.reloadPane(activity.shownPane() == 1, true);
+                }).show();
     }
 
     private static EditText passwordField(Context ctx, @StringRes int hint) {

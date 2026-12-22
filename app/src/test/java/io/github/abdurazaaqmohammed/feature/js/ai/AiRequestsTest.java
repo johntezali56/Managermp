@@ -64,6 +64,20 @@ public class AiRequestsTest {
         expect(200, "{\"choices\":[{\"message\":{\"content\":\"  \"}}]}", "Empty");
     }
 
+    @Test
+    public void blankRequestMeansCleanup() {
+        assertEquals(AiRequests.CLEANUP_RULES, AiRequests.systemFor("  "));
+        assertEquals("code", AiRequests.userFor("", "code"));
+        assertEquals(AiRequests.ASK_RULES, AiRequests.systemFor("explain"));
+        assertEquals("Request: explain\n\nFile:\ncode", AiRequests.userFor(" explain ", "code"));
+    }
+
+    @Test
+    public void cutOffRepliesAreRejected() {
+        expect(200, "{\"choices\":[{\"finish_reason\":\"length\",\"message\":{\"content\":\"var a\"}}]}",
+                "cut off");
+    }
+
     private static void expect(int code, String body, String part) {
         try {
             AiRequests.parse(AiProvider.GROK, code, body);
