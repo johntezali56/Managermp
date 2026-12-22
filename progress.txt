@@ -70,3 +70,18 @@ Ledger initialization:
 - Key fact/gotcha: this validates the latest repair commit only. The next required action is the bookkeeping commit recording this pass; wait for its own Android workflow before starting another feature change.
 - Logical feature step: remains #211; do not increment the feature counter based solely on this repair workflow.
 - Next unlocked action: commit this progress/handoff update, then wait for that bookkeeping commit's android.yml result.
+
+
+### CI event #217 — SUCCESS (bookkeeping commit for #215)
+- Commit SHA: 49dd154dfc2701d40cea0e2db10568d28bfd4b6c
+- android.yml run: #217 / 50980046688 — completed / success.
+- Result: logical step #211 (GitHub Git screen) is PASSED. New feature work is unlocked.
+
+### Step #212 — PASSED (Ask AI in JavaScript tools)
+- UTC timestamp: 2026-12-22T05:45:00Z (approximate)
+- Commit SHA: 6695ef0a9a190eac4cbaec945c62ae90b9ee4957
+- Files touched: feature/js/JsToolsHub.java, feature/js/ai/AiRequests.java, res/values/strings.xml, test feature/js/ai/AiRequestsTest.java
+- android.yml run: #218 / 50981875958 — completed / success (tests, debug APKs, signed release APK).
+- Gotcha: AiClient existed but nothing sent a file to it. Cloudflare needs max_tokens or replies are cut short; cut-off replies are now rejected.
+- Untested: on a device and against live AI providers.
+- Next unlocked action: after this bookkeeping commit is green, Git screen History + Create branch.

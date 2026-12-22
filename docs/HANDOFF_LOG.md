@@ -56,3 +56,8 @@ Entries written by whichever assistant continued the work. Format is in HANDOFF.
 - Done: verified the exact-commit Android workflow completed successfully. The prior repair's two test/resource-governance failures are resolved.
 - Not done: no new feature implementation has started. Logical feature step remains #211 pending the required bookkeeping commit's own CI.
 - Next step: wait for this bookkeeping commit's android.yml run; only then resume the next planned OpenManager UI/settings port task.
+
+## 2026-12-22 — Ask AI (commit 6695ef0, CI #218 green)
+- File menu "JavaScript tools" now has "Ask AI about this file": blank request = cleanup, or type your own. The dialog names the provider receiving the file. The reply is saved only on tap, as `name.ai.js` or `name.ai.js.txt`; the source is never changed. Limit 100,000 characters.
+- Not tested on a device or with real provider keys.
+- Next: Git screen History and Create branch; then replace the long repository button list with a picker.
