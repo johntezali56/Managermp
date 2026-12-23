@@ -9,8 +9,8 @@
 - **Application ID:** `com.darknet.tool`
 - **Active development branch:** `feature/darknet-advance-ui`
 - **This handoff is stored on:** `main`
-- **Last green build (2026-12-22):** run #228, commit `0b00d4f`.
-- **Latest logical feature step:** **#220 — passed (AI chat).**
+- **Last green build (2026-12-22):** run #230, commit `b6e15f2`.
+- **Latest logical feature step:** **#221 — passed (JavaScript deobfuscator, DARKNET storage folder).**
 - **Primary Android workflow:** `android.yml`
 
 **Important branch separation:** The active implementation work is on `feature/darknet-advance-ui`. This document being committed to `main` does not authorize moving feature work to `main`. Do not merge, reset, force-push, or otherwise alter either branch without explicit instruction.
@@ -57,8 +57,11 @@ Done in #216: side drawer, Actions runs with step status, run workflow, release 
 Done in #217 to #219: create and fork repositories, starred repos, breadcrumbs, size and SHA, issues and pull requests (read, comment, merge), gists (view, edit, copy, create), public/private toggle.
 Still to do: Actions secrets (needs a sealed-box encryption library), yellow folder icons, History as a bottom sheet, commit message on New file. Keep encrypted token storage and build into the existing screen.
 
-### Deobfuscator (separate handoff, not started)
-See `docs/DARKNET-DEOBFUSCATOR-HANDOFF.md` on the feature branch. Its rules apply to that work: no push or CI until the whole feature is implemented and reviewed, then one build.
+### Deobfuscator
+Built in #221; status in `docs/DARKNET-DEOBFUSCATOR-HANDOFF.md` on the feature branch.
+
+### Storage
+Default folder is `DARKNET` with `Extracted APKs`, `Decompiled`, `JavaScript`, `Translations`. Old `MP Manager` files are left in place.
 
 ### Built in #220
 AI chat screen (side menu and tools list), model picker, ask about lines of an open Git file, copy code. Still to build: smali helper in the dex editor, saved chat history.
