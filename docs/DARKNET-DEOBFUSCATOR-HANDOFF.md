@@ -59,3 +59,9 @@ Existing resolver limitations identified:
 
 ## Immediate next task
 Create an isolated decoder prototype against the supplied original and cleaned samples. First reconstruct the rotated table, then implement the Base64 + RC4-style decoder and resolve the two arithmetic wrappers. Generate a separate output file and verify decoded strings and behavior before integrating anything into `JsTools.java`.
+
+## Update 2026-12-23 (supersedes "Current status" above)
+- Implemented in JsDeobfuscator.java (not JsTools.java alone) and passed CI run #230.
+- Sample: 133 strings decoded, 0 unresolved, same 40 stubbed calls as the original.
+- Not covered: self-defending/debug-protection code, control-flow object operators other than simple forwarding, eval-packed files.
+- Untested on a device.
