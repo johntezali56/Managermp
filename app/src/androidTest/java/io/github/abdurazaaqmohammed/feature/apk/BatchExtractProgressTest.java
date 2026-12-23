@@ -59,7 +59,7 @@ public class BatchExtractProgressTest {
                 new Intent(context, APKExtractorActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
 
-        // The extract folder lives on shared storage (/sdcard/MP Manager),
+        // The extract folder lives on shared storage (/sdcard/DARKNET),
         // which needs all-files-access on API 30+. The main package gets it
         // from the user; the test package must grant its own appop.
         instrumentation.getUiAutomation().executeShellCommand(

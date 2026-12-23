@@ -108,3 +108,8 @@ Open question for the user: which provider should the smali helper use first?
 - AiChatActivity (tool "ai_chat" and Git side menu): conversation with the AI settings provider, Cloudflare model picker, attach file lines from the Git editor, long-press to copy code or reply.
 - Keys stay in the encrypted AiSettingsStore. History is in memory only.
 - Next: smali helper in the dex editor, attach lines from other editors, saved chat history.
+
+## 2026-12-23 — JavaScript deobfuscator and DARKNET storage folder (step #221)
+- New JsParser/JsPrinter/JsScopes/JsDeobfuscator: string table, rotation, base64/RC4, wrappers, helper objects, shuffled switches, renaming. Never executes the input; unsupported files get a note and the old cleanup.
+- Checked locally on the user's sample: 133 strings, 0 unresolved; original and cleaned made the same 40 stubbed calls.
+- Default working folder is now DARKNET (was MP Manager): Extracted APKs, Decompiled, JavaScript, Translations. Old files are not moved (user's choice).
