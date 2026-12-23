@@ -1,5 +1,6 @@
 package io.github.abdurazaaqmohammed.feature.js;
 
+import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;
 import android.content.Context;
 import android.text.InputType;
 import android.widget.CheckBox;
@@ -171,11 +172,11 @@ public final class JsToolsHub {
                 .setPositiveButton(R.string.ai_save, (d, w) -> {
                     String message;
                     try {
-                        File target = unused(file, ".ai");
+                        File target = unused(activity, file, ".ai");
                         if (!isCode) target = new File(target.getPath() + ".txt");
                         Files.write(target.toPath(), reply.getBytes(StandardCharsets.UTF_8),
                                 StandardOpenOption.CREATE_NEW);
-                        message = activity.getString(R.string.js_tools_done, target.getName());
+                        message = activity.getString(R.string.js_tools_done, target.getPath());
                     } catch (Exception e) {
                         message = activity.getString(R.string.js_tools_failed, String.valueOf(e.getMessage()));
                     }
@@ -266,9 +267,9 @@ public final class JsToolsHub {
                     case BEAUTIFY: out = JsTools.beautify(src); suffix = ".pretty"; break;
                     default: out = JsTools.minify(src); suffix = ".min"; break;
                 }
-                File target = unused(file, suffix);
+                File target = unused(activity, file, suffix);
                 Files.write(target.toPath(), out.getBytes(StandardCharsets.UTF_8));
-                message = activity.getString(R.string.js_tools_done, target.getName());
+                message = activity.getString(R.string.js_tools_done, target.getPath());
             } catch (Throwable t) {
                 message = activity.getString(R.string.js_tools_failed, String.valueOf(t.getMessage()));
             }
@@ -280,13 +281,16 @@ public final class JsToolsHub {
         }, "js-tools").start();
     }
 
-    private static File unused(File src, String suffix) {
+    /** A new file in DARKNET/JavaScript; beside the source only if that folder cannot be made. */
+    private static File unused(Context context, File src, String suffix) {
         String n = src.getName();
         int dot = n.lastIndexOf('.');
         String base = dot > 0 ? n.substring(0, dot) : n;
         String ext = dot > 0 ? n.substring(dot) : ".js";
-        File f = new File(src.getParentFile(), base + suffix + ext);
-        for (int i = 2; f.exists(); i++) f = new File(src.getParentFile(), base + suffix + i + ext);
+        File folder = UiPrefs.taskDir(context, "JavaScript");
+        if (folder == null) folder = src.getParentFile();
+        File f = new File(folder, base + suffix + ext);
+        for (int i = 2; f.exists(); i++) f = new File(folder, base + suffix + i + ext);
         return f;
     }
 }

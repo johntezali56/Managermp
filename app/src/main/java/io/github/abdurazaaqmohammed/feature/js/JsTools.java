@@ -690,6 +690,29 @@ public final class JsTools {
     }
 
     public static String deobfuscate(String src) {
+        // Files that hide their text in a string table need the structural decoder.
+        String problem = null;
+        try {
+            JsDeobfuscator.Result full = JsDeobfuscator.run(src);
+            if (full != null) {
+                return "// Decoded by DARKNET: " + full.strings + " strings restored. Names are guesses; "
+                        + "original comments and names cannot be recovered.\n"
+                        + (full.unresolved > 0
+                        ? "// " + full.unresolved + " lookups could not be decoded and were left as they were.\n" : "")
+                        + full.code;
+            }
+        } catch (RuntimeException | StackOverflowError e) {
+            if (src.contains("_0x")) {
+                String why = e instanceof StackOverflowError ? "the code is nested too deeply"
+                        : String.valueOf(e.getMessage()).replaceAll("\\s+", " ");
+                problem = "// Full decoding was not possible (" + why + "). Only basic cleanup was applied.\n";
+            }
+        }
+        String basic = cleanUp(src);
+        return problem == null ? basic : problem + basic;
+    }
+
+    private static String cleanUp(String src) {
         List<Token> all = JsTokenizer.tokenize(src);
         List<Token> toks = new ArrayList<>();
         for (Token t : all) toks.add(t);
