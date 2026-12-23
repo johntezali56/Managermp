@@ -144,6 +144,7 @@ public class CommandShellActivity extends BaseActivity {
     private final ExecutorService stdinExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private TextView exitBadgeView;
+    private TextView cwdBadgeView;
     private MaterialButton ctrlKeyBtn;
     private MaterialButton altKeyBtn;
     private boolean ctrlSticky;
@@ -344,6 +345,8 @@ public class CommandShellActivity extends BaseActivity {
         outputVerticalScroll = findViewById(R.id.output_vertical_scroll);
         outputHorizontalScroll = findViewById(R.id.output_horizontal_scroll);
         terminalOutputTv = findViewById(R.id.terminal_output_tv);
+        cwdBadgeView = findViewById(R.id.shell_cwd_badge);
+        cwdBadgeView.setText(currentDirectoryPath);
         outputHorizontalScroll.addOnLayoutChangeListener((v, left, top, right, bottom,
                                                         oldLeft, oldTop, oldRight, oldBottom) -> {
             if (wordWrap && (right - left) != (oldRight - oldLeft)) {
@@ -1484,6 +1487,7 @@ public class CommandShellActivity extends BaseActivity {
 
     private void loadDirectory(String path) {
         currentDirectoryPath = path;
+        cwdBadgeView.setText(path);
         updateBreadcrumbs(path);
 
         executor.execute(() -> {
