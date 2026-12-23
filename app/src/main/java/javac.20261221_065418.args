@@ -1,0 +1,6 @@
+-proc:none
+-Xlint:none
+-d
+/tmp/jc3
+io/github/abdurazaaqmohammed/ui/icons/FolderIconResolver.java
+io/github/abdurazaaqmohammed/ui/main/FileIconLoader.java

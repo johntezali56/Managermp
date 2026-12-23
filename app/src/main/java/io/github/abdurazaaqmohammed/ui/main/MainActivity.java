@@ -1290,6 +1290,28 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         }
     }
 
+    private final ActivityResultLauncher<Intent> addStorageTreeLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+        Intent data = result.getData();
+        if (result.getResultCode() != RESULT_OK || data == null || data.getData() == null) return;
+        io.github.abdurazaaqmohammed.feature.system.DocumentsBrowserActivity.addPinnedTree(
+                this, data.getData(), data.getFlags());
+        refreshSidebar(getSidebarSectionOrder());
+    });
+
+    /** Add storage > External folder: system folder picker; the result is pinned to the sidebar. */
+    public void pickStorageFolder() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                        | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+        try {
+            addStorageTreeLauncher.launch(intent);
+        } catch (Exception e) {
+            MpFeedback.show(this, rss.getString(R.string.docs_no_picker), findViewById(R.id.bottomBar));
+        }
+    }
+
     private final ActivityResultLauncher<Intent> colorPickerLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
         if (result.getResultCode() == RESULT_OK) {
             Intent serviceIntent = new Intent(this, ColorPickerService.class)

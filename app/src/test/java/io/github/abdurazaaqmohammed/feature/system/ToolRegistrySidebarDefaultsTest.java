@@ -48,7 +48,7 @@ public class ToolRegistrySidebarDefaultsTest {
     @Test
     public void remainingDefaultToolsSectionIsUnchanged() {
         List<String> ids = ToolRegistry.sidebarIds("tools");
-        assertEquals(Arrays.asList("tools", "apktool", "extract", "documents", "recycle_bin",
+        assertEquals(Arrays.asList("tools", "apktool", "github_git", "extract", "documents", "recycle_bin",
                 "ftp_server", "http_server", "lan_transfer", "network_client",
                 "command_shell", "web_preview_studio"), ids);
     }

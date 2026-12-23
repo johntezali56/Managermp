@@ -188,9 +188,15 @@ public final class UiPrefs {
         return def;
     }
 
-    /** Default working directory base ("MP Manager" on the sdcard). */
+    /** Default working directory base ("DARKNET" on the sdcard). */
     public static String defaultAppDir() {
-        return new File(Environment.getExternalStorageDirectory(), "MP Manager").getPath();
+        return new File(Environment.getExternalStorageDirectory(), "DARKNET").getPath();
+    }
+
+    /** The folder one kind of work writes to, inside the working directory; null if it cannot be made. */
+    public static File taskDir(Context context, String task) {
+        File dir = new File(appPathDir(context, defaultAppDir()), task);
+        return dir.isDirectory() || dir.mkdirs() ? dir : null;
     }
 
     /** Default APK extract directory (inside app files directory or sdcard). */

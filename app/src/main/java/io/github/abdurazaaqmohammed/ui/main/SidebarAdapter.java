@@ -310,6 +310,10 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
                 for (SidebarEntry pin : pinned) {
                     if (organizeMode || !hiddenItems.contains(entryKey(pin))) entries.add(pin);
                 }
+                if (!organizeMode) {
+                    entries.add(new SidebarEntry(EntryType.TOOL, section, "add_storage",
+                            context.getString(R.string.add_storage_title), R.drawable.add_24px, null, null));
+                }
             } else if ("bookmarks".equals(section)) {
                 addBookmarks("bookmarks", section, defaultBookmarks);
             } else if (section.startsWith(BOOKMARK_GROUP_PREFIX)) {
@@ -847,6 +851,8 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
         if (entry == null) return null;
         if (entry.type != EntryType.TOOL) return sidebarKeyForClassicIcon(entry.icon);
         return switch (ToolRegistry.canonicalId(entry.id)) {
+            case "add_storage" -> SidebarIconResolver.KEY_ADD_STORAGE;
+            case "recycle_bin" -> SidebarIconResolver.KEY_RECYCLE_BIN;
             case "tools" -> SidebarIconResolver.KEY_ROOT;
             case "extract" -> SidebarIconResolver.KEY_DOWNLOADS;
             case "documents" -> SidebarIconResolver.KEY_ANDROID_DATA;
@@ -854,7 +860,7 @@ public class SidebarAdapter extends RecyclerView.Adapter<SidebarAdapter.ViewHold
             case "http_server" -> SidebarIconResolver.KEY_APPLICATIONS;
             case "lan_transfer" -> SidebarIconResolver.KEY_RUNNING_APPS;
             case "network_client", "apktool" -> SidebarIconResolver.KEY_APKTOOL;
-            case "mcp_server" -> SidebarIconResolver.KEY_TEXT_EDITOR;
+            case "mcp_server", "js_tools" -> SidebarIconResolver.KEY_TEXT_EDITOR;
             case "command_shell" -> SidebarIconResolver.KEY_TERMINAL;
             case "web_preview_studio" -> SidebarIconResolver.KEY_INTERNAL;
             default -> sidebarKeyForClassicIcon(entry.icon);

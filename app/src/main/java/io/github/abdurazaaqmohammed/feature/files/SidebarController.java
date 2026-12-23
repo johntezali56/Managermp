@@ -1235,6 +1235,10 @@ public class SidebarController {
     }
 
     private boolean openSidebarToolChecked(String id) {
+        if ("add_storage".equals(id)) {
+            AddStorageDialog.show(activity);
+            return true;
+        }
         if (ToolLauncher.open(activity, id)) return true;
         if (id == null) return false;
         if (id.startsWith(SidebarAdapter.PACK_TOOL_PREFIX)) {
@@ -1266,7 +1270,9 @@ public class SidebarController {
                 io.github.abdurazaaqmohammed.ui.common.ArchivePasswordsDialog.show(activity);
                 break;
             case "color_picker": activity.openColorPickerTool(); break;
+            case "add_storage": AddStorageDialog.show(activity); break;
             case "apktool": io.github.abdurazaaqmohammed.feature.apk.ApktoolHub.show(activity); break;
+            case "js_tools": io.github.abdurazaaqmohammed.feature.js.JsToolsHub.show(activity); break;
             case "layout": activity.openLayoutInspectorTool(); break;
             default: return false;
         }

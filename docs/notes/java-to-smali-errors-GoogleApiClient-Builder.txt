@@ -1,0 +1,117 @@
+This Java could not be compiled back to Smali (22 errors).
+
+• The decompiler wrote variables it never declared (ql, n31, ms). Decompiled code like this cannot be compiled again.
+• Classes the compiler cannot find: yx1, hk0.
+
+Nothing was changed. Edit this class in the Smali tab instead, or use Java only for classes whose Java view compiles cleanly.
+
+Compiler details:
+10. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	this.zah = new yx1(0);
+	               ^^^
+yx1 cannot be resolved to a type
+
+11. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	this.zaj = new yx1(0);
+	               ^^^
+yx1 cannot be resolved to a type
+
+12. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	this.zap = zad.zac;
+	           ^^^^^^^
+The primitive type int of zad does not have a field zac
+
+44. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	yx1 yx1Var = new yx1(0);
+	^^^
+yx1 cannot be resolved to a type
+
+45. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	yx1 yx1Var = new yx1(0);
+	                 ^^^
+yx1 cannot be resolved to a type
+
+46. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	yx1 yx1Var2 = new yx1(0);
+	^^^
+yx1 cannot be resolved to a type
+
+47. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	yx1 yx1Var2 = new yx1(0);
+	                  ^^^
+yx1 cannot be resolved to a type
+
+52. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	for (Api api2 : map.keySet()) {
+	                ^^^^^^^^^^^^
+Type mismatch: cannot convert from element type Object to Api
+
+56. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	ql.p(n31.l(new StringBuilder(String.valueOf(zad).length() + 21 + String.valueOf(zad2).length()), zad, " cannot be used with ", zad2));
+	^^
+ql cannot be resolved
+
+57. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	ql.p(n31.l(new StringBuilder(String.valueOf(zad).length() + 21 + String.valueOf(zad2).length()), zad, " cannot be used with ", zad2));
+	     ^^^
+n31 cannot be resolved
+
+58. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	ql.p(n31.l(new StringBuilder(String.valueOf(zad3).length() + 82), "With using ", zad3, ", GamesOptions can only be specified within GoogleSignInOptions.Builder"));
+	^^
+ql cannot be resolved
+
+59. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	ql.p(n31.l(new StringBuilder(String.valueOf(zad3).length() + 82), "With using ", zad3, ", GamesOptions can only be specified within GoogleSignInOptions.Builder"));
+	     ^^^
+n31 cannot be resolved
+
+60. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	ql.p(ms.j("Must not set an account in GoogleApiClient.Builder when using ", zad4, ". Set account in GoogleSignInOptions.Builder instead"));
+	^^
+ql cannot be resolved
+
+61. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	ql.p(ms.j("Must not set an account in GoogleApiClient.Builder when using ", zad4, ". Set account in GoogleSignInOptions.Builder instead"));
+	     ^^
+ms cannot be resolved
+
+62. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	ql.p(ms.j("Must not set scopes in GoogleApiClient.Builder when using ", zad5, ". Set account in GoogleSignInOptions.Builder instead."));
+	^^
+ql cannot be resolved
+
+63. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	ql.p(ms.j("Must not set scopes in GoogleApiClient.Builder when using ", zad5, ". Set account in GoogleSignInOptions.Builder instead."));
+	     ^^
+ms cannot be resolved
+
+64. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	synchronized (GoogleApiClient.zaq()) {
+	                              ^^^
+The method zaq() is undefined for the type GoogleApiClient
+
+65. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	GoogleApiClient.zaq().add(zaazVar);
+	                ^^^
+The method zaq() is undefined for the type GoogleApiClient
+
+66. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	zak.zaa(this.zak).zab(this.zal, zaazVar, this.zam);
+	    ^^^
+The method zaa(LifecycleActivity) is undefined for the type LifecycleActivity
+
+67. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	public GoogleApiClient$Builder enableAutoManage(@NonNull hk0 hk0Var, int i, @Nullable GoogleApiClient.OnConnectionFailedListener onConnectionFailedListener) {
+	                                                         ^^^
+hk0 cannot be resolved to a type
+
+68. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	public GoogleApiClient$Builder enableAutoManage(@NonNull hk0 hk0Var, @Nullable GoogleApiClient.OnConnectionFailedListener onConnectionFailedListener) {
+	                                                         ^^^
+hk0 cannot be resolved to a type
+
+71. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-17927768238376/src/com/google/android/gms/common/api/GoogleApiClient$Builder.java
+	Api api = zad.zag;
+	          ^^^^^^^
+The primitive type int of zad does not have a field zag

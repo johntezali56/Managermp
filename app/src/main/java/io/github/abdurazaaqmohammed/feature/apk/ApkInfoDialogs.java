@@ -1413,9 +1413,11 @@ public class ApkInfoDialogs {
                                 DecompileOptions decompileOptions = new DecompileOptions();
                                 decompileOptions.inputFile = file;
                                 String decExt = FilenameUtils.getExtension(fileName);
-                                File outputFile = new File(decExt.isEmpty()
-                                        ? file.getPath() + "_decompiled"
-                                        : file.getPath().replaceFirst("(?i)\\." + java.util.regex.Pattern.quote(decExt) + "$", ""));
+                                String decName = decExt.isEmpty() ? fileName + "_decompiled"
+                                        : fileName.substring(0, fileName.length() - decExt.length() - 1);
+                                File decRoot = io.github.abdurazaaqmohammed.data.prefs.UiPrefs
+                                        .taskDir(context, "Decompiled");
+                                File outputFile = new File(decRoot != null ? decRoot : file.getParentFile(), decName);
                                 if (!forceDeleteOutputPath && outputFile.exists()) {
                                     String[] existing = outputFile.list();
                                     if (!outputFile.isDirectory() || (existing != null && existing.length > 0)) {
@@ -1446,7 +1448,7 @@ public class ApkInfoDialogs {
                                 logger.close();
                                 pm.dismiss();
                                 AppExecutors.runOnUiIfAlive(context, () -> {
-                                    Extensions.showMessage(context, context.getString(R.string.decompiled_to, outputFile.getName()));
+                                    Extensions.showMessage(context, context.getString(R.string.decompiled_to, outputFile.getPath()));
                                     context.reloadCurrentFolder();
                                 });
                             } catch (Exception e) {

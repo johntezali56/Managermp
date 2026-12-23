@@ -1,0 +1,392 @@
+This Java could not be compiled back to Smali (100 errors).
+
+• The decompiler wrote variables it never declared (r2). Decompiled code like this cannot be compiled again.
+• Classes the compiler cannot find: java.lang.invoke.StringConcatFactory.
+
+Nothing was changed. Edit this class in the Smali tab instead, or use Java only for classes whose Java view compiles cleanly.
+
+Compiler details:
+1. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	package com.offline.server;
+	^
+The type java.lang.invoke.StringConcatFactory cannot be resolved. It is indirectly referenced from required .class files
+
+2. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put("rank", 0);
+	^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+3. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put("pre_rank", 0);
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+4. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put("team_id", i);
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+5. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put("winning_points", ziruMlLoadTeamStatV83);
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+6. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put("wins", ziruMlLoadTeamStatV832);
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+7. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put("losses", ziruMlLoadTeamStatV833);
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+8. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put("draws", ziruMlLoadTeamStatV834);
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+9. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put("goals", ziruMlLoadTeamStatV835);
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+10. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put("goals_against", ziruMlLoadTeamStatV836);
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+11. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put("diff", ziruMlLoadTeamStatV835 - ziruMlLoadTeamStatV836);
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+12. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	JSONArray optJSONArray = optJSONObject.optJSONArray("parameters");
+	                         ^^^^^^^^^^^^^
+The local variable optJSONObject may not have been initialized
+
+13. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	JSONArray optJSONArray2 = optJSONObject.optJSONArray("additional_position");
+	                          ^^^^^^^^^^^^^
+The local variable optJSONObject may not have been initialized
+
+14. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	optJSONObject.put("additional_position", optJSONArray2);
+	^^^^^^^^^^^^^
+The local variable optJSONObject may not have been initialized
+
+15. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	saveZiruPlayerToDb(optJSONObject);
+	                   ^^^^^^^^^^^^^
+The local variable optJSONObject may not have been initialized
+
+16. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	JSONArray optJSONArray4 = jSONObject.optJSONArray("item_list");
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unreachable code
+
+17. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	fileOutputStream.flush();
+	^^^^^^^^^^^^^^^^^^^^^^^^^
+Unreachable code
+
+18. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	if (decodeZiruRequestObject != null) {
+	    ^^^^^^^^^^^^^^^^^^^^^^^
+The local variable decodeZiruRequestObject may not have been initialized
+
+19. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	this.ziruCareerRqid = decodeZiruRequestObject.optLong("rqid");
+	                      ^^^^^^^^^^^^^^^^^^^^^^^
+The local variable decodeZiruRequestObject may not have been initialized
+
+20. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	JSONArray optJSONArray = decodeZiruRequestObject.optJSONArray("gameplayer_use_list");
+	                         ^^^^^^^^^^^^^^^^^^^^^^^
+The local variable decodeZiruRequestObject may not have been initialized
+
+21. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	this.ziruCareerProgression.put(optString, optInt);
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+22. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	JSONObject jSONObject = 0;
+	                        ^
+Type mismatch: cannot convert from int to JSONObject
+
+23. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return serveJsonAsEncryptedMsgPack("responses/generic.json");
+	       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type Exception
+
+24. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return z27Result();
+	       ^^^^^^^^^^^
+Unhandled exception type Exception
+
+25. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return z27HistoryResponse();
+	       ^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type Exception
+
+26. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return serveJsonAsEncryptedMsgPack("responses/cmd_get_league_com_info.json");
+	       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type Exception
+
+27. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return z27SelectOpponent();
+	       ^^^^^^^^^^^^^^^^^^^
+Unhandled exception type Exception
+
+28. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return z27Result();
+	       ^^^^^^^^^^^
+Unhandled exception type Exception
+
+29. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return z27Start();
+	       ^^^^^^^^^^
+Unhandled exception type Exception
+
+30. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return serveObjectAsEncryptedMsgPack(loadZiruJsonAssetObject);
+	       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type Exception
+
+31. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	r2 = optJSONObject3 != null ? optJSONObject3.optInt("score_1st") + optJSONObject3.optInt("score_2nd") + optJSONObject3.optInt("score_ex1st") + optJSONObject3.optInt("score_ex2nd") : 0;
+	^^
+r2 cannot be resolved to a variable
+
+32. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	if ("YES".equals(decodeZiruRequestJson.optString("intentional_give_up", "NO")) && (optJSONObject2 = decodeZiruRequestJson.optJSONObject("match_result")) != null && "NORMAL_GIVEUP".equals(optJSONObject2.optString("abnormalend_reason", "NORMAL")) && r2 == 0 && i == 0) {
+	                                                                                                                                                                                                                                                        ^^
+r2 cannot be resolved to a variable
+
+33. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	r2 = 0;
+	^^
+r2 cannot be resolved to a variable
+
+34. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	r2 = 3;
+	^^
+r2 cannot be resolved to a variable
+
+35. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	ziruDb.saveMeta("ziru_myleague_last_home_score", String.valueOf(r2));
+	                                                                ^^
+r2 cannot be resolved to a variable
+
+36. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	if (r2 > i) {
+	    ^^
+r2 cannot be resolved to a variable
+
+37. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	} else if (r2 < i) {
+	           ^^
+r2 cannot be resolved to a variable
+
+38. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	} else if (r2 < i) {
+	           ^^
+r2 cannot be resolved to a variable
+
+39. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	} else if (r2 > i) {
+	           ^^
+r2 cannot be resolved to a variable
+
+40. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	ziruMyLeagueCommitStateV74(str, r2, i, ziruMyLeagueUserIsHomeV74);
+	                                ^^
+r2 cannot be resolved to a variable
+
+41. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	ziruMlSimulateCurrentFixtureV83(r2, i);
+	                                ^^
+r2 cannot be resolved to a variable
+
+42. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	if (r2 > i) {
+	    ^^
+r2 cannot be resolved to a variable
+
+43. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	} else if (r2 < i) {
+	           ^^
+r2 cannot be resolved to a variable
+
+44. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	} else if (r2 < i) {
+	           ^^
+r2 cannot be resolved to a variable
+
+45. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	} else if (r2 > i) {
+	           ^^
+r2 cannot be resolved to a variable
+
+46. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	optJSONObject6.put("home_score", r2);
+	                                 ^^
+r2 cannot be resolved to a variable
+
+47. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return serveJsonAsEncryptedMsgPack("responses/generic.json");
+	       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type Exception
+
+48. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return z27SquadAck();
+	       ^^^^^^^^^^^^^
+Unhandled exception type Exception
+
+49. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return serveJsonAsEncryptedMsgPack("responses/generic.json");
+	       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type Exception
+
+50. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	i = ((int) (20080474156218 >>> ((i2 - 1) * 4))) & 15;
+	            ^^^^^^^^^^^^^^
+The literal 20080474156218 of type int is out of range
+
+51. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	z27Info(jSONObject);
+	^^^^^^^^^^^^^^^^^^^
+Unhandled exception type Exception
+
+52. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put("goal_ranking", buildZiruMlLeaderboardV85("ziru_myleague_goal_stats_json"));
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+53. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put("assist_ranking", buildZiruMlLeaderboardV85("ziru_myleague_assist_stats_json"));
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+54. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put("side", str);
+	                       ^^^
+The local variable str may not have been initialized
+
+55. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	optJSONObject3.put("base_team_id", i);
+	                                   ^
+The local variable i may not have been initialized
+
+56. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	Log.i(TAG, "[ZIRU_V82_ML_OPPONENT] f=" + ziruLeagueLoadInt + " user=" + ziruLeagueLoadInt2 + " opp=" + i);
+	                                                                                                       ^
+The local variable i may not have been initialized
+
+57. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	z27SaveSkills(j, arrayList);
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type Exception
+
+58. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONArray.put(i4, optJSONObject2);
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+59. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONArray.put(i5, optJSONObject);
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+60. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	ValueType valueType = messageUnpacker.getNextFormat().getValueType();
+	                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type IOException
+
+61. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	messageUnpacker.unpackNil();
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type IOException
+
+62. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return Boolean.valueOf(messageUnpacker.unpackBoolean());
+	                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type IOException
+
+63. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return Long.valueOf(messageUnpacker.unpackLong());
+	                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type IOException
+
+64. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return Double.valueOf(messageUnpacker.unpackDouble());
+	                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type IOException
+
+65. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	return messageUnpacker.unpackString();
+	       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type IOException
+
+66. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	byte[] bArr = new byte[messageUnpacker.unpackBinaryHeader()];
+	                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type IOException
+
+67. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	messageUnpacker.readPayload(bArr);
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type IOException
+
+68. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	int unpackArrayHeader = messageUnpacker.unpackArrayHeader();
+	                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type IOException
+
+69. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	messageUnpacker.skipValue();
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type IOException
+
+70. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	int unpackMapHeader = messageUnpacker.unpackMapHeader();
+	                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type IOException
+
+71. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put(messageUnpacker.unpackString(), unpackZiruMsgpackJson(messageUnpacker));
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+72. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONObject.put(messageUnpacker.unpackString(), unpackZiruMsgpackJson(messageUnpacker));
+	               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type IOException
+
+73. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	JSONObject jSONObject = new JSONObject(loadPlayer);
+	                        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+74. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	JSONArray jSONArray = new JSONArray(string);
+	                      ^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+75. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONArray = z27Entry().getJSONArray("gameplayer_list");
+	            ^^^^^^^^^^
+Unhandled exception type Exception
+
+76. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONArray = z27Entry().getJSONArray("gameplayer_list");
+	            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exception type JSONException
+
+77. ERROR in /data/data/com.darknet.tool/cache/java-to-smali-19419372946157/src/com/offline/server/OfflineServer.java
+	jSONArray.put(144 + i, optJSONArray.optInt(144 + i));
+	^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Unhandled exce

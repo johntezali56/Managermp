@@ -540,7 +540,10 @@ public class FileIconLoader {
         long[] meta = metaOf(file);
         if (meta[0] == 1) {
             if (FileIconSpec.packIconFile(context, FileIconSpec.FOLDER.iconKey()) == null) {
-                fileIconView.setImageResource(FolderIconResolver.resolveFolder(iconStylePreferences.getFolderIconStyle(), false));
+                String folderStyle = iconStylePreferences.getFolderIconStyle();
+                int special = FolderIconResolver.resolveSpecialFolder(file.getName(), folderStyle);
+                fileIconView.setImageResource(special != 0 ? special
+                        : FolderIconResolver.resolveFolder(folderStyle, false));
             } else {
                 fileIconView.setImageDrawable(cachedFolderIcon);
             }
@@ -1674,8 +1677,11 @@ public class FileIconLoader {
      * re-ran the extension classification on every bind.
      */
     private static Drawable extensionBadge(String extension, ImageView target, Drawable fallback) {
-        int resource = FolderIconResolver.resolveFile(extension, null);
-        if (resource == R.drawable.ic_file_generic_sheet) return fallback;
+        String style = new IconStylePreferences(target.getContext()).getFolderIconStyle();
+        int resource = FolderIconResolver.resolveFile(extension, style);
+        if (resource == R.drawable.ic_file_generic_sheet
+                || "generic".equals(FolderIconResolver.typeForExtension(
+                        extension == null ? "" : extension.replace(".", "")))) return fallback;
         Drawable badge = ContextCompat.getDrawable(target.getContext(), resource);
         return badge != null ? badge : fallback;
     }
@@ -1692,7 +1698,13 @@ public class FileIconLoader {
         else ext = "";
 
         Drawable resolved;
-        if (ApkIconHelper.isApkLikeExt(ext)) {
+        int duoRes = ext.isEmpty() ? 0 : FolderIconResolver.resolveDuotoneExtension(
+                ext, iconStylePreferences.getFolderIconStyle());
+        Drawable duoArt = duoRes != 0 ? presetDrawable(context, duoRes, null) : null;
+        if (duoArt != null && !ApkIconHelper.isApkLikeExt(ext)
+                && !FileUtils.matchExt(ext, FileUtils.IMAGE_EXTS)) { // images keep real thumbnails
+            resolved = duoArt;
+        } else if (ApkIconHelper.isApkLikeExt(ext)) {
             if (isSplitApkExt(ext)) {
                 resolved = cachedArchiveIcon;
             } else {
@@ -2095,6 +2107,30 @@ public class FileIconLoader {
         if (FileIconSpec.packIconFile(context, FileIconSpec.forPath("", false, theme).iconKey()) == null) {
             cachedFileIcon = presetDrawable(context, FolderIconResolver.resolveFile(null, folderStyle), cachedFileIcon);
         }
+        // Every other kind that has OpenManager art in the chosen preset (Classic keeps its own).
+        cachedImageIcon = presetKind(context, FileIconSpec.IMAGE, "image", folderStyle, cachedImageIcon);
+        cachedVideoIcon = presetKind(context, FileIconSpec.VIDEO, "video", folderStyle, cachedVideoIcon);
+        cachedMusicIcon = presetKind(context, FileIconSpec.AUDIO, "audio", folderStyle, cachedMusicIcon);
+        cachedArscIcon = presetKind(context, FileIconSpec.ARSC, "arsc", folderStyle, cachedArscIcon);
+        cachedArchiveIcon = presetKind(context, FileIconSpec.ARCHIVE, "archive", folderStyle, cachedArchiveIcon);
+        cachedPdfIcon = presetKind(context, FileIconSpec.PDF, "pdf", folderStyle, cachedPdfIcon);
+        cachedTextIcon = presetKind(context, FileIconSpec.TEXT, "text", folderStyle, cachedTextIcon);
+        cachedElfIcon = presetKind(context, FileIconSpec.ELF, "elf", folderStyle, cachedElfIcon);
+        cachedDbIcon = presetKind(context, FileIconSpec.DATABASE, "database", folderStyle, cachedDbIcon);
+        cachedFontIcon = presetKind(context, FileIconSpec.FONT, "font", folderStyle, cachedFontIcon);
+        cachedDocIcon = presetKind(context, FileIconSpec.DOCUMENT, "document", folderStyle, cachedDocIcon);
+        cachedSheetIcon = presetKind(context, FileIconSpec.SHEET, "spreadsheet", folderStyle, cachedSheetIcon);
+        cachedSlideIcon = presetKind(context, FileIconSpec.SLIDE, "presentation", folderStyle, cachedSlideIcon);
+        cachedScriptIcon = presetKind(context, FileIconSpec.SCRIPT, "sh", folderStyle, cachedScriptIcon);
+        cachedCertIcon = presetKind(context, FileIconSpec.CERTIFICATE, "certificate", folderStyle, cachedCertIcon);
+    }
+
+    /** Preset art for one file kind, unless an icon pack configures that kind or the preset has none. */
+    private static Drawable presetKind(Context context, FileIconSpec spec, String type, String style,
+                                       Drawable current) {
+        if (FileIconSpec.packIconFile(context, spec.iconKey()) != null) return current;
+        int res = FolderIconResolver.resolveType(type, style);
+        return res == 0 ? current : presetDrawable(context, res, current);
     }
 
     private static Drawable presetDrawable(Context context, int resId, Drawable fallback) {

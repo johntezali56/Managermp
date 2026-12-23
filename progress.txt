@@ -1,0 +1,144 @@
+DARKNET PROGRESS LEDGER
+Repository: johntezali56/Managermp
+Branch: feature/darknet-advance-ui
+Rule: A step is PASSED/DONE only after its android.yml run completes successfully. Failed repairs do not advance the logical step counter.
+
+Baseline:
+- Last green workflow: #193, commit c3ad711 (as supplied in the operator handoff; not revalidated in this scan).
+- Current logical step: #211 — FAILED; counter remains 211.
+- Cancelled burst: #194–#209 (as supplied in the operator handoff).
+
+### Step #211 — FAILED
+- UTC timestamp: 2026-12-21T19:17:18Z (workflow completion)
+- Commit SHA: e1a2efaf9c227c1f5fd65ffc8429120d7545f34a
+- Files touched by failing commit: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java
+- android.yml run: #211 / 50878292680 — completed / failure
+- Failing location: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java:58
+- Exact compiler error: invalid method reference; cannot find symbol method onLocalFilePicked() in class GitHubGitActivity.
+- Root cause: the ActivityResultLauncher is registered with this::onLocalFilePicked, but GitHubGitActivity does not declare a matching onLocalFilePicked() method. This is a Java compile error, not a unit-test assertion failure. The job's "Run full and lite unit tests" step failed while compiling :app:compileFullDebugJavaWithJavac; APK build was skipped.
+- Key fact/gotcha: the earlier backslash character-literal error was not the only compile issue. Do not assume #211's repair is green from its commit message.
+- Next unlocked step: repair only the missing/mismatched onLocalFilePicked callback in GitHubGitActivity; make one repair commit, then wait for its android.yml run. Do not add Git features or refactor. The step counter stays at #211 until a successful run.
+
+Ledger initialization:
+- No existing progress.txt or dedicated progress prompt was present at the branch root or in docs/notes.
+- Existing repository guidance is in agent.md and docs/HANDOFF.md; docs/HANDOFF.md also requires an append-only docs/HANDOFF_LOG.md entry for pushed work.
+
+
+### CI event #212 — FAILED (ledger initialization commit)
+- UTC timestamp: 2026-12-21T19:30:47Z (workflow completion)
+- Commit SHA: bdf4f35df6e8d6600663ab0df8f1fea06540c26a
+- Files touched by commit: progress.txt
+- android.yml run: #212 / 50880798884 — completed / failure
+- Failing location: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java:58 (pre-existing source defect exposed by this run)
+- Exact compiler error: invalid method reference; cannot find symbol method onLocalFilePicked() in class GitHubGitActivity.
+- Root cause: registration references onLocalFilePicked, but the implemented Uri callback is named openLocalFilePicked. The callback parameter type matches OpenDocument's Uri output; the method reference name does not.
+- Key fact/gotcha: adding the ledger itself triggers the same Android workflow and cannot pass while the branch contains this compile error. Do not count #212 as a logical feature step.
+- Next unlocked step: one repair commit changing only the callback method reference to this::openLocalFilePicked and recording this failure. Wait for that commit's android.yml result before any further push.
+
+
+
+### CI event #213 — FAILED (callback-reference repair commit)
+- UTC timestamp: 2026-12-21T19:33:09Z (compiler failure observed in job log)
+- Commit SHA: 2d6148dcaebd5e69102b5a7d170d6411e988d88a
+- Files touched by failing commit: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java, progress.txt
+- android.yml run: #213 / 50881344277 — completed / failure
+- Failing location: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java lines 163, 206, 232, 291, 334, 336, 395, 397, 417, 418, 432, 459, 460, 461.
+- Exact compiler error family: "unreported exception IOException; must be caught or declared to be thrown"; also FileNotFoundException at lines 334 and 395, and GitHubApiException at line 432. The errors occur at GitHub API calls, ContentResolver stream open/read/write calls, and rethrow of non-conflict GitHubApiException.
+- Root cause: runIo accepted java.lang.Runnable, whose run() method does not declare checked exceptions. Lambdas passed to runIo therefore could not legally call methods that throw IOException or FileNotFoundException, even though runIo already had a central catch(Exception) around task.run().
+- Key fact/gotcha: the callback-name issue was fixed in 2d6148d; #213 progressed compilation far enough to expose this separate worker-lambda contract issue. Keep the worker exception handling centralized so all I/O failures reach the status view.
+- Next unlocked step: replace the runIo Runnable parameter with a private checked-exception-capable functional interface (void run() throws Exception), retaining the existing worker-thread execution and UI-thread error reporting. Make one repair commit and inspect its android.yml run before proceeding. Logical step counter remains #211.
+
+
+### CI event #214 — FAILED (checked-exception repair commit)
+- UTC timestamp: 2026-12-21T19:46:46Z (workflow completion)
+- Commit SHA: 24569ded773c67bd86273ed0684572c2ef5aaeea
+- Files touched by failing commit: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java, progress.txt, docs/HANDOFF_LOG.md
+- android.yml run: #214 / 50883662293 — completed / failure
+- Failing locations: app/src/test/java/io/github/abdurazaaqmohammed/feature/system/ToolRegistrySidebarDefaultsTest.java:51 and app/src/test/java/io/github/abdurazaaqmohammed/res/StringGovernanceTest.java:229.
+- Exact failures from test XML: sidebar expected [tools, apktool, extract, documents, recycle_bin, ftp_server, http_server, lan_transfer, network_client, command_shell, web_preview_studio], but actual also contains github_git after apktool. String governance reported the sole unused key github_git_download_title.
+- Root cause: adding github_git as a default sidebar entry intentionally changes the shipped tools list, but the old test expectation was not updated. The download-title resource was unused because CreateDocument receives the selected filename directly and no code reads that string.
+- Key fact/gotcha: Java compilation now succeeds; 2,039 tests ran, with exactly these two failures (13 skipped). APK build was skipped because unit tests failed.
+- Next unlocked step: update the sidebar expected list to include github_git and remove the unused github_git_download_title resource. No production behavior change is needed for this test repair. Logical step counter remains #211 until android.yml passes.
+
+
+### CI event #215 — SUCCESS (Git sidebar and string-governance test repair)
+- UTC timestamp: 2026-12-22T05:20:00Z (verified in this session)
+- Commit SHA: 7696cab8c98c693ee39d7819eae57e3b7e06a0c1
+- Files touched by repair: app/src/test/java/io/github/abdurazaaqmohammed/feature/system/ToolRegistrySidebarDefaultsTest.java, app/src/main/res/values/strings.xml, progress.txt, docs/HANDOFF_LOG.md.
+- android.yml run: #215 / 50887313460 — completed / success.
+- Result: the focused test/resource-governance repair passed the Android workflow.
+- Key fact/gotcha: this validates the latest repair commit only. The next required action is the bookkeeping commit recording this pass; wait for its own Android workflow before starting another feature change.
+- Logical feature step: remains #211; do not increment the feature counter based solely on this repair workflow.
+- Next unlocked action: commit this progress/handoff update, then wait for that bookkeeping commit's android.yml result.
+
+
+### CI event #217 — SUCCESS (bookkeeping commit for #215)
+- Commit SHA: 49dd154dfc2701d40cea0e2db10568d28bfd4b6c
+- android.yml run: #217 / 50980046688 — completed / success.
+- Result: logical step #211 (GitHub Git screen) is PASSED. New feature work is unlocked.
+
+### Step #212 — PASSED (Ask AI in JavaScript tools)
+- UTC timestamp: 2026-12-22T05:45:00Z (approximate)
+- Commit SHA: 6695ef0a9a190eac4cbaec945c62ae90b9ee4957
+- Files touched: feature/js/JsToolsHub.java, feature/js/ai/AiRequests.java, res/values/strings.xml, test feature/js/ai/AiRequestsTest.java
+- android.yml run: #218 / 50981875958 — completed / success (tests, debug APKs, signed release APK).
+- Gotcha: AiClient existed but nothing sent a file to it. Cloudflare needs max_tokens or replies are cut short; cut-off replies are now rejected.
+- Untested: on a device and against live AI providers.
+- Next unlocked action: after this bookkeeping commit is green, Git screen History + Create branch.
+
+
+### Steps #213 and #214 — PASSED (Git redesign; button bar and multi-file upload)
+- #213: commit 696d957e92cad265fe1ce760f61e88df59ae3a3f, android.yml #220 / 50985433366 — success.
+- #214: commit 428b27e, android.yml #221 / 50987085104 — success.
+- Also green: #219 (ledger commit ac1832c).
+- Untested on a device and against the live GitHub and AI APIs.
+- This ledger commit uses [skip ci] because it changes text only.
+- Next unlocked action: fix what the user reports from the device; then long-press "Push to GitHub" in the file manager.
+
+
+### Step #215 — PASSED (Git editor uses the app's code editor)
+- Commit SHA: d62f47e
+- android.yml run: #222 / 50995449017 — completed / success.
+- Untested on a device.
+- Next unlocked action: see docs/HANDOFF_LOG.md, "Next: AI inside DARKNET".
+
+
+### Step #216 — PASSED (Git side menu, Actions, releases/artifacts download)
+- Commit SHA: 6ff3f0c
+- android.yml run: #223 / 51042125995 — completed / success.
+- Untested on a device and against the live API.
+- Next unlocked action: rest of the user spec (see docs/HANDOFF_LOG.md), then AI inside DARKNET.
+
+### Step #217 — PASSED (new repo, fork, starred, breadcrumbs, size/SHA)
+- Commit SHA: 1434225
+- android.yml run: #224 / 51045450560 — completed / success.
+
+### Step #218 — PASSED (issues and pull requests: read, comment, merge)
+- Commit SHA: f1aeea1
+- android.yml run: #225 / 51047508004 — completed / success.
+- Untested on a device and against the live API.
+- Next unlocked action: gists, visibility toggle, then Actions secrets, then AI inside DARKNET.
+
+### Step #219 — PASSED (gists, public/private toggle)
+- Commit SHA: a9c3589
+- android.yml run: #226 / 51049603250 — success on attempt 2 (attempt 1: LanTransferServerTest BindException, flaky, unrelated).
+- Untested on a device and against the live API.
+- Next unlocked action: Actions secrets, then AI inside DARKNET.
+
+### Step #220 — PASSED (AI chat, ask about lines)
+- Commit SHA: 0b00d4f
+- android.yml run: #228 / 51057311059 — completed / success.
+- Untested on a device and against a live provider.
+- Open report: user saw "invalid stored block lengths" extracting an entry from a downloaded artifact; not reproduced.
+- New user doc docs/DARKNET-DEOBFUSCATOR-HANDOFF.md (1f91951): not started.
+
+### Step #221 — PASSED (JavaScript deobfuscator, DARKNET folder)
+- Commit SHA: b6e15f2
+- android.yml run: #230 / 51227111421 — completed / success.
+- Untested on a device.
+
+### Step #222 — PASSED (better decoded names, AI names-only pass, live Actions log, repo page layout)
+- Commit SHA: cfe9edb
+- android.yml run: #232 / 51283661960 — completed / success.
+- Untested on a device and against a live AI provider.
+- GitHub serves a job log only after the job ends; while it runs the live view shows step states.

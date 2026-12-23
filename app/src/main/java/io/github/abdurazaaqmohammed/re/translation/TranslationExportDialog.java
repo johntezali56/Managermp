@@ -72,9 +72,9 @@ public class TranslationExportDialog {
         Button browseButton = view.findViewById(R.id.translation_browse_button);
         outputPathTarget = outputPathInput;
 
-        // Set default output path to Downloads/MP Manager
-        File downloadsDir = new File(Environment.getExternalStoragePublicDirectory(
-                Environment.DIRECTORY_DOWNLOADS), "MP Manager");
+        // Set default output path to DARKNET/Translations
+        File downloadsDir = new File(io.github.abdurazaaqmohammed.data.prefs.UiPrefs.appPathDir(activity,
+                io.github.abdurazaaqmohammed.data.prefs.UiPrefs.defaultAppDir()), "Translations");
         if (!downloadsDir.exists()) downloadsDir.mkdirs();
         outputPathInput.setText(downloadsDir.getAbsolutePath());
 

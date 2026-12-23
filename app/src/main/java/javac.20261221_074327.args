@@ -1,0 +1,8 @@
+-proc:none
+-Xlint:none
+-d
+/tmp/jc4
+io/github/abdurazaaqmohammed/ui/icons/FolderIconResolver.java
+io/github/abdurazaaqmohammed/ui/main/FileIconLoader.java
+io/github/abdurazaaqmohammed/feature/files/AddStorageDialog.java
+io/github/abdurazaaqmohammed/feature/system/DocumentsBrowserActivity.java

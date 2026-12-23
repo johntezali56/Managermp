@@ -37,12 +37,12 @@ public final class IconPackPickerDialog {
         String current = prefs.getFolderIconStyle();
         List<StyleOption> options = Arrays.asList(
                 new StyleOption(IconStylePreferences.FOLDER_CLASSIC, "Classic (default)", "Badges like MT Manager", R.drawable.ic_folder_classic),
-                new StyleOption(IconStylePreferences.FOLDER_3D, "3D", "Glossy tiles and 3D folders", R.drawable.ic_folder_3d),
-                new StyleOption(IconStylePreferences.FOLDER_PAPER, "Paper", "Paper sheets with a colored label", R.drawable.ic_folder_paper),
-                new StyleOption(IconStylePreferences.FOLDER_DESKTOP, "Desktop", "Manila folders and white sheets, Windows 11 style", R.drawable.ic_folder_desktop),
-                new StyleOption(IconStylePreferences.FOLDER_MATERIAL, "Material", "Flat matte amber folders, files on one sheet with a small badge", R.drawable.ic_folder_material),
-                new StyleOption(IconStylePreferences.FOLDER_MATERIAL_YOU, "Material You", "Flat folders in your wallpaper colors (Android 12+), files on one sheet", R.drawable.ic_folder_material_you),
-                new StyleOption(IconStylePreferences.FOLDER_DUOTONE, "Duotone", "Crafted folded sheets with badges, black-and-grey layered folders", R.drawable.ic_folder_duotone)
+                new StyleOption(IconStylePreferences.FOLDER_3D, "3D", "Glossy tiles and 3D folders", R.drawable.file3d_directory_icon),
+                new StyleOption(IconStylePreferences.FOLDER_PAPER, "Paper", "Paper sheets with a colored label", R.drawable.filepaper_directory_icon),
+                new StyleOption(IconStylePreferences.FOLDER_DESKTOP, "Desktop", "Manila folders and white sheets, Windows 11 style", R.drawable.filedesk_directory_icon),
+                new StyleOption(IconStylePreferences.FOLDER_MATERIAL, "Material", "Flat matte amber folders, files on one sheet with a small badge", R.drawable.filem3_directory_icon),
+                new StyleOption(IconStylePreferences.FOLDER_MATERIAL_YOU, "Material You", "Flat folders in your wallpaper colors (Android 12+), files on one sheet", R.drawable.fileyou_directory_icon),
+                new StyleOption(IconStylePreferences.FOLDER_DUOTONE, "Duotone", "Crafted folded sheets with badges, black-and-grey layered folders", R.drawable.fileduo_directory_icon)
         );
         showDialog(context, "Folder and file icons", R.drawable.ic_folder_desktop, options, current, selected -> {
             prefs.setFolderIconStyle(selected.key);
@@ -55,10 +55,10 @@ public final class IconPackPickerDialog {
         String current = prefs.getAppIconStyle();
         List<StyleOption> options = Arrays.asList(
                 new StyleOption(IconStylePreferences.NAV_CLASSIC, "Classic (default)", "Round badges, as always", R.drawable.ic_side_terminal),
-                new StyleOption(IconStylePreferences.NAV_3D, "3D", "Full-color 3D icons with depth and shine", R.drawable.ic_side_apktool),
-                new StyleOption(IconStylePreferences.NAV_MODERN, "Modern", "Rounded outline icons with a soft fill", R.drawable.ic_side_applications),
-                new StyleOption(IconStylePreferences.NAV_SIMPLE, "Simple", "Background-free crafted duotone objects without tiles or boxes", R.drawable.ic_side_terminal),
-                new StyleOption(IconStylePreferences.NAV_LINEAR, "Linear", "Clean line icons in the accent color (Lucide, 2dp strokes)", R.drawable.ic_lin_terminal)
+                new StyleOption(IconStylePreferences.NAV_3D, "3D", "Full-color 3D icons with depth and shine", R.drawable.ui3d_terminal),
+                new StyleOption(IconStylePreferences.NAV_MODERN, "Modern", "Rounded outline icons with a soft fill", R.drawable.uimodern_terminal),
+                new StyleOption(IconStylePreferences.NAV_SIMPLE, "Simple", "Background-free crafted duotone objects without tiles or boxes", R.drawable.uisimple_terminal),
+                new StyleOption(IconStylePreferences.NAV_LINEAR, "Linear", "Clean line icons in the accent color (Lucide, 2dp strokes)", R.drawable.uilucide_terminal)
         );
         showDialog(context, "App icons (side bar and buttons)", R.drawable.ic_side_terminal, options, current, selected -> {
             prefs.setAppIconStyle(selected.key);

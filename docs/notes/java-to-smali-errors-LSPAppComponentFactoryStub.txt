@@ -1,0 +1,5 @@
+This Java could not be compiled back to Smali (10 errors).
+- Uses Android internal classes the bundled android.jar lacks: android.app.ActivityThread, android.content.pm.IPackageManager, android.os.ServiceManager.
+- The decompiler wrote variables it never declared (c3, th).
+Class: org/lsposed/lspatch/metaloader/LSPAppComponentFactoryStub (user report 2026-12-21, pasted in chat; full text trimmed)
+Errors: cannot resolve ActivityThread / IPackageManager / ServiceManager (hidden APIs); `c2 = c3;` c3 not a variable; `th.addSuppressed(th5)` th not a variable.
