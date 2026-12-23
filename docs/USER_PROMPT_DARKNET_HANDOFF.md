@@ -141,3 +141,8 @@ At the end of each work session, report:
 - Added: usage-based names for decoded JavaScript, AI names-only pass, live Actions run view, tidier Git repo page.
 - Not tested on a device or against a live AI provider.
 - Next: user's device check of these, then Actions secrets and the smali AI helper.
+
+## Release 1.1.7 (2026-12-23)
+- `feature/darknet-advance-ui` merged into `main`; version 1.1.7 (code 17), commit 028208e, tag v1.1.7.
+- android.yml #233 passed; release.yml run 51309314897 published darknet-1.1.7.apk.
+- Not tested on a device by the assistant.
