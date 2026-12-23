@@ -135,3 +135,9 @@ At the end of each work session, report:
 - **CI:** exact `android.yml` run number/ID and status, or explicitly say no run was visible.
 - **Logical step:** current number and whether it is unlocked.
 - **Next action:** exact next operation, with no speculative claims.
+
+## Latest state (2026-12-23, step #222)
+- Branch `feature/darknet-advance-ui`, commit cfe9edb; android.yml #232 / 51283661960 passed.
+- Added: usage-based names for decoded JavaScript, AI names-only pass, live Actions run view, tidier Git repo page.
+- Not tested on a device or against a live AI provider.
+- Next: user's device check of these, then Actions secrets and the smali AI helper.
