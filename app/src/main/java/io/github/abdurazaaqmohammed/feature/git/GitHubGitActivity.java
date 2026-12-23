@@ -3,6 +3,10 @@ package io.github.abdurazaaqmohammed.feature.git;
 import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Typeface;
+import android.widget.ImageView;
+import android.view.ViewGroup;
+import android.text.TextUtils;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
@@ -67,6 +71,9 @@ public final class GitHubGitActivity extends BaseActivity {
             MENU_NEW_REPO = 16, MENU_FORK = 17, MENU_ISSUES = 18, MENU_GISTS = 19,
             MENU_VISIBILITY = 20, MENU_AI = 21;
     private static final int ACCENT = 0xFF22D3EE, PANEL = 0xFF111214, PANEL_TEXT = 0xFFF1F3F5, PANEL_MUTED = 0xFF9AA0A6;
+    private static final int SURFACE = 0x1F9AA0A6, FOLDER_COLOR = 0xFFFFD54F;
+    /** Row prefixes of equal length, telling folders from files. */
+    private static final String FOLDER_ROW = "d ", FILE_ROW = "f ";
     private static final int MAX_UPLOAD_BYTES = 20 * 1024 * 1024, MAX_UPLOAD_FILES = 100;
     private static final int MAX_EDIT_CHARS = 500_000;
 
@@ -152,11 +159,14 @@ public final class GitHubGitActivity extends BaseActivity {
 
         listView = column();
         LinearLayout chips = new LinearLayout(this);
-        chips.setPadding(dpPx(8), 0, dpPx(8), 0);
-        repoButton = flatButton(v -> pickRepository());
-        branchButton = flatButton(v -> pickBranch());
-        chips.addView(repoButton, new LinearLayout.LayoutParams(0, -2, 3));
-        chips.addView(branchButton, new LinearLayout.LayoutParams(0, -2, 2));
+        chips.setGravity(Gravity.CENTER_VERTICAL);
+        chips.setPadding(dpPx(12), 0, dpPx(12), 0);
+        repoButton = pill(v -> pickRepository());
+        branchButton = pill(v -> pickBranch());
+        chips.addView(repoButton, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(-2, -2);
+        beside.setMarginStart(dpPx(8));
+        chips.addView(branchButton, beside);
         listView.addView(chips);
         crumbScroll = new HorizontalScrollView(this);
         crumbs = new LinearLayout(this);
@@ -165,9 +175,20 @@ public final class GitHubGitActivity extends BaseActivity {
         listView.addView(crumbScroll);
         filter = field(R.string.github_git_path_search);
         filter.addTextChangedListener(watcher(this::renderTree));
-        listView.addView(filter, new LinearLayout.LayoutParams(-1, -2));
+        GradientDrawable box = new GradientDrawable();
+        box.setColor(SURFACE);
+        box.setCornerRadius(dpPx(12));
+        filter.setBackground(box);
+        filter.setTextSize(15);
+        LinearLayout.LayoutParams search = new LinearLayout.LayoutParams(-1, -2);
+        search.setMargins(dpPx(12), dpPx(4), dpPx(12), dpPx(8));
+        listView.addView(filter, search);
         ListView files = new ListView(this);
-        rowAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<>());
+        rowAdapter = new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, new ArrayList<>()) {
+            @Override public View getView(int position, View reused, ViewGroup parent) {
+                return fileRow(getItem(position), reused);
+            }
+        };
         files.setAdapter(rowAdapter);
         files.setOnItemClickListener((parent, view, position, id) -> openRow(rows.get(position)));
         listView.addView(files, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -196,6 +217,57 @@ public final class GitHubGitActivity extends BaseActivity {
         side.gravity = GravityCompat.START;
         drawer.addView(buildSideMenu(), side);
         setContentView(drawer);
+    }
+
+    private Button pill(View.OnClickListener click) {
+        MaterialButton button = new MaterialButton(this, null,
+                com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        button.setAllCaps(false);
+        button.setTextSize(13);
+        button.setCornerRadius(dpPx(20));
+        button.setStrokeColor(android.content.res.ColorStateList.valueOf(ACCENT));
+        button.setSingleLine(true);
+        button.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+        button.setMaxWidth(dpPx(200));
+        button.setOnClickListener(click);
+        return button;
+    }
+
+    /** Icon, then the name with size and short SHA underneath. */
+    private View fileRow(String row, View reused) {
+        LinearLayout line = reused instanceof LinearLayout used ? used : null;
+        if (line == null) {
+            line = new LinearLayout(this);
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            line.setMinimumHeight(dpPx(56));
+            line.setPadding(dpPx(16), dpPx(8), dpPx(16), dpPx(8));
+            line.addView(new ImageView(this), new LinearLayout.LayoutParams(dpPx(24), dpPx(24)));
+            LinearLayout text = column();
+            TextView name = new TextView(this);
+            name.setTextSize(15);
+            name.setSingleLine(true);
+            name.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+            text.addView(name);
+            TextView detail = new TextView(this);
+            detail.setTextSize(12);
+            detail.setTextColor(PANEL_MUTED);
+            text.addView(detail);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -2, 1);
+            params.setMarginStart(dpPx(14));
+            line.addView(text, params);
+        }
+        boolean folder = row.startsWith(FOLDER_ROW);
+        int newline = row.indexOf('\n');
+        ImageView icon = (ImageView) line.getChildAt(0);
+        icon.setImageResource(folder ? R.drawable.ic_folder : R.drawable.ic_file);
+        icon.setColorFilter(folder ? FOLDER_COLOR : PANEL_MUTED);
+        LinearLayout text = (LinearLayout) line.getChildAt(1);
+        String name = newline < 0 ? row : row.substring(0, newline);
+        ((TextView) text.getChildAt(0)).setText(name.substring(FOLDER_ROW.length()));
+        TextView detail = (TextView) text.getChildAt(1);
+        detail.setVisibility(newline < 0 ? View.GONE : View.VISIBLE);
+        if (newline >= 0) detail.setText(row.substring(newline + 1).trim());
+        return line;
     }
 
     private View buildSideMenu() {
@@ -804,7 +876,7 @@ public final class GitHubGitActivity extends BaseActivity {
                     ? row.path().substring(row.path().lastIndexOf('/') + 1) : row.path();
             String detail = row.directory() || row.sha().length() < 7 ? ""
                     : "\n      " + GitHubGitLogic.size(row.size()) + " · " + row.sha().substring(0, 7);
-            rowAdapter.add((row.directory() ? "📁  " : "📄  ") + label + detail);
+            rowAdapter.add((row.directory() ? FOLDER_ROW : FILE_ROW) + label + detail);
         }
     }
 

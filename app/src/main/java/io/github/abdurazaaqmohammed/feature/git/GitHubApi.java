@@ -6,9 +6,11 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -47,24 +49,42 @@ public final class GitHubApi {
         return result;
     }
 
-    public String runSteps(String repo, long runId) throws IOException {
-        JSONArray jobs = list(repoPath(repo) + "/actions/runs/" + runId + "/jobs", "jobs");
-        StringBuilder out = new StringBuilder();
+    public record Step(String name, String status, String conclusion) {}
+
+    public record Job(long id, String name, String status, String conclusion, List<Step> steps) {}
+
+    /** "queued", "in_progress" or "completed", followed by the conclusion once there is one. */
+    public String[] runState(String repo, long runId) throws IOException {
+        JSONObject run = request("GET", repoPath(repo) + "/actions/runs/" + runId, null);
+        return new String[]{run.optString("status"), run.isNull("conclusion") ? "" : run.optString("conclusion")};
+    }
+
+    public List<Job> listJobs(String repo, long runId) throws IOException {
+        JSONArray jobs = list(repoPath(repo) + "/actions/runs/" + runId + "/jobs?per_page=50", "jobs");
+        List<Job> result = new ArrayList<>();
         for (int i = 0; i < jobs.length(); i++) {
             JSONObject job = jobs.optJSONObject(i);
             if (job == null) continue;
-            out.append(GitHubGitLogic.statusMark(job.optString("status"), job.optString("conclusion")))
-                    .append(' ').append(job.optString("name")).append('\n');
-            JSONArray steps = job.optJSONArray("steps");
-            for (int s = 0; steps != null && s < steps.length(); s++) {
-                JSONObject step = steps.optJSONObject(s);
-                if (step == null) continue;
-                out.append("    ")
-                        .append(GitHubGitLogic.statusMark(step.optString("status"), step.optString("conclusion")))
-                        .append(' ').append(step.optString("name")).append('\n');
+            List<Step> steps = new ArrayList<>();
+            JSONArray array = job.optJSONArray("steps");
+            for (int s = 0; array != null && s < array.length(); s++) {
+                JSONObject step = array.optJSONObject(s);
+                if (step != null) steps.add(new Step(step.optString("name"), step.optString("status"),
+                        step.isNull("conclusion") ? "" : step.optString("conclusion")));
             }
+            result.add(new Job(job.optLong("id"), job.optString("name"), job.optString("status"),
+                    job.isNull("conclusion") ? "" : job.optString("conclusion"), steps));
         }
-        return out.toString();
+        return result;
+    }
+
+    /** The end of a job's log. GitHub serves it through a short-lived link on another host. */
+    public String jobLog(String repo, long jobId, int maxLines) throws IOException {
+        try (InputStream in = follow(repoPath(repo) + "/actions/jobs/" + jobId + "/logs",
+                "application/vnd.github+json")) {
+            return GitHubGitLogic.logTail(new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8)),
+                    maxLines);
+        }
     }
 
     public List<Item> listWorkflows(String repo) throws IOException {
@@ -126,13 +146,18 @@ public final class GitHubApi {
      * token is never sent to that other host.
      */
     public InputStream openDownload(String repo, Item item) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(API + repoPath(repo)
-                + (item.asset() ? "/releases/assets/" + item.id() : "/actions/artifacts/" + item.id() + "/zip"))
-                .openConnection();
+        return follow(repoPath(repo)
+                + (item.asset() ? "/releases/assets/" + item.id() : "/actions/artifacts/" + item.id() + "/zip"),
+                item.asset() ? "application/octet-stream" : "application/vnd.github+json");
+    }
+
+    /** GET that follows one redirect without sending the token to the other host. */
+    private InputStream follow(String path, String accept) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(API + path).openConnection();
         connection.setInstanceFollowRedirects(false);
         connection.setConnectTimeout(15000);
         connection.setReadTimeout(60000);
-        connection.setRequestProperty("Accept", item.asset() ? "application/octet-stream" : "application/vnd.github+json");
+        connection.setRequestProperty("Accept", accept);
         connection.setRequestProperty("Authorization", "Bearer " + token);
         connection.setRequestProperty("User-Agent", "Darknet-MP-Git");
         int code = connection.getResponseCode();

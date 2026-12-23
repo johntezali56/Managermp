@@ -55,6 +55,28 @@ public final class GitHubGitLogic {
         return statusCode == 409;
     }
 
+    /** The last lines of an Actions log without timestamps, colour codes or group markers. */
+    public static String logTail(java.io.BufferedReader log, int maxLines) throws java.io.IOException {
+        java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>();
+        String line;
+        while ((line = log.readLine()) != null) {
+            line = line.replaceFirst("^\\uFEFF?\\d{4}-\\d\\d-\\d\\dT[\\d:.]+Z ?", "")
+                    .replaceAll("\u001B\\[[0-9;]*[A-Za-z]", "");
+            if (line.startsWith("##[endgroup]") || line.trim().isEmpty()) continue;
+            if (line.startsWith("##[group]")) line = "> " + line.substring(9);
+            if (line.length() > 400) line = line.substring(0, 400) + "...";
+            tail.add(line);
+            if (tail.size() > maxLines) tail.removeFirst();
+        }
+        return String.join("\n", tail);
+    }
+
+    /** Whether a log line should stand out as a failure. */
+    public static boolean isErrorLine(String line) {
+        return line.startsWith("##[error]") || line.startsWith("e: ") || line.contains("FAILED")
+                || line.contains("error:") || line.contains("Exception:") || line.startsWith("* What went wrong");
+    }
+
     /** Short SHA, first line of the message, then author and day. */
     public static String commitLine(String sha, String message, String author, String date) {
         String shortSha = sha.length() > 7 ? sha.substring(0, 7) : sha;

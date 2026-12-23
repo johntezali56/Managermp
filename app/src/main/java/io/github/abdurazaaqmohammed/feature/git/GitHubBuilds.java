@@ -33,15 +33,18 @@ final class GitHubBuilds {
 
     private final AppCompatActivity activity;
     private final Host host;
+    private final GitHubRunLog live;
     private final ExecutorService downloads = Executors.newSingleThreadExecutor();
 
     GitHubBuilds(AppCompatActivity activity, Host host) {
         this.activity = activity;
         this.host = host;
+        this.live = new GitHubRunLog(activity, host);
     }
 
     void shutdown() {
         downloads.shutdownNow();
+        live.shutdown();
     }
 
     void showRuns(String repo, String branch) {
@@ -51,24 +54,10 @@ final class GitHubBuilds {
             host.ui(() -> {
                 host.status(runs.isEmpty() ? activity.getString(R.string.github_git_no_runs) : "");
                 new AlertDialog.Builder(activity).setTitle(R.string.github_git_actions)
-                        .setItems(labels(runs), (d, w) -> showRun(repo, runs.get(w)))
+                        .setItems(labels(runs), (d, w) -> live.show(repo, runs.get(w),
+                                () -> showArtifacts(repo, runs.get(w).id())))
                         .setPositiveButton(R.string.github_git_run_workflow, (d, w) -> pickWorkflow(repo, branch))
                         .setNeutralButton(R.string.github_git_action_refresh, (d, w) -> showRuns(repo, branch))
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show();
-            });
-        });
-    }
-
-    /** Jobs and their steps, which is enough to see where a build failed. */
-    private void showRun(String repo, GitHubApi.Item run) {
-        host.status(activity.getString(R.string.github_git_loading));
-        host.io(() -> {
-            String steps = host.api().runSteps(repo, run.id());
-            host.ui(() -> {
-                host.status("");
-                new AlertDialog.Builder(activity).setTitle(run.label()).setMessage(steps)
-                        .setPositiveButton(R.string.github_git_artifacts, (d, w) -> showArtifacts(repo, run.id()))
                         .setNegativeButton(android.R.string.cancel, null)
                         .show();
             });

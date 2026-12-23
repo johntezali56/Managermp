@@ -25,6 +25,8 @@ final class JsDeobfuscator {
         String code;
         int strings;
         int unresolved;
+        /** The names this decoder made up, for a later pass to improve. */
+        final List<String> guessed = new ArrayList<>();
     }
 
     private static final String ALPHABET =
@@ -63,9 +65,11 @@ final class JsDeobfuscator {
     private final Set<JsNode> machinery = Collections.newSetFromMap(new IdentityHashMap<>());
     private JsScopes scopes;
     private long steps;
+    private final boolean uniqueNames;
 
-    private JsDeobfuscator(JsNode program) {
+    private JsDeobfuscator(JsNode program, boolean uniqueNames) {
         this.program = program;
+        this.uniqueNames = uniqueNames;
     }
 
     /**
@@ -73,9 +77,14 @@ final class JsDeobfuscator {
      * a short reason when it does but this decoder cannot finish.
      */
     static Result run(String source) {
+        return run(source, false);
+    }
+
+    /** uniqueNames gives every made-up name once in the file, so it can be mapped to a new one. */
+    static Result run(String source, boolean uniqueNames) {
         if (!source.contains("function")) return null;
         JsNode program = JsParser.parse(source);
-        return new JsDeobfuscator(program).process();
+        return new JsDeobfuscator(program, uniqueNames).process();
     }
 
     private Result process() {
@@ -805,13 +814,6 @@ final class JsDeobfuscator {
     }
 
     // ---- readable names
-    private void collectNames(JsNode n, Set<String> names) {
-        if (n.value != null && (n.is("Id") || n.is("FunctionDecl") || n.is("FunctionExpr") || n.is("Class"))) {
-            names.add(n.value);
-        }
-        for (JsNode k : n.kids) collectNames(k, names);
-    }
-
     private static String camel(String words) {
         StringBuilder out = new StringBuilder();
         boolean upper = false;
@@ -827,13 +829,9 @@ final class JsDeobfuscator {
         return out.toString();
     }
 
-    private String suggest(Binding b) {
+    /** Name after the module for imports; other names come from how the code uses them. */
+    private String suggest(Binding b, JsNameHints hints) {
         JsNode d = b.decl;
-        if (b.param) {
-            JsNode p = scopes.parents.get(d);
-            JsNode owner = p == null ? null : scopes.parents.get(p);
-            return p != null && p.is("Try") ? "error" : owner != null ? "arg" : "value";
-        }
         if (d.is("Spec")) {
             JsNode statement = scopes.parents.get(d);
             String module = statement.kids.get(statement.kids.size() - 1).value;
@@ -843,20 +841,8 @@ final class JsDeobfuscator {
             return camel(parts[i].replaceAll("\\.[cm]?js$", ""));
         }
         if (d.is("FunctionDecl") || d.is("FunctionExpr")) return "helper";
-        if (d.is("Declarator") && d.kids.size() > 1) {
-            JsNode init = d.kid(1);
-            if (init.is("Call")) {
-                JsNode f = init.kid(0);
-                String name = f.is("Id") ? f.value : f.is("Member") ? memberName(f) : null;
-                if (name != null && !GENERATED.matcher(name).matches()) return camel(name) + "Result";
-            }
-            if (init.is("Object")) return "options";
-            if (init.is("Array")) return "list";
-            if (init.is("Str")) return "text";
-            if (init.is("Num")) return "number";
-            if (init.is("FunctionExpr") || init.is("Arrow")) return "helper";
-        }
-        return "value";
+        String hint = hints.hint(b);
+        return hint == null ? "value" : hint;
     }
 
     private boolean exported(JsNode declaration) {
@@ -868,30 +854,17 @@ final class JsDeobfuscator {
     }
 
     private void rename() {
-        Set<String> taken = new HashSet<>(JsTokenizer.KEYWORDS);
-        collectNames(program, taken);
-        Map<Binding, String> names = new HashMap<>();
+        Set<Binding> changing = new HashSet<>();
         for (Binding b : scopes.all) {
             // Exported names are part of how other files use this one.
-            if (b.pinned || !GENERATED.matcher(b.name).matches() || exported(b.decl)) continue;
-            String base = suggest(b);
-            String name = base;
-            for (int i = 2; taken.contains(name); i++) name = base + i;
-            taken.add(name);
-            names.put(b, name);
+            if (!b.pinned && GENERATED.matcher(b.name).matches() && !exported(b.decl)) changing.add(b);
         }
-        apply(program, names);
-    }
-
-    private void apply(JsNode n, Map<Binding, String> names) {
-        if (n.is("Id")) {
-            String name = names.get(scopes.refs.get(n));
-            if (name == null) name = names.get(scopes.decls.get(n));
-            if (name != null) n.value = name;
-        } else if (n.is("FunctionDecl") || n.is("FunctionExpr")) {
-            String name = names.get(scopes.decls.get(n));
-            if (name != null) n.value = name;
+        JsRenamer renamer = new JsRenamer(program, scopes, changing, uniqueNames);
+        JsNameHints hints = new JsNameHints(scopes, renamer::nameOf);
+        // In file order, so a name can build on the ones declared before it.
+        for (Binding b : scopes.all) {
+            if (changing.contains(b)) result.guessed.add(renamer.assign(b, suggest(b, hints)));
         }
-        for (JsNode k : n.kids) apply(k, names);
+        renamer.apply(program);
     }
 }

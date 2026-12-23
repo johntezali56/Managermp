@@ -90,4 +90,12 @@ public class GitHubGitLogicTest {
             assertFalse(bad, GitHubGitLogic.isValidBranchName(bad));
         }
     }
+
+    @Test public void logTailDropsTimestampsAndKeepsTheEnd() throws java.io.IOException {
+        String raw = "2026-12-23T08:00:00.1234567Z first\n2026-12-23T08:00:01.0Z ##[group]Build\n"
+                + "##[endgroup]\n2026-12-23T08:00:02.0Z \u001B[31mBUILD FAILED\u001B[0m\n";
+        String tail = GitHubGitLogic.logTail(new java.io.BufferedReader(new java.io.StringReader(raw)), 2);
+        assertEquals("> Build\nBUILD FAILED", tail);
+        assertTrue(GitHubGitLogic.isErrorLine("BUILD FAILED"));
+    }
 }

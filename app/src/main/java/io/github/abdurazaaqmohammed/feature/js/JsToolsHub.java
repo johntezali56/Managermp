@@ -138,8 +138,14 @@ public final class JsToolsHub {
             String error = null;
             try {
                 String src = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+                // Obfuscated files are decoded on the phone first; the model sees readable code.
+                JsDeobfuscator.Result decoded = JsAiNames.decode(src);
+                if (decoded != null) src = decoded.code;
                 if (src.length() > AiRequests.MAX_SOURCE_CHARS) {
                     error = activity.getString(R.string.js_tools_ai_too_big);
+                } else if (decoded != null && AiRequests.isBlank(request)) {
+                    reply = JsAiNames.apply(decoded, AiClient.ask(config, AiRequests.NAMES_RULES,
+                            JsAiNames.question(decoded)));
                 } else {
                     reply = AiClient.ask(config, AiRequests.systemFor(request),
                             AiRequests.userFor(request, src));
