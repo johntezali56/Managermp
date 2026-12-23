@@ -113,3 +113,10 @@ Open question for the user: which provider should the smali helper use first?
 - New JsParser/JsPrinter/JsScopes/JsDeobfuscator: string table, rotation, base64/RC4, wrappers, helper objects, shuffled switches, renaming. Never executes the input; unsupported files get a note and the old cleanup.
 - Checked locally on the user's sample: 133 strings, 0 unresolved; original and cleaned made the same 40 stubbed calls.
 - Default working folder is now DARKNET (was MP Manager): Extracted APKs, Decompiled, JavaScript, Translations. Old files are not moved (user's choice).
+
+## 2026-12-23 — Names, live log, repo page (step #222)
+- JsNameHints + JsRenamer: names come from how values are used and may repeat in unrelated functions.
+- "Ask AI" with a blank request on an obfuscated file asks for names only (JsAiNames); they are applied locally, so code cannot change.
+- GitHubRunLog: terminal-style run view, polls every 4 s; job logs appear when each job ends.
+- Repo page: pill buttons, boxed search, two-line file rows with yellow folder icons.
+- Checked locally: both user samples behave the same as their originals under stubs; rename tests pass.

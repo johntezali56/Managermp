@@ -136,3 +136,9 @@ Ledger initialization:
 - Commit SHA: b6e15f2
 - android.yml run: #230 / 51227111421 — completed / success.
 - Untested on a device.
+
+### Step #222 — PASSED (better decoded names, AI names-only pass, live Actions log, repo page layout)
+- Commit SHA: cfe9edb
+- android.yml run: #232 / 51283661960 — completed / success.
+- Untested on a device and against a live AI provider.
+- GitHub serves a job log only after the job ends; while it runs the live view shows step states.
