@@ -125,3 +125,8 @@ Open question for the user: which provider should the smali helper use first?
 - Added Hacker, Redline and Synthwave themes (Settings > Appearance) with matching launcher icons.
 - CI run #235 (51595290936) passed: full+lite unit tests, debug APKs, signed release artifact.
 - Untested on a device. Not merged to main; the artifact also contains the unreleased heavy decoder (9859e72).
+
+## 2026-12-25 — Terminal, live splash, themed backgrounds (ded9c7c)
+- Full screen DARKNET terminal (module `terminal`; earlier opening crash fixed: text size set before typeface).
+- Four themes (Hacker, Redline, Cyan, Gold) with animated splash and dimmed background supplied by the owner.
+- CI run #240 (51687932529) passed, including the signed release. Untested on a device. Not merged to main.
