@@ -8,9 +8,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.ImageView;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 
 /**
  * Displays the branded launch artwork on every launcher entry, then opens the
@@ -18,7 +18,7 @@ import io.github.abdurazaaqmohammed.MPManager.R;
  */
 public final class SplashActivity extends Activity {
 
-    private static final long SPLASH_DURATION_MS = 1100L;
+    private static final long SPLASH_DURATION_MS = 2200L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable openMain = () -> {
         if (isFinishing() || isDestroyed()) return;
@@ -36,12 +36,9 @@ public final class SplashActivity extends Activity {
         getWindow().setNavigationBarColor(Color.BLACK);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
 
-        ImageView artwork = new ImageView(this);
-        artwork.setImageResource(R.drawable.darknet_mp_splash);
-        artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        artwork.setBackgroundColor(Color.BLACK);
-        artwork.setContentDescription(getString(R.string.app_name));
-        setContentView(artwork, new android.view.ViewGroup.LayoutParams(
+        TerminalSplashView terminal = new TerminalSplashView(this, ThemeRegistry.getCurrentId(this));
+        terminal.setContentDescription(getString(R.string.app_name));
+        setContentView(terminal, new android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT));
 

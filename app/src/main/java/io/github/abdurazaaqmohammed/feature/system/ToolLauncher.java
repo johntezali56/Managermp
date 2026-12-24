@@ -82,6 +82,7 @@ public final class ToolLauncher {
             case "logcat" -> LogcatActivity.class;
             case "frida_console" -> FridaConsoleActivity.class;
             case "command_shell" -> CommandShellActivity.class;
+            case "terminal" -> io.github.abdurazaaqmohammed.terminal.TerminalActivity.class;
             case "app_ops" -> AppOpsActivity.class;
             case "process_monitor" -> ProcessMonitorActivity.class;
             case "set_edit" -> SetEditActivity.class;

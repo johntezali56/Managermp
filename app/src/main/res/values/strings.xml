@@ -4057,4 +4057,6 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="add_storage_sftp_sub">Secure SSH file transfer (SFTP)</string>
     <string name="add_storage_webdav">WebDAV server</string>
     <string name="add_storage_webdav_sub">Remote cloud and WebDAV storage</string>
+    <string name="terminal_tool_title">Terminal</string>
+    <string name="terminal_tool_subtitle">Interactive shell with arrows and Ctrl keys</string>
 </resources>

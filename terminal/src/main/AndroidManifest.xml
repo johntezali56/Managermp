@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Opened from inside the app only: it can start a root shell. -->
+        <activity
+            android:name="io.github.abdurazaaqmohammed.terminal.TerminalActivity"
+            android:label="Terminal"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
+            android:exported="false" />
+    </application>
+
+</manifest>
