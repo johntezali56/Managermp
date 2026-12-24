@@ -146,3 +146,7 @@ At the end of each work session, report:
 - `feature/darknet-advance-ui` merged into `main`; version 1.1.7 (code 17), commit 028208e, tag v1.1.7.
 - android.yml #233 passed; release.yml run 51309314897 published darknet-1.1.7.apk.
 - Not tested on a device by the assistant.
+
+## Step #223 (2026-12-24)
+- Feature branch commit 9859e72 (android.yml #234 passed): decodes numbers and text in the heavier obfuscation. Not merged or released.
+- Open: undo control-flow scrambling; device test.
