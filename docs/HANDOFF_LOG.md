@@ -120,3 +120,8 @@ Open question for the user: which provider should the smali helper use first?
 - GitHubRunLog: terminal-style run view, polls every 4 s; job logs appear when each job ends.
 - Repo page: pill buttons, boxed search, two-line file rows with yellow folder icons.
 - Checked locally: both user samples behave the same as their originals under stubs; rename tests pass.
+
+## 2026-12-24 — DARKNET themes (ac65d02)
+- Added Hacker, Redline and Synthwave themes (Settings > Appearance) with matching launcher icons.
+- CI run #235 (51595290936) passed: full+lite unit tests, debug APKs, signed release artifact.
+- Untested on a device. Not merged to main; the artifact also contains the unreleased heavy decoder (9859e72).
