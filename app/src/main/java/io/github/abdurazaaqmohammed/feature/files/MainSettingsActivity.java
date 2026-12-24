@@ -161,6 +161,8 @@ public class MainSettingsActivity extends BaseActivity {
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
         if (prefs.getBoolean("material3_dynamic_colors_enabled", false)
+                && !io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes.isDarknet(
+                        io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry.getCurrentId(this))
                 && !prefs.getBoolean("ultra_ram_mode", false)
                 && !"vector".equals(prefs.getString("thumbnail_engine_mode", "full"))) {
             com.google.android.material.color.DynamicColors.applyToActivityIfAvailable(this);

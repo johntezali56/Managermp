@@ -298,9 +298,32 @@ public class SettingsController {
             themeButtons.check(R.id.darkThemeButton);
         } else if (BuiltInThemes.BLACK_ID.equals(currentThemeId)) {
             themeButtons.check(R.id.blackThemeButton);
-        } else {
+        } else if (!BuiltInThemes.isDarknet(currentThemeId)) {
             themeButtons.check(R.id.systemThemeButton);
         }
+        MaterialButtonToggleGroup darknetButtons = settingsDialog.findViewById(R.id.darknetThemeGroup);
+        if (activePack == null && BuiltInThemes.isDarknet(currentThemeId)) {
+            themeButtons.setSelectionRequired(false);
+            themeButtons.clearChecked();
+            darknetButtons.check(BuiltInThemes.HACKER_ID.equals(currentThemeId) ? R.id.hackerThemeButton
+                    : BuiltInThemes.REDLINE_ID.equals(currentThemeId) ? R.id.redlineThemeButton
+                    : R.id.synthwaveThemeButton);
+        }
+        darknetButtons.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked) return;
+            String pluginId = checkedId == R.id.hackerThemeButton ? BuiltInThemes.HACKER_ID
+                    : checkedId == R.id.redlineThemeButton ? BuiltInThemes.REDLINE_ID
+                    : BuiltInThemes.SYNTHWAVE_ID;
+            themeButtons.setSelectionRequired(false);
+            themeButtons.clearChecked();
+            ThemePacks.deactivate(activity);
+            updateInstalledThemeButton(installedThemes, null);
+            applySystemThemeFlag(false);
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+            ThemeRegistry.setCurrentId(activity, pluginId);
+            settings.edit().putInt("theme", ThemeRegistry.currentStyleRes(activity)).apply();
+            refreshTheme();
+        });
         for (int i = 0; i < themeButtons.getChildCount(); i++) {
             View child = themeButtons.getChildAt(i);
             if (child instanceof MaterialButton) {
@@ -322,6 +345,7 @@ public class SettingsController {
 
         themeButtons.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (isChecked) {
+                darknetButtons.clearChecked();
                 String pluginId;
                 boolean system = false;
                 if (checkedId == R.id.lightThemeButton) {
@@ -458,7 +482,9 @@ public class SettingsController {
                     && settings.getBoolean("material3_dynamic_colors_enabled", false));
             dynamicColorsSwitch.setOnCheckedChangeListener((button, checked) -> {
                 settings.edit().putBoolean("material3_dynamic_colors_enabled", checked).apply();
-                if (checked) DynamicColors.applyToActivityIfAvailable(activity);
+                if (checked && !BuiltInThemes.isDarknet(ThemeRegistry.getCurrentId(activity))) {
+                    DynamicColors.applyToActivityIfAvailable(activity);
+                }
                 activity.recreate();
             });
         }

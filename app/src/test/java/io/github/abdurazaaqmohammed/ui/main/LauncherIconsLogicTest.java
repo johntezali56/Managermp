@@ -238,4 +238,15 @@ public class LauncherIconsLogicTest {
                     LauncherIcons.atLeastOneEnabled(running));
         }
     }
+
+    @Test
+    public void darknetThemesHaveTheirOwnIcons() {
+        String[] themes = {"darknet_hacker", "darknet_redline", "darknet_synthwave"};
+        String[] icons = {LauncherIcons.ID_HACKER, LauncherIcons.ID_REDLINE, LauncherIcons.ID_SYNTHWAVE};
+        for (int i = 0; i < themes.length; i++) {
+            String icon = io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes
+                    .launcherIconFor(themes[i]);
+            assertEquals(icons[i], LauncherIcons.resolvePackRequest(icon));
+        }
+    }
 }

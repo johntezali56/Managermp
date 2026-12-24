@@ -1359,6 +1359,8 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         super.onCreate(savedInstanceState);
         SharedPreferences appearancePrefs = PreferenceManager.getDefaultSharedPreferences(this);
         if (appearancePrefs.getBoolean("material3_dynamic_colors_enabled", false)
+                && !io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes.isDarknet(
+                        io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry.getCurrentId(this))
                 && !appearancePrefs.getBoolean("ultra_ram_mode", false)
                 && !"vector".equals(appearancePrefs.getString("thumbnail_engine_mode", "full"))) {
             DynamicColors.applyToActivityIfAvailable(this);

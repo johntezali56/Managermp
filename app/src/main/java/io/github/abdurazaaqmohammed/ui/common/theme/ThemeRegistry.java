@@ -188,7 +188,8 @@ public final class ThemeRegistry {
     private static void syncLauncherIcon(Context context, ThemePacks.Snapshot pack) {
         try {
             final Context app = context.getApplicationContext();
-            final String icon = pack == null ? null : pack.launcherIcon;
+            final String icon = pack == null
+                    ? BuiltInThemes.launcherIconFor(getCurrentId(app)) : pack.launcherIcon;
             final Runnable sync = () -> {
                 try {
                     io.github.abdurazaaqmohammed.ui.main.LauncherIcons.sync(app, icon);
@@ -548,7 +549,8 @@ public final class ThemeRegistry {
         // first (clear(), or apply()'s uninstall of the tracked loader).
 
         try {
-            int argb = resolveUserAccent(activity);
+            int argb = BuiltInThemes.isDarknet(getCurrentId(activity))
+                    ? 0 : resolveUserAccent(activity);
             if (argb == 0) {
                 ThemePackPalette.clear(activity);
                 return;
@@ -1118,7 +1120,8 @@ public final class ThemeRegistry {
             if (pack != null && pack.dark != null) {
                 dark = pack.dark;
             } else if (BuiltInThemes.DARK_ID.equals(baseId)
-                    || BuiltInThemes.BLACK_ID.equals(baseId)) {
+                    || BuiltInThemes.BLACK_ID.equals(baseId)
+                    || BuiltInThemes.isDarknet(baseId)) {
                 dark = true;
             } else if (BuiltInThemes.LIGHT_ID.equals(baseId)) {
                 dark = false;

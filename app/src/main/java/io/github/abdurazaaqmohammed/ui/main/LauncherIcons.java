@@ -85,6 +85,9 @@ public final class LauncherIcons {
     public static final String ID_AMBER = "amber";
     public static final String ID_VIOLET = "violet";
     public static final String ID_MONO = "mono";
+    public static final String ID_HACKER = "hacker";
+    public static final String ID_REDLINE = "redline";
+    public static final String ID_SYNTHWAVE = "synthwave";
 
     /**
      * User pick (never null once written; missing reads as
@@ -185,6 +188,12 @@ public final class LauncherIcons {
                     R.string.app_icon_violet, R.mipmap.ic_launcher_violet),
             new Choice(ID_MONO, "LauncherMono",
                     R.string.app_icon_mono, R.mipmap.ic_launcher_mono),
+            new Choice(ID_HACKER, "LauncherHacker",
+                    R.string.theme_hacker, R.drawable.ic_launcher_hacker),
+            new Choice(ID_REDLINE, "LauncherRedline",
+                    R.string.theme_redline, R.drawable.ic_launcher_redline),
+            new Choice(ID_SYNTHWAVE, "LauncherSynthwave",
+                    R.string.theme_synthwave, R.drawable.ic_launcher_synthwave),
     };
 
     /** One planned alias transition: enable ({@code true}) or disable. */

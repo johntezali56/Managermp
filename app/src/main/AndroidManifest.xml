@@ -191,6 +191,42 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <activity-alias
+            android:name=".LauncherHacker"
+            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
+            android:label="Darknet MP"
+            android:icon="@drawable/ic_launcher_hacker"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherRedline"
+            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
+            android:label="Darknet MP"
+            android:icon="@drawable/ic_launcher_redline"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSynthwave"
+            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
+            android:label="Darknet MP"
+            android:icon="@drawable/ic_launcher_synthwave"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
                    <activity
             android:name="io.github.abdurazaaqmohammed.feature.js.ai.AiChatActivity"
             android:exported="false"
