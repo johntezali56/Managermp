@@ -142,3 +142,8 @@ Ledger initialization:
 - android.yml run: #232 / 51283661960 — completed / success.
 - Untested on a device and against a live AI provider.
 - GitHub serves a job log only after the job ends; while it runs the live view shows step states.
+
+### Step #223 — PASSED (decoder for heavier obfuscation)
+- Commit SHA: 9859e72; android.yml run #234 / 51488928279 — completed / success.
+- JsConfuserDecoder restores the constant list, packed word list and per-scope alphabets. Control-flow scrambling is not undone.
+- Not tested on a device. Not released (latest release is 1.1.7).
