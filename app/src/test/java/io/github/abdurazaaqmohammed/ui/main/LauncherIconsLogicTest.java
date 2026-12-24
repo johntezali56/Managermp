@@ -241,8 +241,8 @@ public class LauncherIconsLogicTest {
 
     @Test
     public void darknetThemesHaveTheirOwnIcons() {
-        String[] themes = {"darknet_hacker", "darknet_redline", "darknet_synthwave"};
-        String[] icons = {LauncherIcons.ID_HACKER, LauncherIcons.ID_REDLINE, LauncherIcons.ID_SYNTHWAVE};
+        String[] themes = {"darknet_hacker", "darknet_redline", "darknet_cyan", "darknet_gold"};
+        String[] icons = {LauncherIcons.ID_HACKER, LauncherIcons.ID_REDLINE, LauncherIcons.ID_CYAN, LauncherIcons.ID_GOLD};
         for (int i = 0; i < themes.length; i++) {
             String icon = io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes
                     .launcherIconFor(themes[i]);

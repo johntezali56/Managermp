@@ -118,15 +118,19 @@ public class TerminalActivity extends Activity implements TerminalViewClient, Te
         String theme = getSharedPreferences(getPackageName() + "_preferences", MODE_PRIVATE)
                 .getString("theme_plugin_id", "");
         if ("darknet_redline".equals(theme)) {
-            accent = 0xFFFF4556;
+            accent = 0xFFEF1A33;
             foreground = 0xFFFFEDEE;
-            background = 0xFF0B0405;
-        } else if ("darknet_synthwave".equals(theme)) {
-            accent = 0xFFFF4FD8;
-            foreground = 0xFFF3ECFF;
-            background = 0xFF0E0920;
+            background = 0xFF000000;
+        } else if ("darknet_cyan".equals(theme)) {
+            accent = 0xFF3BD7F5;
+            foreground = 0xFFDDF6FF;
+            background = 0xFF000000;
+        } else if ("darknet_gold".equals(theme)) {
+            accent = 0xFFE0BA6E;
+            foreground = 0xFFFFF1D2;
+            background = 0xFF000000;
         } else {
-            accent = 0xFF00FF66;
+            accent = 0xFF16E76D;
             foreground = 0xFFC4FFD4;
             background = 0xFF000000;
         }

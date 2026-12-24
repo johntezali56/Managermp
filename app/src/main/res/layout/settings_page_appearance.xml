@@ -119,7 +119,7 @@
                         android:paddingEnd="2dp"
                         android:text="@string/theme_redline" />
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/synthwaveThemeButton"
+                        android:id="@+id/cyanThemeButton"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -127,7 +127,17 @@
                         android:maxLines="1"
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp"
-                        android:text="@string/theme_synthwave" />
+                        android:text="@string/theme_cyan" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/goldThemeButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:maxLines="1"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:text="@string/theme_gold" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
 
                 <com.google.android.material.button.MaterialButton

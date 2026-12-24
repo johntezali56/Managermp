@@ -36,9 +36,10 @@ public final class SplashActivity extends Activity {
         getWindow().setNavigationBarColor(Color.BLACK);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
 
-        TerminalSplashView terminal = new TerminalSplashView(this, ThemeRegistry.getCurrentId(this));
-        terminal.setContentDescription(getString(R.string.app_name));
-        setContentView(terminal, new android.view.ViewGroup.LayoutParams(
+        DarknetSplashView splash = new DarknetSplashView(
+                this, ThemeRegistry.getCurrentId(this), SPLASH_DURATION_MS);
+        splash.setContentDescription(getString(R.string.app_name));
+        setContentView(splash, new android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT));
 

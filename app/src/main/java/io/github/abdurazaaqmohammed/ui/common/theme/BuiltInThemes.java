@@ -19,18 +19,21 @@ public final class BuiltInThemes {
     public static final String BLACK_ID = "myapp_black";
     public static final String HACKER_ID = "darknet_hacker";
     public static final String REDLINE_ID = "darknet_redline";
-    public static final String SYNTHWAVE_ID = "darknet_synthwave";
+    public static final String CYAN_ID = "darknet_cyan";
+    public static final String GOLD_ID = "darknet_gold";
 
     /** True for the themes that keep their own fixed colors. */
     public static boolean isDarknet(String id) {
-        return HACKER_ID.equals(id) || REDLINE_ID.equals(id) || SYNTHWAVE_ID.equals(id);
+        return HACKER_ID.equals(id) || REDLINE_ID.equals(id) || CYAN_ID.equals(id)
+                || GOLD_ID.equals(id);
     }
 
     /** Launcher icon that goes with a built-in theme, or null for the default icon. */
     public static String launcherIconFor(String id) {
         if (HACKER_ID.equals(id)) return "hacker";
         if (REDLINE_ID.equals(id)) return "redline";
-        if (SYNTHWAVE_ID.equals(id)) return "synthwave";
+        if (CYAN_ID.equals(id)) return "cyan";
+        if (GOLD_ID.equals(id)) return "gold";
         return null;
     }
 
@@ -51,8 +54,10 @@ public final class BuiltInThemes {
                 R.style.Theme_MyApp_Hacker, AppCompatDelegate.MODE_NIGHT_YES));
         ThemeRegistry.register(new Simple(REDLINE_ID, "Redline",
                 R.style.Theme_MyApp_Redline, AppCompatDelegate.MODE_NIGHT_YES));
-        ThemeRegistry.register(new Simple(SYNTHWAVE_ID, "Synthwave",
-                R.style.Theme_MyApp_Synthwave, AppCompatDelegate.MODE_NIGHT_YES));
+        ThemeRegistry.register(new Simple(CYAN_ID, "Cyan",
+                R.style.Theme_MyApp_Cyan, AppCompatDelegate.MODE_NIGHT_YES));
+        ThemeRegistry.register(new Simple(GOLD_ID, "Gold",
+                R.style.Theme_MyApp_Gold, AppCompatDelegate.MODE_NIGHT_YES));
     }
 
     private static final class Simple implements ThemePlugin {

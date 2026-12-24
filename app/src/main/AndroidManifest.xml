@@ -216,10 +216,22 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".LauncherSynthwave"
+            android:name=".LauncherCyan"
             android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
             android:label="Darknet MP"
-            android:icon="@drawable/ic_launcher_synthwave"
+            android:icon="@drawable/ic_launcher_cyan"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherGold"
+            android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
+            android:label="Darknet MP"
+            android:icon="@drawable/ic_launcher_gold"
             android:enabled="false"
             android:exported="true">
             <intent-filter>

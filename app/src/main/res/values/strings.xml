@@ -44,7 +44,8 @@
     <string name="black_theme">Black theme</string>
     <string name="theme_hacker">Hacker</string>
     <string name="theme_redline">Redline</string>
-    <string name="theme_synthwave">Synthwave</string>
+    <string name="theme_cyan">Cyan</string>
+    <string name="theme_gold">Gold</string>
     <string name="dark_theme">Dark theme</string>
     <string name="light_theme">Light theme</string>
     <string name="system_theme">System theme</string>

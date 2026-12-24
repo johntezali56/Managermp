@@ -307,13 +307,15 @@ public class SettingsController {
             themeButtons.clearChecked();
             darknetButtons.check(BuiltInThemes.HACKER_ID.equals(currentThemeId) ? R.id.hackerThemeButton
                     : BuiltInThemes.REDLINE_ID.equals(currentThemeId) ? R.id.redlineThemeButton
-                    : R.id.synthwaveThemeButton);
+                    : BuiltInThemes.CYAN_ID.equals(currentThemeId) ? R.id.cyanThemeButton
+                    : R.id.goldThemeButton);
         }
         darknetButtons.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (!isChecked) return;
             String pluginId = checkedId == R.id.hackerThemeButton ? BuiltInThemes.HACKER_ID
                     : checkedId == R.id.redlineThemeButton ? BuiltInThemes.REDLINE_ID
-                    : BuiltInThemes.SYNTHWAVE_ID;
+                    : checkedId == R.id.cyanThemeButton ? BuiltInThemes.CYAN_ID
+                    : BuiltInThemes.GOLD_ID;
             themeButtons.setSelectionRequired(false);
             themeButtons.clearChecked();
             ThemePacks.deactivate(activity);
