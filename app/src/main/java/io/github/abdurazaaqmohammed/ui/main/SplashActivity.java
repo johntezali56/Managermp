@@ -3,13 +3,20 @@ package io.github.abdurazaaqmohammed.ui.main;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.ImageDecoder;
+import android.graphics.drawable.AnimatedImageDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.ImageView;
+
+import java.io.IOException;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 
 /**
@@ -18,7 +25,7 @@ import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
  */
 public final class SplashActivity extends Activity {
 
-    private static final long SPLASH_DURATION_MS = 2200L;
+    private static final long SPLASH_DURATION_MS = 4000L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable openMain = () -> {
         if (isFinishing() || isDestroyed()) return;
@@ -36,9 +43,16 @@ public final class SplashActivity extends Activity {
         getWindow().setNavigationBarColor(Color.BLACK);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
 
-        DarknetSplashView splash = new DarknetSplashView(
-                this, ThemeRegistry.getCurrentId(this), SPLASH_DURATION_MS);
+        ImageView splash = new ImageView(this);
+        splash.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        splash.setBackgroundColor(Color.BLACK);
         splash.setContentDescription(getString(R.string.app_name));
+        play(splash);
+        // A tap skips the animation.
+        splash.setOnClickListener(view -> {
+            handler.removeCallbacks(openMain);
+            openMain.run();
+        });
         setContentView(splash, new android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT));
@@ -51,6 +65,26 @@ public final class SplashActivity extends Activity {
                         | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                         | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         handler.postDelayed(openMain, SPLASH_DURATION_MS);
+    }
+
+    /** Plays the loading animation of the chosen theme once; green for other themes. */
+    private void play(ImageView view) {
+        String theme = ThemeRegistry.getCurrentId(this);
+        int res = BuiltInThemes.REDLINE_ID.equals(theme) ? R.drawable.splash_redline
+                : BuiltInThemes.CYAN_ID.equals(theme) ? R.drawable.splash_cyan
+                : BuiltInThemes.GOLD_ID.equals(theme) ? R.drawable.splash_gold
+                : R.drawable.splash_hacker;
+        try {
+            Drawable art = ImageDecoder.decodeDrawable(
+                    ImageDecoder.createSource(getResources(), res));
+            view.setImageDrawable(art);
+            if (art instanceof AnimatedImageDrawable animation) {
+                animation.setRepeatCount(0);
+                animation.start();
+            }
+        } catch (IOException e) {
+            view.setImageResource(res);
+        }
     }
 
     @Override

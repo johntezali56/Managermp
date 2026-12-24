@@ -80,7 +80,6 @@ public class TerminalActivity extends Activity implements TerminalViewClient, Te
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(background);
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
@@ -94,7 +93,6 @@ public class TerminalActivity extends Activity implements TerminalViewClient, Te
         // Order matters: setTypeface() crashes until a text size has created the renderer.
         terminalView.setTextSize(textSizePx);
         terminalView.setTypeface(Typeface.MONOSPACE);
-        terminalView.setBackgroundColor(background);
         terminalView.setFocusable(true);
         terminalView.setFocusableInTouchMode(true);
         root.addView(terminalView, new LinearLayout.LayoutParams(
@@ -102,6 +100,7 @@ public class TerminalActivity extends Activity implements TerminalViewClient, Te
 
         root.addView(buildKeyRows());
         setContentView(root);
+        applyBackdrop(root);
         getWindow().setStatusBarColor(background);
         getWindow().setNavigationBarColor(background);
 
@@ -110,6 +109,19 @@ public class TerminalActivity extends Activity implements TerminalViewClient, Te
         } else {
             for (TerminalSession s : SESSIONS) s.updateTerminalSessionClient(this);
             show(Math.min(current, SESSIONS.size() - 1));
+        }
+    }
+
+    /** The theme's dimmed artwork (shipped by the app), or a plain color. */
+    private void applyBackdrop(View root) {
+        String theme = getSharedPreferences(getPackageName() + "_preferences", MODE_PRIVATE)
+                .getString("theme_plugin_id", "");
+        int image = theme.startsWith("darknet_") ? getResources().getIdentifier(
+                "bg_" + theme.substring("darknet_".length()), "drawable", getPackageName()) : 0;
+        if (image != 0) {
+            getWindow().setBackgroundDrawableResource(image);
+        } else {
+            root.setBackgroundColor(background);
         }
     }
 
