@@ -708,8 +708,31 @@ public final class JsTools {
                 problem = "// Full decoding was not possible (" + why + "). Only basic cleanup was applied.\n";
             }
         }
+        if (problem == null) {
+            try {
+                JsConfuserDecoder.Result heavy = JsConfuserDecoder.run(src);
+                if (heavy != null && heavy.texts > 0) {
+                    return "// Decoded by DARKNET: " + heavy.numbers + " numbers and " + heavy.texts
+                            + " texts restored.\n// The order of the steps is still scrambled and original "
+                            + "names cannot be recovered.\n" + heavy.code;
+                }
+            } catch (RuntimeException | StackOverflowError e) {
+                // Falls through to basic cleanup, which says that decoding failed.
+            }
+            if (looksObfuscated(src)) {
+                problem = "// DARKNET could not decode this obfuscation. Only basic cleanup was applied.\n";
+            }
+        }
         String basic = cleanUp(src);
         return problem == null ? basic : problem + basic;
+    }
+
+    /** Many escaped characters or machine-made names: more than tidying is needed to read it. */
+    private static boolean looksObfuscated(String src) {
+        if (src.contains("_0x")) return true;
+        int escapes = 0;
+        for (int i = src.indexOf("\\x"); i >= 0 && escapes < 100; i = src.indexOf("\\x", i + 2)) escapes++;
+        return escapes >= 100;
     }
 
     private static String cleanUp(String src) {
