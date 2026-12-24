@@ -20,6 +20,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import com.google.android.material.shape.MaterialShapeDrawable;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
 
 /**
  * Puts the theme's dimmed artwork behind a screen. Panels painted in the plain
