@@ -77,6 +77,9 @@ jobs:
           print(f"Total replacements: {count}")
           PY
 
+      - name: Build native libraries (some unit tests read them)
+        run: ./gradlew --no-daemon externalNativeBuildFullDebug
+
       - name: Run full and lite unit tests
         run: ./gradlew --no-daemon testFullDebugUnitTest testLiteDebugUnitTest
 

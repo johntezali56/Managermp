@@ -1,6 +1,6 @@
 package io.github.johntezali56.util.archive;
 
-import io.github.abdurazaaqmohammed.utils.ZstdBridge;
+import io.github.johntezali56.utils.ZstdBridge;
 
 import java.io.IOException;
 import java.io.InputStream;

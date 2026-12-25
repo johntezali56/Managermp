@@ -9,6 +9,8 @@ on:
       - 'app/src/**'
       - 'terminal/**'
       - 'tools/smoke_screens.sh'
+      - 'tools/build_packs.py'
+      - 'packs/**'
       - '.github/workflows/smoke.yml'
 
 permissions:
@@ -36,6 +38,27 @@ jobs:
           chmod +x gradlew
           grep -rl "android.R.attr.colorPrimaryContainer" --include=*.java . | xargs -r sed -i 's/android\.R\.attr\.colorPrimaryContainer/com.google.android.material.R.attr.colorPrimary/g'
           ./gradlew --no-daemon assembleFullDebug
+      - name: Check the rebuilt native libraries export their entry points
+        run: |
+          set -euo pipefail
+          mkdir /tmp/apk && unzip -q app/build/outputs/apk/full/debug/app-full-debug.apk 'lib/*' -d /tmp/apk
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            for pair in mp_zstd:utils_ZstdBridge mp_aapt2_jni:util_archive_Aapt2Jni; do
+              nm -D /tmp/apk/lib/$abi/lib${pair%:*}.so | grep -q "Java_io_github_johntezali56_${pair#*:}_" \
+                || { echo "::error::$abi ${pair%:*} is missing its entry points"; exit 1; }
+            done
+          done
+      - name: Check the tool packs build and sign
+        run: |
+          set -euo pipefail
+          cp app/src/main/assets/packs.json /tmp/packs.json
+          cp app/release.keystore /tmp/release.keystore
+          keytool -genkeypair -keystore /tmp/ci.keystore -storepass citest1 -keypass citest1 -alias ci -keyalg RSA -validity 2 -dname CN=ci
+          cp /tmp/ci.keystore app/release.keystore
+          RELEASE_KEY_ALIAS=ci RELEASE_STORE_PASSWORD=citest1 RELEASE_KEY_PASSWORD=citest1 python3 tools/build_packs.py v0.0.0 /tmp/packs-out
+          ls -l /tmp/packs-out
+          cp /tmp/packs.json app/src/main/assets/packs.json
+          cp /tmp/release.keystore app/release.keystore
       - name: Allow hardware acceleration for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

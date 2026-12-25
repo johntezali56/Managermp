@@ -23,7 +23,7 @@ import java.security.MessageDigest;
 import java.util.Locale;
 
 import io.github.johntezali56.privilege.internal.NativeToolManager;
-import io.github.abdurazaaqmohammed.util.archive.Aapt2Jni;
+import io.github.johntezali56.util.archive.Aapt2Jni;
 
 /**
  * Downloads the Android AAPT2 binary on first use instead of shipping it in

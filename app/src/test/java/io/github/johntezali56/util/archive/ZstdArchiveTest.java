@@ -2,7 +2,7 @@ package io.github.johntezali56.util.archive;
 
 import io.github.johntezali56.util.archive.ArchiveBrowseUtil;
 import io.github.johntezali56.util.archive.ArchiveUtil;
-import io.github.abdurazaaqmohammed.utils.ZstdBridge;
+import io.github.johntezali56.utils.ZstdBridge;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;

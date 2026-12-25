@@ -1,4 +1,4 @@
-package io.github.abdurazaaqmohammed.utils;
+package io.github.johntezali56.utils;
 
 import io.github.johntezali56.util.archive.MpZstdInputStream;
 import io.github.johntezali56.util.archive.MpZstdOutputStream;

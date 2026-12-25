@@ -61,6 +61,8 @@ jobs:
           TAG="${GITHUB_REF_NAME#v}"
           VERSION="$(sed -n 's/^[[:space:]]*versionName "\([^"]*\)"/\1/p' app/build.gradle | head -n 1)"
           test "$TAG" = "$VERSION" || { echo "::error::Tag $GITHUB_REF_NAME does not match app version $VERSION"; exit 1; }
+          # Packs first: their checksums go into the catalog inside the app.
+          python3 tools/build_packs.py "$GITHUB_REF_NAME" release-files
           ./gradlew --no-daemon assembleFullRelease
 
       - name: Verify APK and prepare release files
@@ -87,5 +89,6 @@ jobs:
           generate_release_notes: true
           files: |
             release-files/darknet-*.apk
+            release-files/pack-*.apk
             release-files/SHA256SUMS.txt
             release-files/release-certificate.txt

@@ -1,4 +1,4 @@
-package io.github.abdurazaaqmohammed.util.archive;
+package io.github.johntezali56.util.archive;
 
 import java.io.File;
 import java.io.IOException;

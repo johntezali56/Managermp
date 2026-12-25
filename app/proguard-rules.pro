@@ -245,11 +245,11 @@
 # Java_<mangled> symbols that do not exist -> UnsatisfiedLinkError.
 -keepclasseswithmembernames,includedescriptorclasses class * { native <methods>; }
 -keep class io.github.abdurazaaqmohammed.utils.JpegtranJni { *; }
--keep class io.github.abdurazaaqmohammed.utils.ZstdBridge { *; }
+-keep class io.github.johntezali56.utils.ZstdBridge { *; }
 # Ghidra decompiler bridge: Java_..._GhidraDecompiler_nativeDecompile is
 # resolved against this exact package/class/method spelling.
 -keep class io.github.abdurazaaqmohammed.re.decompile.GhidraDecompiler { *; }
--keep class io.github.abdurazaaqmohammed.util.archive.Aapt2Jni { *; }
+-keep class io.github.johntezali56.util.archive.Aapt2Jni { *; }
 # AAPT2 profiles are stored as JSON by Gson.
 -keep class io.github.johntezali56.feature.apk.Aapt2Profile { *; }
 -keep class io.github.johntezali56.ui.editor.IndentGuideCodeEditor { *; }

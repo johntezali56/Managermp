@@ -19,7 +19,7 @@ import java.security.Security;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import io.github.johntezali56.privilege.internal.NativeToolManager;
-import io.github.abdurazaaqmohammed.util.archive.Aapt2Jni;
+import io.github.johntezali56.util.archive.Aapt2Jni;
 import io.github.johntezali56.util.io.FileUtils;
 import io.github.johntezali56.utils.ApkZipAlignUtil;
 

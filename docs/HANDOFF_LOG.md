@@ -148,3 +148,9 @@ Open question for the user: which provider should the smali helper use first?
 - Asked by the user; they chose to include the tool-pack classes. Kept on the old name: Aapt2Jni, ZstdBridge, JpegtranJni, CapstoneBridge, GhidraDecompiler (prebuilt native libraries), upstream download URLs and author credit, built APK/zip files in the repo.
 - Tool packs must be rebuilt from packs/ and packs.json pointed at the new builds. Old upstream packs already fail the same-signer check in release builds.
 - Follow-up 03c1712: boundary test updated for the kept JNI classes. Unit tests, debug and release builds and the emulator screen check passed (runs 51770913221, 51770913252). Not merged to main yet.
+
+## 2026-12-25 — Rebuild under the new package (1.1.9)
+- User: "rebuild everything". zstd and aapt2 libraries are now built from source (8 prebuilt .so files removed); ZstdBridge and Aapt2Jni moved to io.github.johntezali56.
+- Release workflow builds and signs the tool packs, attaches them to the release and writes their URLs and checksums into packs.json before building the app. Committed pack/sample APKs deleted.
+- Still on the old name: CapstoneBridge and GhidraDecompiler (runtime download from the upstream native-re zips), JpegtranJni (downloaded binary, no source), upstream download URLs and author credit.
+- Untested on a device.

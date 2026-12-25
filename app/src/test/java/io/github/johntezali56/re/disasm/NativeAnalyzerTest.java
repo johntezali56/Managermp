@@ -458,6 +458,21 @@ public class NativeAnalyzerTest {
             File f = new File(dir, "app/src/main/" + rel);
             if (f.isFile()) return f;
         }
+        return builtLib(abi, name);
+    }
+
+    /** The libraries Gradle built from source (run externalNativeBuildFullDebug first). */
+    private static File builtLib(String abi, String name) {
+        for (String root : new String[]{"build/intermediates/cxx", "app/build/intermediates/cxx"}) {
+            try (java.util.stream.Stream<java.nio.file.Path> paths =
+                         java.nio.file.Files.walk(java.nio.file.Paths.get(root))) {
+                java.util.Optional<java.nio.file.Path> hit = paths.filter(p ->
+                        p.endsWith(java.nio.file.Paths.get("obj", abi, name))).findFirst();
+                if (hit.isPresent()) return hit.get().toFile();
+            } catch (java.io.IOException missing) {
+                // not built in this checkout
+            }
+        }
         return null;
     }
 }

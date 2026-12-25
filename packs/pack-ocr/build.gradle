@@ -14,18 +14,8 @@ android {
         versionName '1.0'
     }
 
-    // The host accepts only first-party, same-signer packs in release builds.
-    signingConfigs {
-        release {
-            storeFile rootProject.file('app/release.keystore')
-            storePassword '000000'
-            keyAlias 'mido'
-            keyPassword '000000'
-        }
-    }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
             minifyEnabled false
         }
     }
