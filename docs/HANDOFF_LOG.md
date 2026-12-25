@@ -130,3 +130,7 @@ Open question for the user: which provider should the smali helper use first?
 - Full screen DARKNET terminal (module `terminal`; earlier opening crash fixed: text size set before typeface).
 - Four themes (Hacker, Redline, Cyan, Gold) with animated splash and dimmed background supplied by the owner.
 - CI run #240 (51687932529) passed, including the signed release. Untested on a device. Not merged to main.
+
+## 2026-12-25 — Theme revert fix and new icons
+- 07347c7: theme choice was reverted after Settings recreated (restored AMOLED switch / theme button state fired their listeners). Settings pages now bind from preferences only. CI run 51721612003 passed. User confirmed themes work with AMOLED off on the earlier build; the fix itself is untested on device.
+- bd943e5: MP artwork removed; six adaptive icons (hacker, redline, cyan, gold, violet, mono); sidebar and About show the active one; default alias is now .LauncherDarknet; crimson/emerald/amber removed. CI run 51726108449 passed on attempt 2 (attempt 1: Maven Central 429). Untested on device.
