@@ -154,3 +154,4 @@ Open question for the user: which provider should the smali helper use first?
 - Release workflow builds and signs the tool packs, attaches them to the release and writes their URLs and checksums into packs.json before building the app. Committed pack/sample APKs deleted.
 - Still on the old name: CapstoneBridge and GhidraDecompiler (runtime download from the upstream native-re zips), JpegtranJni (downloaded binary, no source), upstream download URLs and author credit.
 - Untested on a device.
+- befb41a passed: Darknet Advance run 51775260887, smoke run 51775260842 (checks the new library entry points and that the packs build and sign with a throwaway key). The release publish step itself has not run yet. Not merged to main.
