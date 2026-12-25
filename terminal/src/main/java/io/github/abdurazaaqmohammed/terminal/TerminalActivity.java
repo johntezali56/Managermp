@@ -104,6 +104,8 @@ public class TerminalActivity extends Activity implements TerminalViewClient, Te
         getWindow().setStatusBarColor(background);
         getWindow().setNavigationBarColor(background);
 
+        // A shell that has ended cannot take input, so do not bring it back.
+        SESSIONS.removeIf(s -> !s.isRunning());
         if (SESSIONS.isEmpty()) {
             newSession(rootMode);
         } else {
@@ -231,6 +233,14 @@ public class TerminalActivity extends Activity implements TerminalViewClient, Te
         }
         SESSIONS.add(createSession(root));
         show(SESSIONS.size() - 1);
+    }
+
+    /** Replaces an ended shell with a new one of the same kind, in the same tab. */
+    private void restart(TerminalSession ended) {
+        int index = SESSIONS.indexOf(ended);
+        if (index < 0) return;
+        SESSIONS.set(index, createSession("root".equals(ended.mSessionName)));
+        show(index);
     }
 
     private void closeSession() {
@@ -437,7 +447,14 @@ public class TerminalActivity extends Activity implements TerminalViewClient, Te
     @Override public boolean shouldUseCtrlSpaceWorkaround() { return false; }
     @Override public boolean isTerminalViewSelected() { return true; }
     @Override public void copyModeChanged(boolean copyMode) { }
-    @Override public boolean onKeyDown(int keyCode, KeyEvent e, TerminalSession s) { return false; }
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent e, TerminalSession s) {
+        if (keyCode == KeyEvent.KEYCODE_ENTER && !s.isRunning()) {
+            restart(s);
+            return true;
+        }
+        return false;
+    }
     @Override public boolean onKeyUp(int keyCode, KeyEvent e) { return false; }
     @Override public boolean onLongPress(MotionEvent event) { return false; }
     @Override public boolean readControlKey() { return ctrlOn; }
@@ -447,6 +464,11 @@ public class TerminalActivity extends Activity implements TerminalViewClient, Te
 
     @Override
     public boolean onCodePoint(int codePoint, boolean ctrlDown, TerminalSession s) {
+        // The on-screen keyboard's Enter arrives here.
+        if ((codePoint == '\r' || codePoint == '\n') && !s.isRunning()) {
+            restart(s);
+            return true;
+        }
         if (ctrlOn || altOn) {
             ctrlOn = false;
             altOn = false;

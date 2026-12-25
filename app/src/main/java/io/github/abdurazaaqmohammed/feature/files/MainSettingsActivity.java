@@ -327,6 +327,10 @@ public class MainSettingsActivity extends BaseActivity {
         for (int pageIndex : UNIFIED_ORDER) {
             LinearLayout section = new LinearLayout(this);
             section.setOrientation(LinearLayout.VERTICAL);
+            View divider = new View(this);
+            divider.setBackgroundColor(0x33888888);
+            section.addView(divider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    Math.max(1, Math.round(getResources().getDisplayMetrics().density))));
             section.addView(makeSectionHeader(pageIndex), new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -341,6 +345,7 @@ public class MainSettingsActivity extends BaseActivity {
             inflatedPages[pageIndex] = content;
             pageAttached[pageIndex] = true;
             controller.attachPage(pageIndex, new SingleRootView(content));
+            SettingsRowStyler.apply(content);
             registerSection(pageIndex, content, section);
             if (pageIndex == DEFAULT_TAB) bindLayoutToggle(content);
         }
@@ -411,6 +416,7 @@ public class MainSettingsActivity extends BaseActivity {
         if (!pageAttached[index] && controller != null) {
             pageAttached[index] = true;
             controller.attachPage(index, new SingleRootView(inflated));
+            SettingsRowStyler.apply(inflated);
             registerSection(index, inflated, null);
             applySearchTopPadding(inflated);
             if (inflated instanceof ScrollView scrollView) {
@@ -528,6 +534,14 @@ public class MainSettingsActivity extends BaseActivity {
         int sideMargin = Math.round(12 * density);
         int topMargin = Math.round(8 * density);
 
+        // A GradientDrawable, so the theme artwork pass does not make this strip see-through.
+        View headerStrip = new View(this);
+        android.graphics.drawable.GradientDrawable stripColor = new android.graphics.drawable.GradientDrawable();
+        stripColor.setColor(MaterialColors.getColor(this,
+                com.google.android.material.R.attr.colorSurface, 0xFF000000));
+        headerStrip.setBackground(stripColor);
+        contentFrame.addView(headerStrip, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(108 * density), Gravity.TOP));
         View pill = LayoutInflater.from(this).inflate(R.layout.settings_search_bar, contentFrame, false);
         FrameLayout.LayoutParams pillParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -593,6 +607,8 @@ public class MainSettingsActivity extends BaseActivity {
             int desired = v.getHeight() + topMargin + chipHeight + Math.round(16 * density);
             if (desired > topMargin && desired != searchTopPaddingPx) {
                 searchTopPaddingPx = desired;
+                headerStrip.getLayoutParams().height = desired - Math.round(4 * density);
+                headerStrip.requestLayout();
                 if (unifiedMode) {
                     applySearchTopPadding(unifiedScroll);
                 } else {
