@@ -143,3 +143,7 @@ Open question for the user: which provider should the smali helper use first?
 ## 2026-12-25 — Settings crash fix before 1.1.8
 - 0649f94 crashed MainSettingsActivity on open (boxBackgroundMode=none on exposed dropdowns). Fixed in 799e2c8.
 - New .github/workflows/smoke.yml + tools/smoke_screens.sh open Settings and Terminal on an API 34 emulator. Run 51755141124 passed. Not tested on a phone.
+
+## 2026-12-25 — Package rename to io.github.johntezali56
+- Asked by the user; they chose to include the tool-pack classes. Kept on the old name: Aapt2Jni, ZstdBridge, JpegtranJni, CapstoneBridge, GhidraDecompiler (prebuilt native libraries), upstream download URLs and author credit, built APK/zip files in the repo.
+- Tool packs must be rebuilt from packs/ and packs.json pointed at the new builds. Old upstream packs already fail the same-signer check in release builds.

@@ -70,12 +70,12 @@ import com.android.tools.smali.smali2.Smali;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 
-import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
-import io.github.abdurazaaqmohammed.ui.common.util.PopupMenus;
+import io.github.johntezali56.ui.common.base.BaseDialog;
+import io.github.johntezali56.ui.common.components.MpFeedback;
+import io.github.johntezali56.ui.common.components.MpFields;
+import io.github.johntezali56.ui.common.util.AppFont;
+import io.github.johntezali56.ui.common.util.DialogUtil;
+import io.github.johntezali56.ui.common.util.PopupMenus;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -106,12 +106,12 @@ import com.android.tools.smali.dexlib2.iface.reference.*;
 import com.android.tools.smali.dexlib2.iface.value.*;
 import com.android.tools.smali.dexlib2.dexbacked.*;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
-import io.github.abdurazaaqmohammed.ui.UiFields;
-import io.github.abdurazaaqmohammed.util.io.CopyUtil;
-import io.github.abdurazaaqmohammed.ui.common.util.KeyboardUtil;
-import io.github.abdurazaaqmohammed.data.prefs.SearchHistoryDropdown;
-import io.github.abdurazaaqmohammed.data.prefs.SearchHistoryHelper;
+import io.github.johntezali56.MPManager.R;
+import io.github.johntezali56.ui.UiFields;
+import io.github.johntezali56.util.io.CopyUtil;
+import io.github.johntezali56.ui.common.util.KeyboardUtil;
+import io.github.johntezali56.data.prefs.SearchHistoryDropdown;
+import io.github.johntezali56.data.prefs.SearchHistoryHelper;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 import modder.hub.dexeditor.activity.DexEditorActivity;
 import modder.hub.dexeditor.adapter.TreeAdapter;
@@ -126,8 +126,8 @@ import modder.hub.dexeditor.utils.TreeHelper;
 import modder.hub.dexeditor.utils.SmaliSearchText;
 import modder.hub.dexeditor.views.AlertProgress;
 import modder.hub.dexeditor.views.FastScrollerRecyclerView;
-import io.github.abdurazaaqmohammed.ui.editor.UnifiedEditorFragment;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.johntezali56.ui.editor.UnifiedEditorFragment;
+import io.github.johntezali56.util.misc.AppExecutors;
 
 // Author : @developer-krushna
 // Got some LOGICS from AI but thought , idea other resources copied from mt manager interface

@@ -40,7 +40,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 
-import io.github.abdurazaaqmohammed.util.io.CopyUtil;
+import io.github.johntezali56.util.io.CopyUtil;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 import modder.hub.dexeditor.views.AlertCircularProgress;
 
@@ -58,7 +58,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.johntezali56.util.misc.AppExecutors;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -106,12 +106,12 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import modder.hub.dexeditor.GraphDot.DrawFlowDiagram;
 import modder.hub.dexeditor.GraphDot.Method;
-import io.github.abdurazaaqmohammed.MPManager.R;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
-import io.github.abdurazaaqmohammed.ui.common.util.PopupMenus;
+import io.github.johntezali56.MPManager.R;
+import io.github.johntezali56.ui.common.base.BaseDialog;
+import io.github.johntezali56.ui.common.components.MpFeedback;
+import io.github.johntezali56.ui.common.util.AppFont;
+import io.github.johntezali56.ui.common.util.DialogUtil;
+import io.github.johntezali56.ui.common.util.PopupMenus;
 import modder.hub.dexeditor.activity.AIOverViewActivity;
 import modder.hub.dexeditor.activity.DexEditorActivity;
 import modder.hub.dexeditor.smali.SharedSmaliUtils;
@@ -124,7 +124,7 @@ import modder.hub.dexeditor.smali.SmaliHelper;
 import modder.hub.dexeditor.utils.DexUsageHelper;
 import modder.hub.dexeditor.utils.ViewAnimationHelper;
 import modder.hub.dexeditor.views.FastScrollerRecyclerView;
-import io.github.abdurazaaqmohammed.ui.editor.UnifiedEditorFragment;
+import io.github.johntezali56.ui.editor.UnifiedEditorFragment;
 
 /*
 Author @developer-krushna

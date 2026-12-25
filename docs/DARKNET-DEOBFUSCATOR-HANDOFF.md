@@ -4,8 +4,8 @@
 - Repository: `johntezali56/Managermp`
 - Working branch: `feature/darknet-advance-ui`
 - Primary implementation files:
-  - `app/src/main/java/io/github/abdurazaaqmohammed/feature/js/JsTools.java`
-  - `app/src/main/java/io/github/abdurazaaqmohammed/feature/js/JsToolsHub.java`
+  - `app/src/main/java/io/github/johntezali56/feature/js/JsTools.java`
+  - `app/src/main/java/io/github/johntezali56/feature/js/JsToolsHub.java`
 
 ## Objective
 Turn heavily obfuscated JavaScript into beginner-readable JavaScript while preserving runtime behavior. This is a real deobfuscation pipeline, not merely a formatter.

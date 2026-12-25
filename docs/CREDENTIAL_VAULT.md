@@ -2,7 +2,7 @@
 
 Foundation for the password/signing-key features in the MT parity roadmap
 (Phase 0, credential vault). The classes live in
-`io.github.abdurazaaqmohammed.util.security`:
+`io.github.johntezali56.util.security`:
 
 - `SecretCodec` — seal/open contract.
 - `AesGcmSecretCodec` — AES-256-GCM, `v1:iv:ciphertext`, 12-byte
@@ -104,7 +104,7 @@ secret in the on-disk file. JVM tests cannot prove the Keystore path.
 
 ```bat
 gradlew.bat :app:testFullDebugUnitTest ^
-  --tests "io.github.abdurazaaqmohammed.util.security.*"
+  --tests "io.github.johntezali56.util.security.*"
 ```
 
 ## Next consumers

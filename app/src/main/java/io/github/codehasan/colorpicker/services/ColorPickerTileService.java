@@ -18,7 +18,7 @@ import android.os.Build;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.johntezali56.MPManager.R;
 import io.github.codehasan.colorpicker.ServiceState;
 
 public class ColorPickerTileService extends TileService {

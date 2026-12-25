@@ -2,7 +2,7 @@
 
 Foundation for the diff family in the MT parity roadmap (Phase 0, diff kernel
 extraction). The classes live in
-`io.github.abdurazaaqmohammed.util.diff`:
+`io.github.johntezali56.util.diff`:
 
 - `DiffKind` — EQUAL / INSERT / DELETE / CHANGE.
 - `DiffDelta` — one changed range between two sequences, 0-based, exclusive end.
@@ -109,7 +109,7 @@ Run:
 
 ```bat
 gradlew.bat :app:testFullDebugUnitTest ^
-  --tests "io.github.abdurazaaqmohammed.util.diff.*"
+  --tests "io.github.johntezali56.util.diff.*"
 ```
 
 ## Next consumers

@@ -6,9 +6,9 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginHooks;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginTheme;
+import io.github.johntezali56.plugins.ipc.PluginContracts;
+import io.github.johntezali56.plugins.ipc.PluginHooks;
+import io.github.johntezali56.plugins.ipc.PluginTheme;
 
 /**
  * ACTION_EVENT receiver: logs host events (app.launch, file.opened,

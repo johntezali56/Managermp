@@ -51,8 +51,8 @@ import com.reandroid.arsc.chunk.TableBlock;
 
 import java.util.regex.*;
 import org.xmlpull.v1.*;
-import io.github.abdurazaaqmohammed.feature.apk.ApkCoexistenceCloner;
-import io.github.abdurazaaqmohammed.utils.ApkZipAlignUtil;
+import io.github.johntezali56.feature.apk.ApkCoexistenceCloner;
+import io.github.johntezali56.utils.ApkZipAlignUtil;
 
 /* 
  Author @developer-krushna

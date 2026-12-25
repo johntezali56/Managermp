@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { "$env:LOCALAPPDATA\Android\Sdk" }
 $adb = Join-Path $sdk 'platform-tools\adb.exe'
-$package = 'io.github.abdurazaaqmohammed.MPManager.editorregression'
+$package = 'io.github.johntezali56.MPManager.editorregression'
 if ((Test-Path $EvidenceDirectory) -and (Get-ChildItem -Force $EvidenceDirectory | Select-Object -First 1)) {
     throw 'Use a new or empty evidence directory so old captures cannot be mistaken for this run'
 }
@@ -30,7 +30,7 @@ try {
     if ($LASTEXITCODE -ne 0 -or "$boot".Trim() -ne '1') { throw "$Serial has not completed boot" }
     $selected = ($Classes | ForEach-Object {
         if ($_ -notmatch '^\w+(#\w+)?$') { throw "Expected a component test class or Class#method: $_" }
-        "io.github.abdurazaaqmohammed.ui.common.components.$_"
+        "io.github.johntezali56.ui.common.components.$_"
     }) -join ','
     @(
         "Commit: $(git rev-parse HEAD)"

@@ -110,14 +110,14 @@ Remaining work is enhancement-only unless device testing finds a regression.
   - per-ABI copies exist for all four ABIs.
 - **CMake**: `app/src/main/cpp` with `README.md` and `mpio/mpio.c`; `libmpio` built by `tools/build-mpio.py` via a custom Gradle `BuildMpioNativeTask` registered per variant in `androidComponents.onVariants`.
 - **NDK**: `29.0.14206865` (installed at `C:\Users\WALTON\AppData\Local\Android\Sdk\ndk\29.0.14206865`).
-- **Package**: `io.github.abdurazaaqmohammed.MPManager`.
+- **Package**: `io.github.johntezali56.MPManager`.
 
 ### Existing native/binary code (reuse, do not duplicate)
-- `app/src/main/java/io/github/abdurazaaqmohammed/feature/apk/nativelib/ElfParser.java`
+- `app/src/main/java/io/github/johntezali56/feature/apk/nativelib/ElfParser.java`
   - Pure Java, ELF32/ELF64 little-endian.
   - Parses: header, section headers, program headers, symbol tables (`.symtab`/`.dynsym`), dynamic entries (SONAME/NEEDED), build-id, export hash, strings, vaddr↔file-offset mapping.
   - `RandomAccessFile`-backed; `AutoCloseable`.
-- `app/src/main/java/io/github/abdurazaaqmohammed/feature/apk/nativelib/InstructionDecoder.java`
+- `app/src/main/java/io/github/johntezali56/feature/apk/nativelib/InstructionDecoder.java`
   - Pure Java, dependency-free decoders for AArch64, A32, Thumb-2 subsets.
   - Covers branches/calls, load/store, ALU/move immediates, adr/adrp; unknown words degrade to raw values (never lies about size).
   - x86/x86-64: raw bytes only (variable-length ISA not decoded).
@@ -156,7 +156,7 @@ Remaining work is enhancement-only unless device testing finds a regression.
 
 ### Must stay uncommitted / untouched
 - `CONTRIBUTORS_CHANGELOG.txt`
-- `app/src/androidTest/java/io/github/abdurazaaqmohammed/feature/database/`
+- `app/src/androidTest/java/io/github/johntezali56/feature/database/`
 - `docs/screenshots/`
 
 ---
@@ -277,7 +277,7 @@ Planned stages (each independently testable, build after each):
 cd "C:\Users\WALTON\Documents\Default Project\repo"
 
 # JVM tests (single class)
-.\gradlew.bat :app:testFullDebugUnitTest --tests "io.github.abdurazaaqmohammed.<pkg>.<Class>Test"
+.\gradlew.bat :app:testFullDebugUnitTest --tests "io.github.johntezali56.<pkg>.<Class>Test"
 
 # APK build
 .\gradlew.bat :app:assembleFullDebug

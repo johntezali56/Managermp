@@ -58,10 +58,10 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.editor.UnifiedEditorFragment;
-import io.github.abdurazaaqmohammed.ui.main.MainActivity;
+import io.github.johntezali56.MPManager.R;
+import io.github.johntezali56.ui.common.util.AppFont;
+import io.github.johntezali56.ui.editor.UnifiedEditorFragment;
+import io.github.johntezali56.ui.main.MainActivity;
 
 /**
  * Smali instructions dialog (Wave E): shared {@code BaseDialog} construction
@@ -476,7 +476,7 @@ public class DexSmaliInstructionsDialogInstrumentedTest {
         instrumentation.runOnMainSync(() -> {
             try {
                 Class<?> callbackClass = Class.forName(
-                        "io.github.abdurazaaqmohammed.ui.editor.UnifiedEditorFragment$TextActionCallback");
+                        "io.github.johntezali56.ui.editor.UnifiedEditorFragment$TextActionCallback");
                 Constructor<?> constructor = callbackClass.getDeclaredConstructor(
                         UnifiedEditorFragment.class, String.class);
                 constructor.setAccessible(true);

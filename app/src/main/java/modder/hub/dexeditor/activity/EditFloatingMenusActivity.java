@@ -52,11 +52,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Objects;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
-import io.github.abdurazaaqmohammed.plugins.ext.EditorAction;
-import io.github.abdurazaaqmohammed.plugins.ext.ExtensionRegistry;
-import io.github.abdurazaaqmohammed.plugins.ipc.ExternalActions;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
+import io.github.johntezali56.MPManager.R;
+import io.github.johntezali56.plugins.ext.EditorAction;
+import io.github.johntezali56.plugins.ext.ExtensionRegistry;
+import io.github.johntezali56.plugins.ipc.ExternalActions;
+import io.github.johntezali56.ui.common.base.BaseActivity;
 import modder.hub.dexeditor.updateSoraMenu.ItemMoveCallback;
 import modder.hub.dexeditor.updateSoraMenu.RecyclerViewAdapter;
 import modder.hub.dexeditor.updateSoraMenu.StartDragListener;

@@ -11,7 +11,7 @@
     android:paddingEnd="8dp"
     android:paddingBottom="2dp">
 
-    <io.github.abdurazaaqmohammed.ui.common.views.MarqueeTextView
+    <io.github.johntezali56.ui.common.views.MarqueeTextView
         android:id="@+id/sidebarSectionTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"

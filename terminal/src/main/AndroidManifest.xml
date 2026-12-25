@@ -4,7 +4,7 @@
     <application>
         <!-- Opened from inside the app only: it can start a root shell. -->
         <activity
-            android:name="io.github.abdurazaaqmohammed.terminal.TerminalActivity"
+            android:name="io.github.johntezali56.terminal.TerminalActivity"
             android:label="Terminal"
             android:theme="@android:style/Theme.Material.NoActionBar"
             android:windowSoftInputMode="adjustResize"

@@ -1,12 +1,13 @@
 package io.github.abdurazaaqmohammed.re.disasm;
 
+import io.github.johntezali56.re.disasm.DisasmInsn;
 import android.content.Context;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.re.NativeReLibraries;
+import io.github.johntezali56.re.NativeReLibraries;
 
 /**
  * Thin Java facade over the Capstone JNI bridge. The native library is no

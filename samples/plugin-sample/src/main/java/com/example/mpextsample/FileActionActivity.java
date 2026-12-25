@@ -8,7 +8,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
+import io.github.johntezali56.plugins.ipc.PluginContracts;
 
 import java.io.InputStream;
 import java.security.MessageDigest;

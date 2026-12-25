@@ -60,14 +60,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.johntezali56.MPManager.R;
 import modder.hub.dexeditor.activity.EditFloatingMenusActivity;
 import okhttp3.Call;
 import okhttp3.Callback;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.johntezali56.util.misc.AppExecutors;
 
 /*
 Author @developer-krushna

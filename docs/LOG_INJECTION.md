@@ -243,7 +243,7 @@ paths, and unchanged rejected methods. An APK pipeline fixture checks skip
 accounting through disassembly, patch assembly and merge.
 
 Both suites are green on the branch (`:app:testFullDebugUnitTest --tests
-"io.github.abdurazaaqmohammed.feature.apk.loginjection.*"`, 38 tests), and
+"io.github.johntezali56.feature.apk.loginjection.*"`, 38 tests), and
 `:app:assembleFullDebug` builds.
 
 Device check on a realme C63 (Android 16): a minimal demo APK with `add(int,

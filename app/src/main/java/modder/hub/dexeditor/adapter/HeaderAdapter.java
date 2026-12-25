@@ -38,7 +38,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.johntezali56.MPManager.R;
 
 /*
  * Author - @developer-krushna

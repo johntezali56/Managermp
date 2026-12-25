@@ -11,7 +11,7 @@ import androidx.preference.PreferenceFragmentCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.johntezali56.MPManager.R;
 
 public class PreferencesDialogFragment extends DialogFragment {
 

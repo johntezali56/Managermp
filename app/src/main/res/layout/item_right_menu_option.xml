@@ -35,7 +35,7 @@
                 android:importantForAccessibility="no" />
         </FrameLayout>
 
-        <io.github.abdurazaaqmohammed.ui.common.views.MarqueeTextView
+        <io.github.johntezali56.ui.common.views.MarqueeTextView
             android:id="@+id/rightOptionText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

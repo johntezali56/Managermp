@@ -15,7 +15,7 @@ The following evidence commit contains this report, `tools/test-storage-host.ps1
 
 ## Changes by path
 
-Java paths below start at `app/src/main/java/io/github/abdurazaaqmohammed/`.
+Java paths below start at `app/src/main/java/io/github/johntezali56/`.
 
 - `feature/files/network/s3/S3RemoteClient.java`: destination preflight plus signed conditional `PutObject` for upload, marker creation and rename copies; marker/implied-directory stat; normalized, deduplicated and fully paginated listings; strict continuation progress; prefix containment; exact marker inclusion; 1,000-object delete batches and per-object error detection. Folder rename deletes only the collected source-key snapshot after every copy succeeds.
 - Rename copies use a bounded disk spool and `If-None-Match: *`, carrying content headers and user metadata. AWS documents destination conditions on `CopyObject`, but R2 documents only source conditions there. Conditional PUT avoids relying on an unsupported copy condition. Rename reads request identity encoding to preserve stored bytes.
@@ -24,7 +24,7 @@ Java paths below start at `app/src/main/java/io/github/abdurazaaqmohammed/`.
 - `ui/main/FileOperationsHelper.java`: create stages an empty named file/folder and invokes the existing add dialog/flow. Compression, password prompt/retry, `SignWrapper.requireAuth/signApk`, backup routine and `offerOuterUpdate` are shared. Signing authentication occurs before mutation; destination pane is explicit for create versus inter-pane copy. Creation rechecks collisions at write time, verifies encrypted-archive passwords before writing, and restores the password cache for the new archive version.
 - `util/archive/ArchiveEntryCreation.java`: suffix allocation recognizes implied directories and both separator spellings; reject occupied targets/file parents. Creation edits/signs a private sibling, observes cancellation, retains existing `.bak`, removes incomplete new backups, detects size/mtime changes, and commits by atomic replacement. APK v4 sidecars follow the committed APK; working files and signing temporaries are cleaned after failure/cancel.
 - `ui/main/MainActivity.java`: PR 208's create menu routing retained; no additional edits beyond that merge.
-- Tests: `app/src/test/java/io/github/abdurazaaqmohammed/feature/files/network/{NetworkProtocolRegistryTest.java,s3/S3SignerTest.java,s3/S3RemoteClientTest.java}`, `app/src/test/java/io/github/abdurazaaqmohammed/util/archive/ArchiveEntryCreationTest.java`, and `app/src/androidTest/java/io/github/abdurazaaqmohammed/ui/main/ArchiveEntryCreationInstrumentedTest.java`.
+- Tests: `app/src/test/java/io/github/johntezali56/feature/files/network/{NetworkProtocolRegistryTest.java,s3/S3SignerTest.java,s3/S3RemoteClientTest.java}`, `app/src/test/java/io/github/johntezali56/util/archive/ArchiveEntryCreationTest.java`, and `app/src/androidTest/java/io/github/johntezali56/ui/main/ArchiveEntryCreationInstrumentedTest.java`.
 
 ## Executed validation
 

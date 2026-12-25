@@ -25,7 +25,7 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <io.github.abdurazaaqmohammed.ui.common.views.MarqueeTextView
+        <io.github.johntezali56.ui.common.views.MarqueeTextView
             android:id="@+id/bookmarkName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -11,9 +11,9 @@ Baseline:
 ### Step #211 — FAILED
 - UTC timestamp: 2026-12-21T19:17:18Z (workflow completion)
 - Commit SHA: e1a2efaf9c227c1f5fd65ffc8429120d7545f34a
-- Files touched by failing commit: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java
+- Files touched by failing commit: app/src/main/java/io/github/johntezali56/feature/git/GitHubGitActivity.java
 - android.yml run: #211 / 50878292680 — completed / failure
-- Failing location: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java:58
+- Failing location: app/src/main/java/io/github/johntezali56/feature/git/GitHubGitActivity.java:58
 - Exact compiler error: invalid method reference; cannot find symbol method onLocalFilePicked() in class GitHubGitActivity.
 - Root cause: the ActivityResultLauncher is registered with this::onLocalFilePicked, but GitHubGitActivity does not declare a matching onLocalFilePicked() method. This is a Java compile error, not a unit-test assertion failure. The job's "Run full and lite unit tests" step failed while compiling :app:compileFullDebugJavaWithJavac; APK build was skipped.
 - Key fact/gotcha: the earlier backslash character-literal error was not the only compile issue. Do not assume #211's repair is green from its commit message.
@@ -29,7 +29,7 @@ Ledger initialization:
 - Commit SHA: bdf4f35df6e8d6600663ab0df8f1fea06540c26a
 - Files touched by commit: progress.txt
 - android.yml run: #212 / 50880798884 — completed / failure
-- Failing location: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java:58 (pre-existing source defect exposed by this run)
+- Failing location: app/src/main/java/io/github/johntezali56/feature/git/GitHubGitActivity.java:58 (pre-existing source defect exposed by this run)
 - Exact compiler error: invalid method reference; cannot find symbol method onLocalFilePicked() in class GitHubGitActivity.
 - Root cause: registration references onLocalFilePicked, but the implemented Uri callback is named openLocalFilePicked. The callback parameter type matches OpenDocument's Uri output; the method reference name does not.
 - Key fact/gotcha: adding the ledger itself triggers the same Android workflow and cannot pass while the branch contains this compile error. Do not count #212 as a logical feature step.
@@ -40,9 +40,9 @@ Ledger initialization:
 ### CI event #213 — FAILED (callback-reference repair commit)
 - UTC timestamp: 2026-12-21T19:33:09Z (compiler failure observed in job log)
 - Commit SHA: 2d6148dcaebd5e69102b5a7d170d6411e988d88a
-- Files touched by failing commit: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java, progress.txt
+- Files touched by failing commit: app/src/main/java/io/github/johntezali56/feature/git/GitHubGitActivity.java, progress.txt
 - android.yml run: #213 / 50881344277 — completed / failure
-- Failing location: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java lines 163, 206, 232, 291, 334, 336, 395, 397, 417, 418, 432, 459, 460, 461.
+- Failing location: app/src/main/java/io/github/johntezali56/feature/git/GitHubGitActivity.java lines 163, 206, 232, 291, 334, 336, 395, 397, 417, 418, 432, 459, 460, 461.
 - Exact compiler error family: "unreported exception IOException; must be caught or declared to be thrown"; also FileNotFoundException at lines 334 and 395, and GitHubApiException at line 432. The errors occur at GitHub API calls, ContentResolver stream open/read/write calls, and rethrow of non-conflict GitHubApiException.
 - Root cause: runIo accepted java.lang.Runnable, whose run() method does not declare checked exceptions. Lambdas passed to runIo therefore could not legally call methods that throw IOException or FileNotFoundException, even though runIo already had a central catch(Exception) around task.run().
 - Key fact/gotcha: the callback-name issue was fixed in 2d6148d; #213 progressed compilation far enough to expose this separate worker-lambda contract issue. Keep the worker exception handling centralized so all I/O failures reach the status view.
@@ -52,9 +52,9 @@ Ledger initialization:
 ### CI event #214 — FAILED (checked-exception repair commit)
 - UTC timestamp: 2026-12-21T19:46:46Z (workflow completion)
 - Commit SHA: 24569ded773c67bd86273ed0684572c2ef5aaeea
-- Files touched by failing commit: app/src/main/java/io/github/abdurazaaqmohammed/feature/git/GitHubGitActivity.java, progress.txt, docs/HANDOFF_LOG.md
+- Files touched by failing commit: app/src/main/java/io/github/johntezali56/feature/git/GitHubGitActivity.java, progress.txt, docs/HANDOFF_LOG.md
 - android.yml run: #214 / 50883662293 — completed / failure
-- Failing locations: app/src/test/java/io/github/abdurazaaqmohammed/feature/system/ToolRegistrySidebarDefaultsTest.java:51 and app/src/test/java/io/github/abdurazaaqmohammed/res/StringGovernanceTest.java:229.
+- Failing locations: app/src/test/java/io/github/johntezali56/feature/system/ToolRegistrySidebarDefaultsTest.java:51 and app/src/test/java/io/github/johntezali56/res/StringGovernanceTest.java:229.
 - Exact failures from test XML: sidebar expected [tools, apktool, extract, documents, recycle_bin, ftp_server, http_server, lan_transfer, network_client, command_shell, web_preview_studio], but actual also contains github_git after apktool. String governance reported the sole unused key github_git_download_title.
 - Root cause: adding github_git as a default sidebar entry intentionally changes the shipped tools list, but the old test expectation was not updated. The download-title resource was unused because CreateDocument receives the selected filename directly and no code reads that string.
 - Key fact/gotcha: Java compilation now succeeds; 2,039 tests ran, with exactly these two failures (13 skipped). APK build was skipped because unit tests failed.
@@ -64,7 +64,7 @@ Ledger initialization:
 ### CI event #215 — SUCCESS (Git sidebar and string-governance test repair)
 - UTC timestamp: 2026-12-22T05:20:00Z (verified in this session)
 - Commit SHA: 7696cab8c98c693ee39d7819eae57e3b7e06a0c1
-- Files touched by repair: app/src/test/java/io/github/abdurazaaqmohammed/feature/system/ToolRegistrySidebarDefaultsTest.java, app/src/main/res/values/strings.xml, progress.txt, docs/HANDOFF_LOG.md.
+- Files touched by repair: app/src/test/java/io/github/johntezali56/feature/system/ToolRegistrySidebarDefaultsTest.java, app/src/main/res/values/strings.xml, progress.txt, docs/HANDOFF_LOG.md.
 - android.yml run: #215 / 50887313460 — completed / success.
 - Result: the focused test/resource-governance repair passed the Android workflow.
 - Key fact/gotcha: this validates the latest repair commit only. The next required action is the bookkeeping commit recording this pass; wait for its own Android workflow before starting another feature change.

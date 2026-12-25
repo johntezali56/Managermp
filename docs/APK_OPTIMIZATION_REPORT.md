@@ -79,7 +79,7 @@ For every APK in `app/build/outputs/apk/full/release/`:
 - `apksigner verify --verbose --print-certs`: verified with v1 (JAR) + v2
   schemes; single signing certificate
   `85b14fa4…e2bb703`; v3/v3.1/v3.2/v4 not used.
-- Package preserved: `io.github.abdurazaaqmohammed.MPManager`, version
+- Package preserved: `io.github.johntezali56.MPManager`, version
   1.1.4 (14), compileSdk 37, minSdk 23.
 
 Component sizes, universal APK: DEX 11.05 MiB, `resources.arsc` 6.01 MiB

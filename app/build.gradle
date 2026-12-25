@@ -119,7 +119,7 @@ android {
         targetCompatibility JavaVersion.VERSION_17
         coreLibraryDesugaringEnabled true
     }
-    namespace 'io.github.abdurazaaqmohammed.MPManager'
+    namespace 'io.github.johntezali56.MPManager'
 
     buildFeatures {
         aidl true

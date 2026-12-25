@@ -68,17 +68,17 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemePackEditorColors;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
-import io.github.abdurazaaqmohammed.plugins.ext.CodeEditorHandle;
-import io.github.abdurazaaqmohammed.plugins.ext.EditorAction;
-import io.github.abdurazaaqmohammed.plugins.ext.ExtensionIcons;
-import io.github.abdurazaaqmohammed.plugins.ext.ExtensionRegistry;
-import io.github.abdurazaaqmohammed.plugins.ipc.ExternalActions;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginThemeRequests;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginTrust;
+import io.github.johntezali56.MPManager.R;
+import io.github.johntezali56.ui.common.theme.ThemePackEditorColors;
+import io.github.johntezali56.ui.common.theme.ThemeRegistry;
+import io.github.johntezali56.plugins.ext.CodeEditorHandle;
+import io.github.johntezali56.plugins.ext.EditorAction;
+import io.github.johntezali56.plugins.ext.ExtensionIcons;
+import io.github.johntezali56.plugins.ext.ExtensionRegistry;
+import io.github.johntezali56.plugins.ipc.ExternalActions;
+import io.github.johntezali56.plugins.ipc.PluginContracts;
+import io.github.johntezali56.plugins.ipc.PluginThemeRequests;
+import io.github.johntezali56.plugins.ipc.PluginTrust;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 import modder.hub.dexeditor.activity.*;
 

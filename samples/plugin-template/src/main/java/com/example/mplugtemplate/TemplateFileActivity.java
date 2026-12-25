@@ -6,9 +6,9 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginRequests;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginTheme;
+import io.github.johntezali56.plugins.ipc.PluginContracts;
+import io.github.johntezali56.plugins.ipc.PluginRequests;
+import io.github.johntezali56.plugins.ipc.PluginTheme;
 
 /**
  * ACTION_FILE_MENU area: shows the shared file names and mime only. The

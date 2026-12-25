@@ -2,7 +2,7 @@
 
 Foundation for the large-document work in the MT parity roadmap (Phase 0,
 large-document IO). The classes live in
-`io.github.abdurazaaqmohammed.util.io`:
+`io.github.johntezali56.util.io`:
 
 - `PagedSource` — read-only random access contract with a snapshot size.
 - `ChannelPagedSource` — page cache over any `SeekableByteChannel`.
@@ -96,8 +96,8 @@ Run:
 
 ```bat
 gradlew.bat :app:testFullDebugUnitTest ^
-  --tests "io.github.abdurazaaqmohammed.util.io.ChannelPagedSourceTest" ^
-  --tests "io.github.abdurazaaqmohammed.util.io.PagedLineReaderTest"
+  --tests "io.github.johntezali56.util.io.ChannelPagedSourceTest" ^
+  --tests "io.github.johntezali56.util.io.PagedLineReaderTest"
 ```
 
 ## Next consumers

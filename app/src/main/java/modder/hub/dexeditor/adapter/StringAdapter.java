@@ -48,9 +48,9 @@
     import java.util.Set;
     import java.util.regex.Pattern;
 
-    import io.github.abdurazaaqmohammed.MPManager.R;
-    import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-    import io.github.abdurazaaqmohammed.ui.common.util.Haptics;
+    import io.github.johntezali56.MPManager.R;
+    import io.github.johntezali56.ui.common.util.AppFont;
+    import io.github.johntezali56.ui.common.util.Haptics;
 
     /*
      * Author - @developer-krushna

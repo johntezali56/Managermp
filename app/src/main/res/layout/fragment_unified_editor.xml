@@ -195,7 +195,7 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <io.github.abdurazaaqmohammed.ui.editor.IndentGuideCodeEditor
+        <io.github.johntezali56.ui.editor.IndentGuideCodeEditor
             android:id="@+id/editor"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

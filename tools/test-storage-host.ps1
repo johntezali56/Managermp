@@ -2,10 +2,10 @@ param(
     [string]$Cache = "$env:USERPROFILE/.gradle/caches/modules-2/files-2.1",
     [string]$Output = "$env:LOCALAPPDATA/Temp/opencode/mp-storage-host",
     [string[]]$TestClasses = @(
-        'io.github.abdurazaaqmohammed.feature.files.network.s3.S3SignerTest',
-        'io.github.abdurazaaqmohammed.feature.files.network.s3.S3RemoteClientTest',
-        'io.github.abdurazaaqmohammed.feature.files.network.NetworkProtocolRegistryTest',
-        'io.github.abdurazaaqmohammed.util.archive.ArchiveEntryCreationTest'
+        'io.github.johntezali56.feature.files.network.s3.S3SignerTest',
+        'io.github.johntezali56.feature.files.network.s3.S3RemoteClientTest',
+        'io.github.johntezali56.feature.files.network.NetworkProtocolRegistryTest',
+        'io.github.johntezali56.util.archive.ArchiveEntryCreationTest'
     )
 )
 $ErrorActionPreference = 'Stop'
@@ -39,8 +39,8 @@ $classpath = @(
     (CachedJar 'com.github.mwiede/jsch' '2.28.8' 'jsch-2.28.8.jar')
     (CachedJar 'org.slf4j/slf4j-api' '2.0.17' 'slf4j-api-2.0.17.jar')
 ) -join [IO.Path]::PathSeparator
-$main = Join-Path $repo 'app/src/main/java/io/github/abdurazaaqmohammed'
-$tests = Join-Path $repo 'app/src/test/java/io/github/abdurazaaqmohammed'
+$main = Join-Path $repo 'app/src/main/java/io/github/johntezali56'
+$tests = Join-Path $repo 'app/src/test/java/io/github/johntezali56'
 $sources = @(
     "$repo/app/src/test/java/android/util/Log.java"
     "$main/feature/files/network/RemoteClient.java"
@@ -84,7 +84,7 @@ $resourceStub = Join-Path $Output 'R.java'
 $resourceFields = for ($i = 0; $i -lt $resourceNames.Count; $i++) {
     "public static final int $($resourceNames[$i]) = $($i + 1);"
 }
-[IO.File]::WriteAllText($resourceStub, ('package io.github.abdurazaaqmohammed.MPManager; public final class R { public static final class string { ' + ($resourceFields -join ' ') + ' } }'))
+[IO.File]::WriteAllText($resourceStub, ('package io.github.johntezali56.MPManager; public final class R { public static final class string { ' + ($resourceFields -join ' ') + ' } }'))
 $sources += $resourceStub
 & javac --release 17 -encoding UTF-8 -cp $classpath -d $Output @sources
 if ($LASTEXITCODE -ne 0) { throw "javac failed: $LASTEXITCODE" }
@@ -118,5 +118,5 @@ public class StorageSourceParser {
     "$main/ui/main/FileOperationsHelper.java" `
     "$main/ui/main/MainActivity.java" `
     "$main/feature/files/network/NetworkConnectionsDialog.java" `
-    "$repo/app/src/androidTest/java/io/github/abdurazaaqmohammed/ui/main/ArchiveEntryCreationInstrumentedTest.java"
+    "$repo/app/src/androidTest/java/io/github/johntezali56/ui/main/ArchiveEntryCreationInstrumentedTest.java"
 if ($LASTEXITCODE -ne 0) { throw "Android source parse failed: $LASTEXITCODE" }

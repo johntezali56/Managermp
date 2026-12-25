@@ -22,7 +22,7 @@ import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import io.github.abdurazaaqmohammed.MPManager.BuildConfig;
+import io.github.johntezali56.MPManager.BuildConfig;
 import io.github.ratul.topactivity.App;
 
 public class ClipboardActivity extends AppCompatActivity {

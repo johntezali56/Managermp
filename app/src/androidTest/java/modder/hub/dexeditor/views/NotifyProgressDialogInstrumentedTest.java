@@ -34,9 +34,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.main.MainActivity;
+import io.github.johntezali56.ui.common.theme.ThemeRegistry;
+import io.github.johntezali56.ui.common.util.AppFont;
+import io.github.johntezali56.ui.main.MainActivity;
 import modder.hub.dexeditor.utils.Notify_MT;
 
 /**
@@ -137,14 +137,14 @@ public class NotifyProgressDialogInstrumentedTest {
         assertNotNull("AlertProgress shown", progressDialog);
         pollUntil(() -> {
             TextView title = progressDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.title);
+                    io.github.johntezali56.MPManager.R.id.title);
             return title != null && "Processing".contentEquals(title.getText());
         }, "Progress title applied");
         instrumentation.runOnMainSync(() -> {
             assertAppFont(progressDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.title), "progress title");
+                    io.github.johntezali56.MPManager.R.id.title), "progress title");
             assertAppFont(progressDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.message), "progress message");
+                    io.github.johntezali56.MPManager.R.id.message), "progress message");
             assertTrue("Progress dialog showing", progress.isShowing());
         });
         instrumentation.runOnMainSync(progress::dismiss);
@@ -161,14 +161,14 @@ public class NotifyProgressDialogInstrumentedTest {
         assertNotNull("AlertCircularProgress shown", circularDialog);
         pollUntil(() -> {
             TextView title = circularDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.progress_title);
+                    io.github.johntezali56.MPManager.R.id.progress_title);
             return title != null && "Loading".contentEquals(title.getText());
         }, "Circular title applied");
         instrumentation.runOnMainSync(() -> {
             assertAppFont(circularDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.progress_title), "circular title");
+                    io.github.johntezali56.MPManager.R.id.progress_title), "circular title");
             assertAppFont(circularDialog.findViewById(
-                    io.github.abdurazaaqmohammed.MPManager.R.id.progress_message),
+                    io.github.johntezali56.MPManager.R.id.progress_message),
                     "circular message");
         });
         circular.dismiss();
