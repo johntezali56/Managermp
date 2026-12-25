@@ -147,3 +147,4 @@ Open question for the user: which provider should the smali helper use first?
 ## 2026-12-25 — Package rename to io.github.johntezali56
 - Asked by the user; they chose to include the tool-pack classes. Kept on the old name: Aapt2Jni, ZstdBridge, JpegtranJni, CapstoneBridge, GhidraDecompiler (prebuilt native libraries), upstream download URLs and author credit, built APK/zip files in the repo.
 - Tool packs must be rebuilt from packs/ and packs.json pointed at the new builds. Old upstream packs already fail the same-signer check in release builds.
+- Follow-up 03c1712: boundary test updated for the kept JNI classes. Unit tests, debug and release builds and the emulator screen check passed (runs 51770913221, 51770913252). Not merged to main yet.
