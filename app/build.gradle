@@ -359,6 +359,7 @@ dependencies {
     implementation files(ecjAndroidStubJar.flatMap { it.archiveFile }).builtBy(ecjAndroidStubJar)
     implementation project(':sdk')
     implementation project(':apkkit')
+    implementation project(':terminal')
     implementation project(':zero-symbol-input-view')
     implementation project(':zero-symbol-input-view-v2')
     implementation 'androidx.exifinterface:exifinterface:1.4.2'

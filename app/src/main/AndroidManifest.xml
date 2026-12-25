@@ -87,7 +87,7 @@
            android:largeHeap="true"
            android:theme="@style/Theme.MyApp.System"
            android:name="io.github.ratul.topactivity.App"
-           android:icon="@drawable/ic_darknet_launcher"
+           android:icon="@mipmap/ic_launcher"
             android:supportsRtl="true"
            android:label="Darknet MP">
         <activity
@@ -120,10 +120,10 @@
             PackageManager instead of guessing from the applicationId.
         -->
         <activity-alias
-            android:name=".LauncherDefault"
+            android:name=".LauncherDarknet"
             android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
             android:label="Darknet MP"
-            android:icon="@drawable/ic_darknet_launcher"
+            android:icon="@mipmap/ic_launcher"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
@@ -132,10 +132,10 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".LauncherCrimson"
+            android:name=".LauncherRedline"
             android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
             android:label="Darknet MP"
-            android:icon="@mipmap/ic_launcher_crimson"
+            android:icon="@mipmap/ic_launcher_redline"
             android:enabled="false"
             android:exported="true">
             <intent-filter>
@@ -144,10 +144,10 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".LauncherEmerald"
+            android:name=".LauncherCyan"
             android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
             android:label="Darknet MP"
-            android:icon="@mipmap/ic_launcher_emerald"
+            android:icon="@mipmap/ic_launcher_cyan"
             android:enabled="false"
             android:exported="true">
             <intent-filter>
@@ -156,10 +156,10 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".LauncherAmber"
+            android:name=".LauncherGold"
             android:targetActivity="io.github.abdurazaaqmohammed.ui.main.SplashActivity"
             android:label="Darknet MP"
-            android:icon="@mipmap/ic_launcher_amber"
+            android:icon="@mipmap/ic_launcher_gold"
             android:enabled="false"
             android:exported="true">
             <intent-filter>

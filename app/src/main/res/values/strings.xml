@@ -42,6 +42,10 @@
     <string name="confirm">Confirm</string>
     <string name="theme">Theme</string>
     <string name="black_theme">Black theme</string>
+    <string name="theme_hacker">Hacker</string>
+    <string name="theme_redline">Redline</string>
+    <string name="theme_cyan">Cyan</string>
+    <string name="theme_gold">Gold</string>
     <string name="dark_theme">Dark theme</string>
     <string name="light_theme">Light theme</string>
     <string name="system_theme">System theme</string>
@@ -3203,10 +3207,6 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="app_icon_theme_note">Theme plugins can request one of these bundled icons only. Android cannot use arbitrary plugin images as the launcher icon, so unknown requests fall back to the default icon.</string>
     <string name="app_icon_applied">App icon changed. It may take a moment to show in your launcher.</string>
     <string name="app_icon_apply_failed">Could not change the app icon.</string>
-    <string name="app_icon_default">Default</string>
-    <string name="app_icon_crimson">Crimson</string>
-    <string name="app_icon_emerald">Emerald</string>
-    <string name="app_icon_amber">Amber</string>
     <string name="app_icon_violet">Violet</string>
     <string name="app_icon_mono">Mono</string>
     <string name="app_icon_follow_theme">Follow theme</string>
@@ -4054,4 +4054,6 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="add_storage_sftp_sub">Secure SSH file transfer (SFTP)</string>
     <string name="add_storage_webdav">WebDAV server</string>
     <string name="add_storage_webdav_sub">Remote cloud and WebDAV storage</string>
+    <string name="terminal_tool_title">Terminal</string>
+    <string name="terminal_tool_subtitle">Interactive shell with arrows and Ctrl keys</string>
 </resources>

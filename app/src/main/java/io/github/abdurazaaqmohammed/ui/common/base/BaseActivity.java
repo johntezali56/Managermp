@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
+import io.github.abdurazaaqmohammed.ui.common.theme.DarknetBackdrop;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
@@ -96,6 +97,7 @@ public abstract class BaseActivity extends AppCompatActivity {
             ThemeRegistry.applySystemBars(this);
         }
         ThemeRegistry.applyActivityBackgroundSmart(this);
+        DarknetBackdrop.attach(this);
     }
 
     @Override

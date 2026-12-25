@@ -3,6 +3,15 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Termux terminal-view/terminal-emulator only; nothing else resolves from JitPack.
+        maven {
+            url 'https://jitpack.io'
+            content {
+                includeGroup 'com.termux.termux-app'
+                includeGroup 'com.termux'
+                includeGroup 'com.github.termux.termux-app'
+            }
+        }
     }
 }
 rootProject.name = "MP Manager"
@@ -26,6 +35,7 @@ def explicitModules = [
         ':apkkit',
         ':zero-symbol-input-view',
         ':zero-symbol-input-view-v2',
+        ':terminal',
 ]
 for (path in explicitModules) {
     include path

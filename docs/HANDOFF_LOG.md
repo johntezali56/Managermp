@@ -120,3 +120,22 @@ Open question for the user: which provider should the smali helper use first?
 - GitHubRunLog: terminal-style run view, polls every 4 s; job logs appear when each job ends.
 - Repo page: pill buttons, boxed search, two-line file rows with yellow folder icons.
 - Checked locally: both user samples behave the same as their originals under stubs; rename tests pass.
+
+## 2026-12-24 — DARKNET themes (ac65d02)
+- Added Hacker, Redline and Synthwave themes (Settings > Appearance) with matching launcher icons.
+- CI run #235 (51595290936) passed: full+lite unit tests, debug APKs, signed release artifact.
+- Untested on a device. Not merged to main; the artifact also contains the unreleased heavy decoder (9859e72).
+
+## 2026-12-25 — Terminal, live splash, themed backgrounds (ded9c7c)
+- Full screen DARKNET terminal (module `terminal`; earlier opening crash fixed: text size set before typeface).
+- Four themes (Hacker, Redline, Cyan, Gold) with animated splash and dimmed background supplied by the owner.
+- CI run #240 (51687932529) passed, including the signed release. Untested on a device. Not merged to main.
+
+## 2026-12-25 — Theme revert fix and new icons
+- 07347c7: theme choice was reverted after Settings recreated (restored AMOLED switch / theme button state fired their listeners). Settings pages now bind from preferences only. CI run 51721612003 passed. User confirmed themes work with AMOLED off on the earlier build; the fix itself is untested on device.
+- bd943e5: MP artwork removed; six adaptive icons (hacker, redline, cyan, gold, violet, mono); sidebar and About show the active one; default alias is now .LauncherDarknet; crimson/emerald/amber removed. CI run 51726108449 passed on attempt 2 (attempt 1: Maven Central 429). Untested on device.
+
+## 2026-12-25 — Flat settings page, ended terminal shells
+- 0649f94, CI run 51739610406 passed. Untested on device.
+- Settings: SettingsRowStyler (flat cards, icon tiles, section headings), dropdown boxes removed, solid strip behind search.
+- Terminal: an ended shell now restarts on Enter and is dropped on reopen. This is a defect found by reading the code; the user's "terminal hangs" report has not been reproduced.

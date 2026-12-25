@@ -29,7 +29,7 @@ import io.github.abdurazaaqmohammed.MPManager.R;
  * singleTop/alwaysRetainTaskState live on the target, so launcher taps behave
  * exactly as before.
  *
-     * <p>Alias names are RELATIVE in the manifest ({@code .LauncherCrimson}),
+     * <p>Alias names are RELATIVE in the manifest ({@code .LauncherRedline}),
      * so Android resolves them against the manifest {@code package} attribute.
      * That can differ from the runtime applicationId (the isolated
      * {@code .editorregression} debug build adds an applicationId suffix), so
@@ -80,11 +80,11 @@ public final class LauncherIcons {
 
     /** Built-in bundled identifiers (also the accepted pack values). */
     public static final String ID_DEFAULT = "default";
-    public static final String ID_CRIMSON = "crimson";
-    public static final String ID_EMERALD = "emerald";
-    public static final String ID_AMBER = "amber";
     public static final String ID_VIOLET = "violet";
     public static final String ID_MONO = "mono";
+    public static final String ID_REDLINE = "redline";
+    public static final String ID_CYAN = "cyan";
+    public static final String ID_GOLD = "gold";
 
     /**
      * User pick (never null once written; missing reads as
@@ -173,14 +173,14 @@ public final class LauncherIcons {
 
     /** Display order for the settings dialog; ICONS[0] is the fallback. */
     private static final Choice[] ICONS = {
-            new Choice(ID_DEFAULT, "LauncherDefault",
-                    R.string.app_icon_default, R.mipmap.ic_launcher),
-            new Choice(ID_CRIMSON, "LauncherCrimson",
-                    R.string.app_icon_crimson, R.mipmap.ic_launcher_crimson),
-            new Choice(ID_EMERALD, "LauncherEmerald",
-                    R.string.app_icon_emerald, R.mipmap.ic_launcher_emerald),
-            new Choice(ID_AMBER, "LauncherAmber",
-                    R.string.app_icon_amber, R.mipmap.ic_launcher_amber),
+            new Choice(ID_DEFAULT, "LauncherDarknet",
+                    R.string.theme_hacker, R.mipmap.ic_launcher),
+            new Choice(ID_REDLINE, "LauncherRedline",
+                    R.string.theme_redline, R.mipmap.ic_launcher_redline),
+            new Choice(ID_CYAN, "LauncherCyan",
+                    R.string.theme_cyan, R.mipmap.ic_launcher_cyan),
+            new Choice(ID_GOLD, "LauncherGold",
+                    R.string.theme_gold, R.mipmap.ic_launcher_gold),
             new Choice(ID_VIOLET, "LauncherViolet",
                     R.string.app_icon_violet, R.mipmap.ic_launcher_violet),
             new Choice(ID_MONO, "LauncherMono",
@@ -287,6 +287,12 @@ public final class LauncherIcons {
         Choice effective = choiceFor(effectiveRequested(context));
         apply(context, effective == null ? ICONS[0] : effective);
         return currentIdentifier(context);
+    }
+
+    /** Picture of the icon now on the launcher, so in-app headers can match it. */
+    public static int currentIconRes(Context context) {
+        Choice current = choiceFor(currentIdentifier(context));
+        return current == null ? ICONS[0].iconRes : current.iconRes;
     }
 
     /** User selection as persisted by {@link #setSelection} (never null). */
@@ -443,7 +449,7 @@ public final class LauncherIcons {
         try {
             int state = pm.getComponentEnabledSetting(component);
             return isAliasEnabledByState(state,
-                    component.getClassName().endsWith(".LauncherDefault"));
+                    component.getClassName().endsWith(".LauncherDarknet"));
         } catch (RuntimeException e) {
             return false;
         }

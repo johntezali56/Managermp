@@ -75,6 +75,8 @@ public final class ToolRegistry {
                     R.drawable.om_installedapps, R.string.cat_device, "tools", false, false),
             new Definition("command_shell", R.string.command_shell, R.string.command_shell_subtitle,
                     R.drawable.ic_side_terminal, R.string.cat_device, "tools", true, false),
+            new Definition("terminal", R.string.terminal_tool_title, R.string.terminal_tool_subtitle,
+                    R.drawable.om_terminal, R.string.cat_device, "tools", true, false),
             new Definition("logcat", R.string.sidebar_logcat, R.string.logcat_subtitle,
                     R.drawable.om_terminal, R.string.cat_device, "plugins", true, false),
             new Definition("layout", R.string.sidebar_layout_inspector, R.string.tool_layout_subtitle,

@@ -625,6 +625,7 @@
             <ImageView
                 android:layout_width="40dp"
                 android:layout_height="40dp"
+                android:id="@+id/sidebarAppIcon"
                 android:importantForAccessibility="no"
                 android:src="@mipmap/ic_launcher" />
 

@@ -3061,10 +3061,6 @@ Layout Inspector
     <string name="app_icon_theme_note">主题插件仅可请求使用这些内置图标之一。Android 无法将任意插件图片用作启动器图标，未知请求将回退为默认图标。</string>
     <string name="app_icon_applied">应用图标已更改，可能稍后才会在启动器中显示。</string>
     <string name="app_icon_apply_failed">无法更改应用图标。</string>
-    <string name="app_icon_default">默认</string>
-    <string name="app_icon_crimson">绯红</string>
-    <string name="app_icon_emerald">翠绿</string>
-    <string name="app_icon_amber">琥珀</string>
     <string name="app_icon_violet">紫罗兰</string>
     <string name="app_icon_mono">单色</string>
     <string name="app_icon_follow_theme">跟随主题</string>
