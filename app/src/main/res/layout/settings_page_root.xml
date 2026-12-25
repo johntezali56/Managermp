@@ -310,7 +310,9 @@
                             android:layout_height="wrap_content"
                             android:hint="@string/installer_source"
                             style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                            app:boxBackgroundMode="none">
+                            app:boxBackgroundColor="@android:color/transparent"
+                            app:boxStrokeWidth="0dp"
+                            app:boxStrokeWidthFocused="0dp">
 
                             <AutoCompleteTextView
                                 android:id="@+id/installerSourceTv"

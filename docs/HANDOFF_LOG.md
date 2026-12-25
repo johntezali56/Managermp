@@ -139,3 +139,7 @@ Open question for the user: which provider should the smali helper use first?
 - 0649f94, CI run 51739610406 passed. Untested on device.
 - Settings: SettingsRowStyler (flat cards, icon tiles, section headings), dropdown boxes removed, solid strip behind search.
 - Terminal: an ended shell now restarts on Enter and is dropped on reopen. This is a defect found by reading the code; the user's "terminal hangs" report has not been reproduced.
+
+## 2026-12-25 — Settings crash fix before 1.1.8
+- 0649f94 crashed MainSettingsActivity on open (boxBackgroundMode=none on exposed dropdowns). Fixed in 799e2c8.
+- New .github/workflows/smoke.yml + tools/smoke_screens.sh open Settings and Terminal on an API 34 emulator. Run 51755141124 passed. Not tested on a phone.
