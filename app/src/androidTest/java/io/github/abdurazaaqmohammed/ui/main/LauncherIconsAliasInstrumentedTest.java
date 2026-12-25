@@ -69,7 +69,7 @@ public class LauncherIconsAliasInstrumentedTest {
         for (LauncherIcons.Choice choice : LauncherIcons.choices()) {
             ComponentName component = choice.component(context);
             int state = pm.getComponentEnabledSetting(component);
-            boolean manifestEnabled = component.getClassName().endsWith(".LauncherDefault");
+            boolean manifestEnabled = component.getClassName().endsWith(".LauncherDarknet");
             if (LauncherIcons.isAliasEnabledByState(state, manifestEnabled)) count++;
         }
         return count;
@@ -83,7 +83,7 @@ public class LauncherIconsAliasInstrumentedTest {
         int state = context.getPackageManager().getComponentEnabledSetting(active);
         assertTrue("Expected " + expectedId + " alias effectively enabled",
                 LauncherIcons.isAliasEnabledByState(state,
-                        active.getClassName().endsWith(".LauncherDefault")));
+                        active.getClassName().endsWith(".LauncherDarknet")));
     }
 
     private static LauncherIcons.Choice choiceFor(String id) {
@@ -95,9 +95,9 @@ public class LauncherIconsAliasInstrumentedTest {
 
     @Test
     public void manualOverride_switchesAliases_andPersists() {
-        assertTrue(LauncherIcons.setSelection(context, LauncherIcons.ID_CRIMSON));
-        assertExactlyOneEnabled(LauncherIcons.ID_CRIMSON);
-        assertEquals(LauncherIcons.ID_CRIMSON, LauncherIcons.selection(context));
+        assertTrue(LauncherIcons.setSelection(context, LauncherIcons.ID_REDLINE));
+        assertExactlyOneEnabled(LauncherIcons.ID_REDLINE);
+        assertEquals(LauncherIcons.ID_REDLINE, LauncherIcons.selection(context));
 
         assertTrue(LauncherIcons.setSelection(context, LauncherIcons.ID_MONO));
         assertExactlyOneEnabled(LauncherIcons.ID_MONO);
@@ -110,15 +110,15 @@ public class LauncherIconsAliasInstrumentedTest {
     @Test
     public void followTheme_appliesPackRequest_onlyWhileSelected() {
         // Manual pin first: pack requests must NOT move it.
-        assertTrue(LauncherIcons.setSelection(context, LauncherIcons.ID_CRIMSON));
-        assertEquals(LauncherIcons.ID_CRIMSON,
+        assertTrue(LauncherIcons.setSelection(context, LauncherIcons.ID_REDLINE));
+        assertEquals(LauncherIcons.ID_REDLINE,
                 LauncherIcons.sync(context, "emerald"));
-        assertExactlyOneEnabled(LauncherIcons.ID_CRIMSON);
+        assertExactlyOneEnabled(LauncherIcons.ID_REDLINE);
 
         // Switch to follow: the last synced request applies immediately.
         assertTrue(LauncherIcons.setSelection(context, LauncherIcons.ID_FOLLOW_THEME));
-        assertEquals(LauncherIcons.ID_EMERALD, LauncherIcons.currentIdentifier(context));
-        assertExactlyOneEnabled(LauncherIcons.ID_EMERALD);
+        assertEquals(LauncherIcons.ID_CYAN, LauncherIcons.currentIdentifier(context));
+        assertExactlyOneEnabled(LauncherIcons.ID_CYAN);
 
         // A new pack request moves the follow selection.
         assertEquals(LauncherIcons.ID_VIOLET, LauncherIcons.sync(context, "Violet"));
@@ -137,16 +137,16 @@ public class LauncherIconsAliasInstrumentedTest {
         // bundled launcher id, then let the registry's sync path apply it.
         assertTrue(LauncherIcons.setSelection(context, LauncherIcons.ID_FOLLOW_THEME));
         LocalThemes.Draft draft = LocalThemes.newDraft("LauncherFollow", false);
-        draft.launcherId = "amber";
+        draft.launcherId = "gold";
         String id = LocalThemes.saveAndApply(context, draft);
         assertNotNull("Local theme with launcher id must save and apply", id);
         try {
             ThemePacks.Snapshot active = ThemePacks.active(context);
             assertNotNull(active);
-            assertEquals("amber", active.launcherIcon);
-            assertEquals(LauncherIcons.ID_AMBER,
+            assertEquals("gold", active.launcherIcon);
+            assertEquals(LauncherIcons.ID_GOLD,
                     LauncherIcons.sync(context, active.launcherIcon));
-            assertExactlyOneEnabled(LauncherIcons.ID_AMBER);
+            assertExactlyOneEnabled(LauncherIcons.ID_GOLD);
 
             // Deleting the pack deactivates it; a sync with null (no pack)
             // restores the default icon under follow selection.
@@ -161,9 +161,9 @@ public class LauncherIconsAliasInstrumentedTest {
 
     @Test
     public void repeatedSelectionIsANoOpAndInvariantHolds() {
-        assertTrue(LauncherIcons.setSelection(context, LauncherIcons.ID_CRIMSON));
-        assertTrue(LauncherIcons.setSelection(context, LauncherIcons.ID_CRIMSON));
-        assertExactlyOneEnabled(LauncherIcons.ID_CRIMSON);
+        assertTrue(LauncherIcons.setSelection(context, LauncherIcons.ID_REDLINE));
+        assertTrue(LauncherIcons.setSelection(context, LauncherIcons.ID_REDLINE));
+        assertExactlyOneEnabled(LauncherIcons.ID_REDLINE);
         assertFalse(enabledAliasCount() > 1);
     }
 }

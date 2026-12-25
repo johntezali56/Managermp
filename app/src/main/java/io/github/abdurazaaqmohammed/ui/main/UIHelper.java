@@ -74,6 +74,8 @@ public class UIHelper {
         Context dialogContext = builder.getContext();
         View aboutView = BaseDialog.inflate(dialogContext, R.layout.dialog_about);
 
+        ((android.widget.ImageView) aboutView.findViewById(R.id.aboutAppIcon))
+                .setImageResource(LauncherIcons.currentIconRes(context));
         TextView versionText = aboutView.findViewById(R.id.aboutVersion);
         try {
             versionText.setText(context.getString(R.string.about_version, context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName));

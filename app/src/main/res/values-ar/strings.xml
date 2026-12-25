@@ -2665,10 +2665,6 @@
 <string name="app_icon_theme_note">يمكن لسمات الإضافات طلب واحدة من هذه الأيقونات المدمجة فقط؛ لا يسمح أندرويد باستخدام صور عشوائية من الإضافات كأيقونة التطبيق، لذا تعود الطلبات غير المعروفة إلى الأيقونة الافتراضية.</string>
 <string name="app_icon_applied">تم تغيير أيقونة التطبيق، وقد يستغرق ظهورها في المشغّل لحظات.</string>
 <string name="app_icon_apply_failed">تعذّر تغيير أيقونة التطبيق.</string>
-<string name="app_icon_default">الافتراضية</string>
-<string name="app_icon_crimson">قرمزية</string>
-<string name="app_icon_emerald">زمردية</string>
-<string name="app_icon_amber">كهرمانية</string>
 <string name="app_icon_violet">بنفسجية</string>
 <string name="app_icon_mono">أحادية</string>
 <string name="app_icon_follow_theme">اتباع السمة</string>

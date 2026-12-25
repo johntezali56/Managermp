@@ -2398,7 +2398,6 @@
     <string name="app">Ứng dụng</string>
     <string name="app_icon_applied">Biểu tượng ứng dụng đã thay đổi. Có thể mất chút thời gian để hiển thị trong trình khởi chạy của bạn.</string>
     <string name="app_icon_apply_failed">Không thể thay đổi biểu tượng ứng dụng.</string>
-    <string name="app_icon_default">Mặc định</string>
     <string name="app_icon_follow_theme">Theo dõi chủ đề</string>
     <string name="app_icon_note">Trình khởi chạy thường làm mới biểu tượng trong vòng một phút; một số trình khởi chạy chỉ nhận nó sau khi khởi động lại ứng dụng hoặc thiết bị.</string>
     <string name="app_icon_theme_note">Các plugin chủ đề chỉ có thể yêu cầu một trong các biểu tượng đi kèm này. Android không thể sử dụng hình ảnh plugin tùy ý làm biểu tượng trình khởi chạy, vì vậy các yêu cầu không xác định sẽ quay trở lại biểu tượng mặc định.</string>

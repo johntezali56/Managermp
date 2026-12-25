@@ -3207,10 +3207,6 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="app_icon_theme_note">Theme plugins can request one of these bundled icons only. Android cannot use arbitrary plugin images as the launcher icon, so unknown requests fall back to the default icon.</string>
     <string name="app_icon_applied">App icon changed. It may take a moment to show in your launcher.</string>
     <string name="app_icon_apply_failed">Could not change the app icon.</string>
-    <string name="app_icon_default">Default</string>
-    <string name="app_icon_crimson">Crimson</string>
-    <string name="app_icon_emerald">Emerald</string>
-    <string name="app_icon_amber">Amber</string>
     <string name="app_icon_violet">Violet</string>
     <string name="app_icon_mono">Mono</string>
     <string name="app_icon_follow_theme">Follow theme</string>

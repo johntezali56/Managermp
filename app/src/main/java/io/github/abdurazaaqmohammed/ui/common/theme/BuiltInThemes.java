@@ -30,7 +30,7 @@ public final class BuiltInThemes {
 
     /** Launcher icon that goes with a built-in theme, or null for the default icon. */
     public static String launcherIconFor(String id) {
-        if (HACKER_ID.equals(id)) return "hacker";
+        if (HACKER_ID.equals(id)) return "default";
         if (REDLINE_ID.equals(id)) return "redline";
         if (CYAN_ID.equals(id)) return "cyan";
         if (GOLD_ID.equals(id)) return "gold";

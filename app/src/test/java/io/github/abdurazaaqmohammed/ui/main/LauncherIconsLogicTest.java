@@ -47,15 +47,15 @@ public class LauncherIconsLogicTest {
 
     @Test
     public void acceptsBundledIdsCaseInsensitively() {
-        assertEquals(LauncherIcons.ID_CRIMSON, LauncherIcons.resolvePackRequest("Crimson"));
-        assertEquals(LauncherIcons.ID_CRIMSON, LauncherIcons.resolvePackRequest(" crimson "));
+        assertEquals(LauncherIcons.ID_REDLINE, LauncherIcons.resolvePackRequest("Redline"));
+        assertEquals(LauncherIcons.ID_REDLINE, LauncherIcons.resolvePackRequest(" redline "));
         assertEquals(LauncherIcons.ID_MONO, LauncherIcons.resolvePackRequest("MONO"));
         assertEquals(LauncherIcons.ID_DEFAULT, LauncherIcons.resolvePackRequest("default"));
     }
 
     @Test
     public void knowsUserSelectableIdentifiers() {
-        assertTrue(LauncherIcons.isKnownIdentifier("crimson"));
+        assertTrue(LauncherIcons.isKnownIdentifier("redline"));
         assertTrue(LauncherIcons.isKnownIdentifier("follow_theme"));
         assertTrue(LauncherIcons.isKnownIdentifier("Default"));
         assertFalse(LauncherIcons.isKnownIdentifier("bogus"));
@@ -83,7 +83,7 @@ public class LauncherIconsLogicTest {
     @Test
     public void enablesTargetBeforeDisablingPreviousAlias() {
         boolean[] state = {true, false, false, false, false, false};
-        List<Op> ops = LauncherIcons.planTransitions(state, 1); // default -> crimson
+        List<Op> ops = LauncherIcons.planTransitions(state, 1); // default -> redline
         assertEquals(2, ops.size());
         assertTrue(ops.get(0).enable);
         assertEquals(1, ops.get(0).index);
@@ -191,7 +191,7 @@ public class LauncherIconsLogicTest {
         // EditorTasks matches task baseIntent components; a launcher-tapped
         // task records the alias, not MainActivity.
         assertTrue(LauncherIcons.isLauncherAliasClassName(
-                "io.github.abdurazaaqmohammed.MPManager.LauncherDefault"));
+                "io.github.abdurazaaqmohammed.MPManager.LauncherDarknet"));
         assertTrue(LauncherIcons.isLauncherAliasClassName(
                 "io.github.abdurazaaqmohammed.MPManager.editorregression.LauncherMono"));
         assertFalse("MainActivity itself is not an alias",
@@ -200,7 +200,7 @@ public class LauncherIconsLogicTest {
         assertFalse(LauncherIcons.isLauncherAliasClassName(null));
         assertFalse("suffix must be the full simple name",
                 LauncherIcons.isLauncherAliasClassName(
-                        "com.other.app.LauncherCrimsonDifferent"));
+                        "com.other.app.LauncherRedlineDifferent"));
     }
 
     // --- alias state rule ----------------------------------------------------
@@ -242,7 +242,7 @@ public class LauncherIconsLogicTest {
     @Test
     public void darknetThemesHaveTheirOwnIcons() {
         String[] themes = {"darknet_hacker", "darknet_redline", "darknet_cyan", "darknet_gold"};
-        String[] icons = {LauncherIcons.ID_HACKER, LauncherIcons.ID_REDLINE, LauncherIcons.ID_CYAN, LauncherIcons.ID_GOLD};
+        String[] icons = {LauncherIcons.ID_DEFAULT, LauncherIcons.ID_REDLINE, LauncherIcons.ID_CYAN, LauncherIcons.ID_GOLD};
         for (int i = 0; i < themes.length; i++) {
             String icon = io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes
                     .launcherIconFor(themes[i]);

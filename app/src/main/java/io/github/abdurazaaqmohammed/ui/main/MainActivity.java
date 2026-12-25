@@ -1389,6 +1389,8 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         //WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
 
         setContentView(R.layout.activity_main);
+        android.widget.ImageView sidebarIcon = findViewById(R.id.sidebarAppIcon);
+        if (sidebarIcon != null) sidebarIcon.setImageResource(LauncherIcons.currentIconRes(this));
         setupSystemBars();
         paneHighlight.attach();
         checkStoragePerm();
