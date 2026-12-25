@@ -31,7 +31,7 @@ public final class NativeReFiles {
 
     /** GitHub release the pinned per-ABI zips are hosted on. */
     public static final String RELEASE_BASE_URL =
-            "https://github.com/AbdurazaaqMohammed/MP-Manager/releases/download/native-tools-v1";
+            "https://github.com/johntezali56/Managermp/releases/download/native-tools-v1";
 
     public static final String CAPSTONE_LIB_NAME = "libmp_capstone_jni.so";
     public static final String GHIDRA_LIB_NAME = "libmp_ghidra.so";

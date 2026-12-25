@@ -155,3 +155,7 @@ Open question for the user: which provider should the smali helper use first?
 - Still on the old name: CapstoneBridge and GhidraDecompiler (runtime download from the upstream native-re zips), JpegtranJni (downloaded binary, no source), upstream download URLs and author credit.
 - Untested on a device.
 - befb41a passed: Darknet Advance run 51775260887, smoke run 51775260842 (checks the new library entry points and that the packs build and sign with a throwaway key). The release publish step itself has not run yet. Not merged to main.
+
+## 2026-12-25 — Downloads point to johntezali56/Managermp
+- Asked by the user. native-tools-v1 release created in this repo by .github/workflows/mirror-native-tools.yml (files copied unchanged from upstream); app links switched to it. Lite "Download" buttons and pack links use this repo's latest release.
+- Left as is: About screen link for Layout Inspector (a library source link, not a download).

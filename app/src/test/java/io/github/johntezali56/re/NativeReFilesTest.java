@@ -14,7 +14,7 @@ public class NativeReFilesTest {
 
     @Test
     public void pinsMatchHostedNativeReZips() {
-        assertEquals("https://github.com/AbdurazaaqMohammed/MP-Manager/releases/download/"
+        assertEquals("https://github.com/johntezali56/Managermp/releases/download/"
                 + "native-tools-v1/native-re-arm64-v8a.zip",
                 NativeReFiles.zipUrlForAbi("arm64-v8a"));
         assertEquals("da5cce97b61d98eb43d45900611dc9b14dcbab6b282ee95bf8a0bf16923c9f6d",
@@ -33,7 +33,7 @@ public class NativeReFilesTest {
                 NativeReFiles.zipSha256ForAbi("x86_64"));
         assertEquals(2378467L, NativeReFiles.zipSizeForAbi("x86_64"));
 
-        assertEquals("https://github.com/AbdurazaaqMohammed/MP-Manager/releases/download/"
+        assertEquals("https://github.com/johntezali56/Managermp/releases/download/"
                 + "native-tools-v1/native-re-x86.zip", NativeReFiles.zipUrlForAbi("x86"));
     }
 

@@ -20,7 +20,7 @@ public final class FrameworkFiles {
     public static final int MAX_API = 36;
 
     public static final String ZIP_URL =
-            "https://github.com/AbdurazaaqMohammed/MP-Manager/releases/download/native-tools-v1/framework-apks.zip";
+            "https://github.com/johntezali56/Managermp/releases/download/native-tools-v1/framework-apks.zip";
     public static final String ZIP_SHA256 =
             "2a7fe97856ef29230b9a5f5cf6f315bb550031c0714bc757a8406336a3ef8ca6";
     public static final long ZIP_SIZE = 2393052L;

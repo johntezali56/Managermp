@@ -55,7 +55,7 @@ import io.github.johntezali56.util.misc.AppExecutors;
 
 public class NativeToolManager {
 
-    public static final String DEFAULT_BASE_URL = "https://github.com/AbdurazaaqMohammed/MP-Manager/releases/download/native-tools-v1";
+    public static final String DEFAULT_BASE_URL = "https://github.com/johntezali56/Managermp/releases/download/native-tools-v1";
 
     public interface ReadyCallback {
         void onReady();
