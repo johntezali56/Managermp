@@ -136,8 +136,10 @@ public class ArchRulesTest {
             Matcher m = IMPORT.matcher(src);
             while (m.find()) {
                 String target = m.group(1);
-                if (target.startsWith("io.github.johntezali56.re.")
-                        && !target.startsWith("io.github.johntezali56.re.api.")) {
+                boolean reInternal = target.startsWith("io.github.johntezali56.re.")
+                        && !target.startsWith("io.github.johntezali56.re.api.");
+                // Native bridges that keep the old package belong to the domain too.
+                if (reInternal || target.startsWith("io.github.abdurazaaqmohammed.re.")) {
                     violations.add(rel + " -> " + target);
                 }
             }
@@ -176,6 +178,8 @@ public class ArchRulesTest {
     // ------------------------------------------------------------------
     private static boolean insideReDomain(String rel) {
         if (rel.startsWith("io/github/johntezali56/re/")) return true; // api + impl + engines
+        // JNI classes whose names prebuilt libraries depend on.
+        if (rel.startsWith("io/github/abdurazaaqmohammed/re/")) return true;
         return rel.matches("io/github/johntezali56/feature/(arm64|jasm|translation)/.*");
     }
 

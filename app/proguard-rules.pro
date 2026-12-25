@@ -248,7 +248,7 @@
 -keep class io.github.abdurazaaqmohammed.utils.ZstdBridge { *; }
 # Ghidra decompiler bridge: Java_..._GhidraDecompiler_nativeDecompile is
 # resolved against this exact package/class/method spelling.
--keep class io.github.johntezali56.feature.re.decompile.GhidraDecompiler { *; }
+-keep class io.github.abdurazaaqmohammed.re.decompile.GhidraDecompiler { *; }
 -keep class io.github.abdurazaaqmohammed.util.archive.Aapt2Jni { *; }
 # AAPT2 profiles are stored as JSON by Gson.
 -keep class io.github.johntezali56.feature.apk.Aapt2Profile { *; }
