@@ -331,6 +331,7 @@ public class MainSettingsActivity extends BaseActivity {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
             View content = inflatePageContent(pageIndex);
+            bindFromPreferencesOnly(content);
             sectionRoots[pageIndex] = section;
             section.addView(content, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -387,6 +388,15 @@ public class MainSettingsActivity extends BaseActivity {
 
     // ------------------------------------------------------------ page wiring
 
+    /**
+     * Settings controls take their state from preferences. If Android also restored
+     * the old checked state after a theme change recreated this screen, the restored
+     * theme button and AMOLED switch would fire their listeners and put the old theme back.
+     */
+    private static void bindFromPreferencesOnly(View page) {
+        page.setSaveFromParentEnabled(false);
+    }
+
     private void ensurePageAttached(int index) {
         if (index < 0 || index >= PAGE_LAYOUTS.length) return;
         View inflated = inflatedPages[index];
@@ -394,6 +404,7 @@ public class MainSettingsActivity extends BaseActivity {
             FrameLayout container = (FrameLayout) pages.get(index);
             inflated = getLayoutInflater().inflate(PAGE_LAYOUTS[index], container, false);
             applyCompactSettingsCards(inflated);
+            bindFromPreferencesOnly(inflated);
             container.addView(inflated);
             inflatedPages[index] = inflated;
         }
