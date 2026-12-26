@@ -169,3 +169,6 @@ Open question for the user: which provider should the smali helper use first?
 - Fixed: code asked for FileProvider "io.github.johntezali56.MPManager.provider" but the manifest declares com.darknet.tool.provider.
 - smoke.yml now runs tools/smoke_update.py (old versionName, taps Update, waits for Install).
 - Fixed: on a fresh install onPause saved checkForUpdates=false before it had been read, turning the startup check off for good. Installs already affected must turn it on in Settings.
+
+## 2026-12-26 — Merged to main (1.1.9)
+- Asked by the user. Release v1.1.9 still to be published by them.
