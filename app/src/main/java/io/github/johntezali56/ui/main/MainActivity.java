@@ -1355,6 +1355,8 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         upgradeThemePrefsIfNeeded();
         super.onCreate(savedInstanceState);
         SharedPreferences appearancePrefs = PreferenceManager.getDefaultSharedPreferences(this);
+        // Loaded here because onPause saves it, even if it runs before the file list is ready.
+        checkForUpdates = appearancePrefs.getBoolean("checkForUpdates", true);
         if (appearancePrefs.getBoolean("material3_dynamic_colors_enabled", false)
                 && !io.github.johntezali56.ui.common.theme.BuiltInThemes.isDarknet(
                         io.github.johntezali56.ui.common.theme.ThemeRegistry.getCurrentId(this))

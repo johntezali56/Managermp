@@ -168,3 +168,4 @@ Open question for the user: which provider should the smali helper use first?
 - UpdateDialog: card with version change, notes, progress, Later/Update; downloads in the app (checksum checked), then opens the system installer. UpdateController and the DownloadManager path removed.
 - Fixed: code asked for FileProvider "io.github.johntezali56.MPManager.provider" but the manifest declares com.darknet.tool.provider.
 - smoke.yml now runs tools/smoke_update.py (old versionName, taps Update, waits for Install).
+- Fixed: on a fresh install onPause saved checkForUpdates=false before it had been read, turning the startup check off for good. Installs already affected must turn it on in Settings.
