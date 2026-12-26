@@ -159,3 +159,7 @@ Open question for the user: which provider should the smali helper use first?
 ## 2026-12-25 — Downloads point to johntezali56/Managermp
 - Asked by the user. native-tools-v1 release created in this repo by .github/workflows/mirror-native-tools.yml (files copied unchanged from upstream); app links switched to it. Lite "Download" buttons and pack links use this repo's latest release.
 - Left as is: About screen link for Layout Inspector (a library source link, not a download).
+
+## 2026-12-26 — JavaScript syntax check
+- JavaScript tools > Check syntax (JsSyntaxChecker): quotes, curly quotes, comments, templates, regexes, brackets, then the built-in parser, with line and column. Reads the file only.
+- Unit tests in JsSyntaxCheckerTest. Not tried on a device.

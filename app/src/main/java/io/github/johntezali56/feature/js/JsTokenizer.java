@@ -17,6 +17,10 @@ final class JsTokenizer {
     static final class Token {
         final int type;
         final String text;
+        /** True for the ) that ends an if, while or for condition: a regex may follow it. */
+        boolean endsCondition;
+        /** Offset of the first character in the source. */
+        int start;
         /** True when whitespace (or a comment) separated this token from the previous one. */
         boolean wsBefore;
         /** True when a line break lies between this token and the previous significant one. */
@@ -63,10 +67,12 @@ final class JsTokenizer {
         boolean ws = false;
         boolean nl = false;
         Token prevSig = null;
+        java.util.ArrayDeque<Boolean> parens = new java.util.ArrayDeque<>();
         if (s.startsWith("#!")) {
             int e = s.indexOf('\n');
             if (e < 0) e = n;
             Token t = new Token(COMMENT, s.substring(0, e));
+            t.start = 0;
             out.add(t);
             i = e;
         }
@@ -98,7 +104,8 @@ final class JsTokenizer {
                 while (i < n) {
                     char d = s.charAt(i);
                     if (d == '\\') {
-                        i += 2;
+                        // A backslash before CRLF continues the line: skip all three.
+                        i += s.startsWith("\r\n", i + 1) ? 3 : 2;
                         continue;
                     }
                     i++;
@@ -138,6 +145,7 @@ final class JsTokenizer {
                 i += p.length();
                 t = new Token(PUNCT, p);
             }
+            t.start = start;
             t.wsBefore = ws;
             t.nlBefore = nl;
             ws = false;
@@ -150,6 +158,12 @@ final class JsTokenizer {
                 continue;
             }
             nl = false;
+            if (t.is("(")) {
+                parens.push(prevSig != null && (prevSig.is("if") || prevSig.is("while")
+                        || prevSig.is("for")));
+            } else if (t.is(")") && !parens.isEmpty()) {
+                t.endsCondition = parens.pop();
+            }
             out.add(t);
             prevSig = t;
         }
@@ -165,6 +179,7 @@ final class JsTokenizer {
                 return REGEX_AFTER_KEYWORD.contains(prev.text);
             case PUNCT:
                 String p = prev.text;
+                if (prev.endsCondition) return true;
                 return !(p.equals(")") || p.equals("]") || p.equals("}") || p.equals("++") || p.equals("--"));
             default:
                 return true;

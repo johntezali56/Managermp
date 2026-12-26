@@ -80,15 +80,20 @@ public final class JsToolsHub {
                 activity.getString(R.string.js_tools_deobfuscate),
                 activity.getString(R.string.js_tools_beautify),
                 activity.getString(R.string.js_tools_minify),
+                activity.getString(R.string.js_tools_check),
                 activity.getString(R.string.js_tools_ask_ai),
                 activity.getString(R.string.ai_settings_title)};
         BaseDialog.builder(activity).setTitle(file.getName())
                 .setItems(labels, (d, w) -> {
                     if (w == 4) {
-                        askAi(activity, file);
+                        checkSyntax(activity, file);
                         return;
                     }
                     if (w == 5) {
+                        askAi(activity, file);
+                        return;
+                    }
+                    if (w == 6) {
                         AiSettingsDialog.show(activity, null);
                         return;
                     }
@@ -98,6 +103,43 @@ public final class JsToolsHub {
                     else run(activity, file, m, null);
                 })
                 .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    /** Lists syntax problems with their line numbers; the file is only read, never run. */
+    private static void checkSyntax(MainActivity activity, File file) {
+        Toast.makeText(activity, R.string.js_tools_working, Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            String report;
+            try {
+                String src = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+                List<JsSyntaxChecker.Issue> issues = JsSyntaxChecker.check(src);
+                StringBuilder sb = new StringBuilder();
+                for (JsSyntaxChecker.Issue i : issues) {
+                    sb.append(activity.getString(R.string.js_tools_check_at, i.line, i.column))
+                            .append('\n').append(i.message).append('\n').append(i.code).append('\n');
+                    for (int c = 0; c < i.caret; c++) sb.append(' ');
+                    sb.append("^\n\n");
+                }
+                report = issues.isEmpty() ? activity.getString(R.string.js_tools_check_ok) : sb.toString().trim();
+            } catch (Throwable t) {
+                report = activity.getString(R.string.js_tools_failed, String.valueOf(t.getMessage()));
+            }
+            final String text = report;
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                Context ctx = BaseDialog.builder(activity).getContext();
+                TextView view = new TextView(ctx);
+                view.setText(text);
+                view.setTypeface(android.graphics.Typeface.MONOSPACE);
+                view.setTextIsSelectable(true);
+                int pad = UiButtons.dp(ctx, 20);
+                view.setPadding(pad, pad / 2, pad, 0);
+                ScrollView scroll = new ScrollView(ctx);
+                scroll.addView(view);
+                BaseDialog.builder(activity).setTitle(R.string.js_tools_check).setView(scroll)
+                        .setPositiveButton(android.R.string.ok, null).show();
+            });
+        }, "js-check").start();
     }
 
     /** Send this file and an optional request to the provider chosen in AI settings. */

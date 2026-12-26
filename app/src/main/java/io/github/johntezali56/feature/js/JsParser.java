@@ -12,6 +12,9 @@ import io.github.johntezali56.feature.js.JsTokenizer.Token;
 final class JsParser {
     static final class ParseException extends RuntimeException {
         ParseException(String m) { super(m); }
+
+        /** Offset in the source where parsing stopped; -1 at the end of the file. */
+        int offset = -1;
     }
 
     private static final int MAX_DEPTH = 600;
@@ -30,7 +33,17 @@ final class JsParser {
     static JsNode parse(String source) {
         JsParser p = new JsParser(source);
         JsNode program = new JsNode("Program");
-        while (p.peek() != END) program.add(p.statement());
+        try {
+            while (p.peek() != END) program.add(p.statement());
+        } catch (ParseException e) {
+            // next() has already moved past a token that was rejected after being read.
+            String m = e.getMessage();
+            int at = m.startsWith("Unexpected ") || m.startsWith("Expected a ") ? p.pos - 1 : p.pos;
+            if (!m.equals("Unexpected end of file") && at >= 0 && at < p.toks.size()) {
+                e.offset = p.toks.get(at).start;
+            }
+            throw e;
+        }
         return program;
     }
 

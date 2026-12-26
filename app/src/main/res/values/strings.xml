@@ -4001,11 +4001,14 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="ai_saved">Saved</string>
     <string name="ai_save_failed">Could not save securely</string>
     <string name="js_tools_title">JavaScript tools</string>
-    <string name="js_tools_subtitle">Obfuscate, restore, beautify and minify .js files</string>
+    <string name="js_tools_subtitle">Check, obfuscate, restore, beautify and minify .js files</string>
     <string name="js_tools_obfuscate">Obfuscate</string>
     <string name="js_tools_deobfuscate">Deobfuscate / restore</string>
     <string name="js_tools_beautify">Beautify</string>
     <string name="js_tools_minify">Minify</string>
+    <string name="js_tools_check">Check syntax</string>
+    <string name="js_tools_check_ok">No syntax errors found. This check covers common mistakes, not every one.</string>
+    <string name="js_tools_check_at">Line %1$d, column %2$d</string>
     <string name="js_tools_ask_ai">Ask AI about this file</string>
     <string name="js_tools_ai_setup">Choose an AI provider and save its key first</string>
     <string name="js_tools_ai_notice">This file will be sent to %1$s (%2$s).</string>
