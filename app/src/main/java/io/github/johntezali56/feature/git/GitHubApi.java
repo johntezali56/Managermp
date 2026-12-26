@@ -49,7 +49,8 @@ public final class GitHubApi {
         return result;
     }
 
-    public record Step(String name, String status, String conclusion) {}
+    /** Times are ISO-8601 text, empty until GitHub sets them. */
+    public record Step(String name, String status, String conclusion, String startedAt, String completedAt) {}
 
     public record Job(long id, String name, String status, String conclusion, List<Step> steps) {}
 
@@ -70,7 +71,9 @@ public final class GitHubApi {
             for (int s = 0; array != null && s < array.length(); s++) {
                 JSONObject step = array.optJSONObject(s);
                 if (step != null) steps.add(new Step(step.optString("name"), step.optString("status"),
-                        step.isNull("conclusion") ? "" : step.optString("conclusion")));
+                        step.isNull("conclusion") ? "" : step.optString("conclusion"),
+                        step.isNull("started_at") ? "" : step.optString("started_at"),
+                        step.isNull("completed_at") ? "" : step.optString("completed_at")));
             }
             result.add(new Job(job.optLong("id"), job.optString("name"), job.optString("status"),
                     job.isNull("conclusion") ? "" : job.optString("conclusion"), steps));
@@ -455,7 +458,20 @@ public final class GitHubApi {
         }
     }
 
+    /** Reading is safe to repeat, so a slow connection gets two more tries. */
+    private static final int READ_ATTEMPTS = 3;
+
     private JSONObject request(String method, String path, JSONObject body) throws IOException {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return requestOnce(method, path, body);
+            } catch (java.net.SocketTimeoutException e) {
+                if (!"GET".equals(method) || attempt >= READ_ATTEMPTS) throw e;
+            }
+        }
+    }
+
+    private JSONObject requestOnce(String method, String path, JSONObject body) throws IOException {
         HttpURLConnection connection = open(method, path, body);
         try {
             int code = connection.getResponseCode();
@@ -469,6 +485,16 @@ public final class GitHubApi {
     }
 
     private JSONArray requestArray(String method, String path, JSONObject body) throws IOException {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return requestArrayOnce(method, path, body);
+            } catch (java.net.SocketTimeoutException e) {
+                if (!"GET".equals(method) || attempt >= READ_ATTEMPTS) throw e;
+            }
+        }
+    }
+
+    private JSONArray requestArrayOnce(String method, String path, JSONObject body) throws IOException {
         HttpURLConnection connection = open(method, path, body);
         try {
             int code = connection.getResponseCode();

@@ -3948,7 +3948,9 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="github_git_run_on">Run on %1$s</string>
     <string name="github_git_run_started">Workflow started. Refresh in a moment.</string>
     <string name="github_git_artifacts">Artifacts</string>
-    <string name="github_git_log_live">● Live, updating every few seconds…</string>
+    <string name="github_git_log_updated">● Live · updated %1$d s ago</string>
+    <string name="github_git_log_slow">Slow connection, retrying… last update %1$d s ago</string>
+    <string name="github_git_log_step">Step %1$d of %2$d · %3$s</string>
     <string name="github_git_log_later">    … working. The full log appears when this job ends.</string>
     <string name="github_git_no_downloads">Nothing to download yet</string>
     <string name="github_git_downloading">Downloading… %1$d MB</string>

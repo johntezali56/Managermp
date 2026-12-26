@@ -134,4 +134,21 @@ public final class GitHubGitLogic {
     private static String normalize(String value) {
         return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
     }
+
+    /** Seconds between two ISO-8601 times; an empty end means now. -1 when there is no start. */
+    static long secondsBetween(String start, String end, long nowMillis) {
+        try {
+            long from = java.time.OffsetDateTime.parse(start).toInstant().toEpochMilli();
+            long to = end.isEmpty() ? nowMillis
+                    : java.time.OffsetDateTime.parse(end).toInstant().toEpochMilli();
+            return Math.max(0, (to - from) / 1000);
+        } catch (java.time.format.DateTimeParseException e) {
+            return -1;
+        }
+    }
+
+    static String clock(long seconds) {
+        return seconds < 60 ? seconds + "s"
+                : String.format(java.util.Locale.ROOT, "%dm %02ds", seconds / 60, seconds % 60);
+    }
 }

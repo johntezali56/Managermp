@@ -172,3 +172,6 @@ Open question for the user: which provider should the smali helper use first?
 
 ## 2026-12-26 — Merged to main (1.1.9)
 - Asked by the user. Release v1.1.9 still to be published by them.
+
+## 2026-12-26 — Live run view
+- GitHubRunLog: spinner and running time on the current step, per-step durations, step counter, follows the running step; errors show in the view; GitHub reads retry twice on timeout. Job logs still arrive only when a job ends (GitHub API). Untested on a device.

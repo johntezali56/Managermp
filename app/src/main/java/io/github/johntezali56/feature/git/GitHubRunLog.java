@@ -5,6 +5,9 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -29,6 +32,8 @@ final class GitHubRunLog {
     private static final int POLL_SECONDS = 4;
     private static final int LOG_LINES = 300;
     private static final int LOG_ATTEMPTS = 3;
+    private static final int TICK_MILLIS = 250;
+    private static final String SPINNER = "\u280b\u2819\u2839\u2838\u283c\u2834\u2826\u2827\u2807\u280f";
 
     private static final int BACKGROUND = Color.rgb(13, 17, 23);
     private static final int PLAIN = Color.rgb(201, 209, 217);
@@ -36,10 +41,27 @@ final class GitHubRunLog {
     private static final int GOOD = Color.rgb(63, 185, 80);
     private static final int BAD = Color.rgb(248, 81, 73);
     private static final int BUSY = Color.rgb(210, 153, 34);
+    private static final int WAITING = Color.rgb(110, 118, 129);
 
     private final AppCompatActivity activity;
     private final GitHubBuilds.Host host;
     private ScheduledExecutorService poller;
+    private final Handler main = new Handler(Looper.getMainLooper());
+
+    /** The latest answer from GitHub. Written and read on the main thread only. */
+    private static final class Snapshot {
+        String[] state;
+        List<GitHubApi.Job> jobs;
+        Map<Long, String> logs;
+        boolean finished;
+        long at;
+        boolean failing;
+        /** The step the view last scrolled to, so the reader's own scrolling is left alone. */
+        String followed = "";
+        int runningAt = -1;
+        String running = "";
+        int frame;
+    }
 
     GitHubRunLog(AppCompatActivity activity, GitHubBuilds.Host host) {
         this.activity = activity;
@@ -73,13 +95,37 @@ final class GitHubRunLog {
                 .create();
         ScheduledExecutorService mine = Executors.newSingleThreadScheduledExecutor();
         poller = mine;
-        dialog.setOnDismissListener(d -> mine.shutdownNow());
+        Snapshot snapshot = new Snapshot();
+        Runnable tick = new Runnable() {
+            @Override
+            public void run() {
+                if (!dialog.isShowing()) return;
+                if (snapshot.state != null
+                        && activity.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) {
+                    update(scroll, text, snapshot);
+                    if (snapshot.finished) {
+                        if (run.label().startsWith("\u23f3")) {
+                            dialog.setTitle(GitHubGitLogic.statusMark(snapshot.state[0], snapshot.state[1])
+                                    + run.label().substring(1));
+                        }
+                        return;
+                    }
+                }
+                main.postDelayed(this, TICK_MILLIS);
+            }
+        };
+        dialog.setOnDismissListener(d -> {
+            mine.shutdownNow();
+            main.removeCallbacks(tick);
+        });
         dialog.show();
         // Copy keeps the view open.
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
             ClipboardManager clipboard = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
             clipboard.setPrimaryClip(ClipData.newPlainText(run.label(), text.getText().toString()));
         });
+
+        main.post(tick);
 
         GitHubApi api = host.api();
         // Both maps are only touched on the polling thread.
@@ -105,37 +151,75 @@ final class GitHubRunLog {
                     }
                 }
                 boolean finished = "completed".equals(state[0]) && !waiting;
-                CharSequence screen = render(state, jobs, logs, finished);
-                activity.runOnUiThread(() -> update(dialog, scroll, text, screen));
+                Map<Long, String> copy = new HashMap<>(logs);
+                main.post(() -> {
+                    snapshot.state = state;
+                    snapshot.jobs = jobs;
+                    snapshot.logs = copy;
+                    snapshot.finished = finished;
+                    snapshot.failing = false;
+                    snapshot.at = SystemClock.elapsedRealtime();
+                });
                 if (finished) mine.shutdown();
             } catch (Exception e) {
-                // Keep what is on screen and try again on the next turn.
+                // Keep what is on screen, say so in the view, and try again on the next turn.
                 String message = String.valueOf(e.getMessage());
-                activity.runOnUiThread(() -> {
-                    if (dialog.isShowing()) host.status(message);
+                main.post(() -> {
+                    snapshot.failing = true;
+                    if (snapshot.state == null && dialog.isShowing()) text.setText(message);
                 });
             }
         }, 0, POLL_SECONDS, TimeUnit.SECONDS);
     }
 
-    private void update(AlertDialog dialog, ScrollView scroll, TextView text, CharSequence screen) {
-        if (!dialog.isShowing()) return;
-        // Follow new output only if the reader has not scrolled up.
-        boolean atEnd = scroll.getScrollY() + scroll.getHeight() >= text.getHeight() - scroll.getHeight() / 4;
+    private void update(ScrollView scroll, TextView text, Snapshot snapshot) {
+        // Replacing the text would drop what the reader is selecting.
+        if (text.hasSelection()) return;
+        CharSequence screen = render(snapshot);
         text.setText(screen);
-        if (atEnd) scroll.post(() -> scroll.fullScroll(ScrollView.FOCUS_DOWN));
+        String follow = snapshot.finished ? "end" : snapshot.running;
+        if (follow.isEmpty() || follow.equals(snapshot.followed)) return;
+        snapshot.followed = follow;
+        int offset = snapshot.finished ? screen.length() : snapshot.runningAt;
+        scroll.post(() -> {
+            if (text.getLayout() == null || offset < 0 || offset > text.length()) return;
+            int y = text.getLayout().getLineTop(text.getLayout().getLineForOffset(offset));
+            scroll.smoothScrollTo(0, Math.max(0, y - scroll.getHeight() / 2));
+        });
     }
 
-    private CharSequence render(String[] state, List<GitHubApi.Job> jobs, Map<Long, String> logs,
-                                boolean finished) {
+    private CharSequence render(Snapshot snapshot) {
+        long now = System.currentTimeMillis();
+        String spin = String.valueOf(SPINNER.charAt(snapshot.frame++ % SPINNER.length()));
+        snapshot.running = "";
+        snapshot.runningAt = -1;
         SpannableStringBuilder out = new SpannableStringBuilder();
-        for (GitHubApi.Job job : jobs) {
+        for (GitHubApi.Job job : snapshot.jobs) {
             add(out, "$ " + job.name() + "\n", TITLE);
-            String log = logs.get(job.id());
-            for (GitHubApi.Step step : job.steps()) {
-                add(out, "  " + GitHubGitLogic.statusMark(step.status(), step.conclusion()) + " "
-                        + step.name() + "\n", color(step.status(), step.conclusion()));
+            List<GitHubApi.Step> steps = job.steps();
+            if (!"completed".equals(job.status()) && !steps.isEmpty()) {
+                int done = 0;
+                for (GitHubApi.Step step : steps) if ("completed".equals(step.status())) done++;
+                long total = GitHubGitLogic.secondsBetween(steps.get(0).startedAt(), "", now);
+                add(out, activity.getString(R.string.github_git_log_step, Math.min(done + 1, steps.size()),
+                        steps.size(), total < 0 ? "" : GitHubGitLogic.clock(total)) + "\n", TITLE);
             }
+            for (GitHubApi.Step step : steps) {
+                boolean running = "in_progress".equals(step.status());
+                boolean pending = !running && !"completed".equals(step.status());
+                if (running) {
+                    snapshot.running = job.id() + ":" + step.name();
+                    snapshot.runningAt = out.length();
+                }
+                String mark = running ? spin : pending ? "\u00b7"
+                        : GitHubGitLogic.statusMark(step.status(), step.conclusion());
+                long took = pending ? -1 : GitHubGitLogic.secondsBetween(step.startedAt(),
+                        running ? "" : step.completedAt(), now);
+                add(out, "  " + mark + " " + step.name()
+                        + (took < 0 ? "" : "  " + GitHubGitLogic.clock(took)) + "\n",
+                        pending ? WAITING : color(step.status(), step.conclusion()));
+            }
+            String log = snapshot.logs.get(job.id());
             if (log != null) {
                 add(out, "\n", PLAIN);
                 for (String line : log.split("\n")) {
@@ -146,9 +230,13 @@ final class GitHubRunLog {
             }
             add(out, "\n", PLAIN);
         }
-        add(out, finished
+        long age = (SystemClock.elapsedRealtime() - snapshot.at) / 1000;
+        String[] state = snapshot.state;
+        add(out, snapshot.finished
                 ? GitHubGitLogic.statusMark(state[0], state[1]) + " " + state[1]
-                : activity.getString(R.string.github_git_log_live), color(state[0], state[1]));
+                : activity.getString(snapshot.failing ? R.string.github_git_log_slow
+                        : R.string.github_git_log_updated, age),
+                color(state[0], state[1]));
         return out;
     }
 
