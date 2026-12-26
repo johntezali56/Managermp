@@ -64,11 +64,20 @@ if xml is None:
     sys.exit(0)
 print("Dialog shows:", re.findall(r' text="([^"]+)"', xml))
 adb("shell", "input", "tap", *find(xml, "Update"))
-xml = wait_for("Install", 240)
-if xml is None or crashed():
-    print("::error::the update was not downloaded")
+# When the download finishes the phone's installer (or its permission question) opens on top.
+end = time.time() + 240
+installer = False
+while time.time() < end and not installer:
+    time.sleep(3)
+    xml = screen()
+    installer = "packageinstaller" in xml
+if not installer or crashed():
+    print("::error::the installer never opened: %s" % re.findall(r' text="([^"]+)"', xml))
     sys.exit(1)
-time.sleep(5)
-print("After download:", re.findall(r' text="([^"]+)"', screen()))
-print(adb("shell", "dumpsys", "activity", "activities").split("ResumedActivity", 1)[-1][:200])
+print("Installer shows:", re.findall(r' text="([^"]+)"', xml))
+adb("shell", "input", "keyevent", "KEYCODE_BACK")
+if wait_for("Install", 30) is None:
+    print("::error::the update card did not offer Install after the download")
+    sys.exit(1)
+print("Card after download:", re.findall(r' text="([^"]+)"', screen()))
 sys.exit(1 if crashed() else 0)
