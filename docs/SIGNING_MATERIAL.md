@@ -78,8 +78,8 @@ BouncyCastle provider.
 Run the targeted regressions:
 
 ```powershell
-.\gradlew.bat :app:testFullDebugUnitTest --tests io.github.abdurazaaqmohammed.util.security.SigningMaterialIOTest
-.\gradlew.bat :app:connectedFullDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.abdurazaaqmohammed.util.security.SigningMaterialDeviceTest
+.\gradlew.bat :app:testFullDebugUnitTest --tests io.github.johntezali56.util.security.SigningMaterialIOTest
+.\gradlew.bat :app:connectedFullDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.johntezali56.util.security.SigningMaterialDeviceTest
 ```
 
 ## Files

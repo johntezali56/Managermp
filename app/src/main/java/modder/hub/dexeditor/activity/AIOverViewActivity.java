@@ -65,14 +65,14 @@ import java.io.IOException;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
-import io.github.abdurazaaqmohammed.ui.editor.EditorSettingsActivity;
+import io.github.johntezali56.MPManager.R;
+import io.github.johntezali56.ui.common.base.BaseActivity;
+import io.github.johntezali56.ui.common.base.BaseDialog;
+import io.github.johntezali56.ui.common.components.MpFeedback;
+import io.github.johntezali56.ui.common.components.MpFields;
+import io.github.johntezali56.ui.common.util.AppFont;
+import io.github.johntezali56.ui.common.util.DialogUtil;
+import io.github.johntezali56.ui.editor.EditorSettingsActivity;
 import io.noties.markwon.Markwon;
 import modder.hub.dexeditor.fragment.SettingsFragment;
 import modder.hub.dexeditor.views.AlertCircularProgress;
@@ -83,7 +83,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.johntezali56.util.misc.AppExecutors;
 
 /*
 Author @developer-krushna

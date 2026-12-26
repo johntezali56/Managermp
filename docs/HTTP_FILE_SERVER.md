@@ -106,7 +106,7 @@ Focused host tests cover the whole request path against a real loopback
 listener:
 
 ```powershell
-.\gradlew.bat :app:testFullDebugUnitTest --tests "io.github.abdurazaaqmohammed.feature.httpserv.FileHttpServerTest" --console=plain
+.\gradlew.bat :app:testFullDebugUnitTest --tests "io.github.johntezali56.feature.httpserv.FileHttpServerTest" --console=plain
 ```
 
 The source fixtures cover root and subfolder listings, HTML escaping, PIN form and
@@ -131,10 +131,10 @@ to a temporary directory, then run it in one terminal:
 ```powershell
 $httpFixtureClasses = Join-Path $env:TEMP 'opencode\http-server-browser-classes'
 New-Item -ItemType Directory -Force -Path $httpFixtureClasses | Out-Null
-$httpServerSources = 'app/src/main/java/io/github/abdurazaaqmohammed/feature/httpserv'
-$httpServerTests = 'app/src/test/java/io/github/abdurazaaqmohammed/feature/httpserv'
+$httpServerSources = 'app/src/main/java/io/github/johntezali56/feature/httpserv'
+$httpServerTests = 'app/src/test/java/io/github/johntezali56/feature/httpserv'
 javac -d "$httpFixtureClasses" "$httpServerSources/HttpServerConfig.java" "$httpServerSources/FileHttpServer.java" "$httpServerTests/FileHttpServerBrowserFixture.java"
-java -cp "$httpFixtureClasses" io.github.abdurazaaqmohammed.feature.httpserv.FileHttpServerBrowserFixture
+java -cp "$httpFixtureClasses" io.github.johntezali56.feature.httpserv.FileHttpServerBrowserFixture
 ```
 
 The fixture prints `BASE_URL=http://127.0.0.1:<port>` and serves only generated

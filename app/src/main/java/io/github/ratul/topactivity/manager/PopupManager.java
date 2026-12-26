@@ -33,8 +33,8 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import io.github.ratul.topactivity.App;
-import io.github.abdurazaaqmohammed.MPManager.R;
-import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
+import io.github.johntezali56.MPManager.R;
+import io.github.johntezali56.privilege.api.PrivilegeManager;
 import io.github.ratul.topactivity.extensions.GenericExtensions;
 import io.github.ratul.topactivity.repository.DataRepository;
 import io.github.ratul.topactivity.repository.ServiceState;
@@ -42,7 +42,7 @@ import io.github.ratul.topactivity.services.AccessibilityMonitoringService;
 import io.github.ratul.topactivity.utils.DatabaseUtil;
 import io.github.ratul.topactivity.utils.PermissionUtil;
 import io.github.ratul.topactivity.utils.WindowManagerUtil;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.johntezali56.util.misc.AppExecutors;
 
 public class PopupManager {
 

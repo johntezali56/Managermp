@@ -15,7 +15,7 @@ public final class RunAndResGuard {
         String outDir = args[1];
         String zipalign = args.length > 2 && !args[2].isEmpty() ? args[2] : null;
         String fixed = args.length > 3 && !args[3].isEmpty() ? args[3] : "radhe";
-        String whitelist = args.length > 4 ? args[4] : "io.github.abdurazaaqmohammed.MPManager.R.drawable.*";
+        String whitelist = args.length > 4 ? args[4] : "io.github.johntezali56.MPManager.R.drawable.*";
 
         new File(outDir).mkdirs();
         enableCaseSensitivity(new File(outDir));

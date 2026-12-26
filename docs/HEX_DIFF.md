@@ -114,7 +114,7 @@ JVM tests live in `HexDiffEngineTest` and cover:
 Run with:
 
 ```
-gradlew.bat :app:testFullDebugUnitTest --tests "io.github.abdurazaaqmohammed.feature.diff.*"
+gradlew.bat :app:testFullDebugUnitTest --tests "io.github.johntezali56.feature.diff.*"
 ```
 
 Manual verification on an API 35 x86_64 emulator:
@@ -139,15 +139,15 @@ verification overhead.
 
 ## Files
 
-- `app/src/main/java/io/github/abdurazaaqmohammed/feature/diff/HexSource.java`
-- `app/src/main/java/io/github/abdurazaaqmohammed/feature/diff/FileHexSource.java`
-- `app/src/main/java/io/github/abdurazaaqmohammed/feature/diff/HexDiffEngine.java`
-- `app/src/main/java/io/github/abdurazaaqmohammed/ui/editor/CompareHexActivity.java`
-- `app/src/main/java/io/github/abdurazaaqmohammed/util/misc/HexPageCache.java` (existing reader reused)
+- `app/src/main/java/io/github/johntezali56/feature/diff/HexSource.java`
+- `app/src/main/java/io/github/johntezali56/feature/diff/FileHexSource.java`
+- `app/src/main/java/io/github/johntezali56/feature/diff/HexDiffEngine.java`
+- `app/src/main/java/io/github/johntezali56/ui/editor/CompareHexActivity.java`
+- `app/src/main/java/io/github/johntezali56/util/misc/HexPageCache.java` (existing reader reused)
 - `app/src/main/res/layout/activity_compare_hex.xml`
 - `app/src/main/res/layout/item_hex_diff_row.xml`
 - `app/src/main/res/menu/menu_compare_hex.xml`
-- `app/src/test/java/io/github/abdurazaaqmohammed/feature/diff/HexDiffEngineTest.java`
+- `app/src/test/java/io/github/johntezali56/feature/diff/HexDiffEngineTest.java`
 
 ## Relationship to MT Manager
 

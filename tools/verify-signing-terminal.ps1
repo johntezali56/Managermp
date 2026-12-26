@@ -29,13 +29,13 @@ $dependencies = @(
 $classpath = $dependencies -join [IO.Path]::PathSeparator
 $sources = @(
     'app/src/main/java/mt/signature/generate/BouncyCastleKeystoreGenerator.java',
-    'app/src/main/java/io/github/abdurazaaqmohammed/feature/system/shell/TerminalKeyMapper.java',
-    'app/src/main/java/io/github/abdurazaaqmohammed/feature/system/shell/TerminalRunState.java',
+    'app/src/main/java/io/github/johntezali56/feature/system/shell/TerminalKeyMapper.java',
+    'app/src/main/java/io/github/johntezali56/feature/system/shell/TerminalRunState.java',
     'app/src/test/java/android/text/TextUtils.java',
     'app/src/test/java/mt/signature/generate/BouncyCastleKeystoreGeneratorTest.java',
-    'app/src/test/java/io/github/abdurazaaqmohammed/feature/system/shell/TerminalKeyMapperTest.java',
-    'app/src/test/java/io/github/abdurazaaqmohammed/feature/system/shell/TerminalRunStateTest.java',
-    'app/src/test/java/io/github/abdurazaaqmohammed/feature/system/shell/ShellScriptOptionHelperTest.java'
+    'app/src/test/java/io/github/johntezali56/feature/system/shell/TerminalKeyMapperTest.java',
+    'app/src/test/java/io/github/johntezali56/feature/system/shell/TerminalRunStateTest.java',
+    'app/src/test/java/io/github/johntezali56/feature/system/shell/ShellScriptOptionHelperTest.java'
 ) | ForEach-Object { Join-Path $taskRoot $_ }
 $compileArgs = @('--release', '17', '-encoding', 'UTF-8', '-d', $classesDir,
     '-cp', ($classpath + [IO.Path]::PathSeparator + $AndroidJar),
@@ -58,9 +58,9 @@ if ($compileExit -ne 0) {
 $testArgs = @('-cp', ($classesDir + [IO.Path]::PathSeparator + $classpath),
     'org.junit.runner.JUnitCore',
     'mt.signature.generate.BouncyCastleKeystoreGeneratorTest',
-    'io.github.abdurazaaqmohammed.feature.system.shell.TerminalKeyMapperTest',
-    'io.github.abdurazaaqmohammed.feature.system.shell.TerminalRunStateTest',
-    'io.github.abdurazaaqmohammed.feature.system.shell.ShellScriptOptionHelperTest')
+    'io.github.johntezali56.feature.system.shell.TerminalKeyMapperTest',
+    'io.github.johntezali56.feature.system.shell.TerminalRunStateTest',
+    'io.github.johntezali56.feature.system.shell.ShellScriptOptionHelperTest')
 @{ executable = $java; arguments = $testArgs } | ConvertTo-Json -Depth 3 | Add-Content -LiteralPath $logPath -Encoding utf8
 $ErrorActionPreference = 'Continue'
 $testOutput = & $java @testArgs 2>&1

@@ -56,11 +56,11 @@ import androidx.fragment.app.Fragment;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
-import io.github.abdurazaaqmohammed.util.io.CopyUtil;
-import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
-import io.github.abdurazaaqmohammed.ui.common.util.PopupMenus;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.johntezali56.MPManager.R;
+import io.github.johntezali56.util.io.CopyUtil;
+import io.github.johntezali56.ui.common.components.MpFeedback;
+import io.github.johntezali56.ui.common.util.PopupMenus;
+import io.github.johntezali56.util.misc.AppExecutors;
 import modder.hub.dexeditor.GraphDot.GraphImageExporter;
 import modder.hub.dexeditor.activity.DexEditorActivity;
 

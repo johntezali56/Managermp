@@ -6,7 +6,7 @@ and earlier notice when two layers disagree about a byte.
 
 ## Location
 
-`app/src/test/java/io/github/abdurazaaqmohammed/testkit/` — unit-test source
+`app/src/test/java/io/github/johntezali56/testkit/` — unit-test source
 set only. Nothing here ships in the APK.
 
 | Class | Purpose |
@@ -70,7 +70,7 @@ before the per-feature suites do.
 
 ```powershell
 # Only the harness
-.\gradlew.bat :app:testFullDebugUnitTest --tests "io.github.abdurazaaqmohammed.testkit.*"
+.\gradlew.bat :app:testFullDebugUnitTest --tests "io.github.johntezali56.testkit.*"
 
 # Everything on the JVM
 .\gradlew.bat :app:testFullDebugUnitTest

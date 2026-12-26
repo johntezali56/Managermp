@@ -1,0 +1,39 @@
+name: Mirror native tools
+
+# Copies the files the app downloads at runtime into this repository's own
+# native-tools-v1 release. Runs when this file changes.
+on:
+  push:
+    branches:
+      - feature/darknet-advance-ui
+    paths:
+      - '.github/workflows/mirror-native-tools.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE: AbdurazaaqMohammed/MP-Manager
+      TAG: native-tools-v1
+    steps:
+      - name: Download the original files
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" -R "$SOURCE" -D files
+          ls -l files
+          (cd files && sha256sum *)
+      - name: Publish them here
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+              --title "Native tools (downloaded by the app)" \
+              --notes "Files the app downloads when needed. Copied unchanged from https://github.com/$SOURCE/releases/tag/$TAG"
+          fi
+          gh release upload "$TAG" files/* -R "$GITHUB_REPOSITORY" --clobber

@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'io.github.abdurazaaqmohammed.packs.notes'
+    namespace 'io.github.johntezali56.packs.notes'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'io.github.abdurazaaqmohammed.packs.notes'
+        applicationId 'io.github.johntezali56.packs.notes'
         minSdk 19
         multiDexEnabled true
         versionCode 1

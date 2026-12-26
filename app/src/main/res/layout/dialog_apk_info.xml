@@ -13,7 +13,7 @@
         <include layout="@layout/apk_display" />
     </ScrollView>
 
-    <io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar
+    <io.github.johntezali56.ui.common.views.ResponsiveButtonBar
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
@@ -43,5 +43,5 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/install" />
-    </io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar>
+    </io.github.johntezali56.ui.common.views.ResponsiveButtonBar>
 </FrameLayout>

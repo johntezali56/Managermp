@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<io.github.abdurazaaqmohammed.ui.main.MyDrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<io.github.johntezali56.ui.main.MyDrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
@@ -385,7 +385,7 @@
                     android:gravity="center"
                     android:visibility="gone" />
 
-                <io.github.abdurazaaqmohammed.ui.main.BottomBarGestureScrollView
+                <io.github.johntezali56.ui.main.BottomBarGestureScrollView
                     android:id="@+id/bottomBarScroll"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -471,7 +471,7 @@
                         android:padding="8dp"
                         android:layout_gravity="center"/>
                     </LinearLayout>
-                </io.github.abdurazaaqmohammed.ui.main.BottomBarGestureScrollView>
+                </io.github.johntezali56.ui.main.BottomBarGestureScrollView>
             </LinearLayout>
 
         </RelativeLayout>
@@ -486,7 +486,7 @@
             app:behavior_hideable="true"
             app:behavior_peekHeight="0dp">
 
-            <io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar
+            <io.github.johntezali56.ui.common.views.ResponsiveButtonBar
                 android:id="@+id/bookmarksBatchBar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -531,7 +531,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@android:string/cancel" />
-            </io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar>
+            </io.github.johntezali56.ui.common.views.ResponsiveButtonBar>
 
             <FrameLayout
                 android:layout_width="match_parent"
@@ -732,7 +732,7 @@
                     android:src="@drawable/baseline_settings_24"
                     app:tint="?attr/colorPrimary" />
 
-                <io.github.abdurazaaqmohammed.ui.common.views.MarqueeTextView
+                <io.github.johntezali56.ui.common.views.MarqueeTextView
                     android:id="@+id/sidebarSettingsText"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -869,7 +869,7 @@
                     android:src="@drawable/baseline_settings_24"
                     app:tint="?attr/colorPrimary" />
 
-                <io.github.abdurazaaqmohammed.ui.common.views.MarqueeTextView
+                <io.github.johntezali56.ui.common.views.MarqueeTextView
                     android:id="@+id/rightMenuPreferencesText"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -891,4 +891,4 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
-</io.github.abdurazaaqmohammed.ui.main.MyDrawerLayout>
+</io.github.johntezali56.ui.main.MyDrawerLayout>

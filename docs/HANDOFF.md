@@ -6,7 +6,7 @@ repo, a new package name or a new build system. Everything below already exists.
 ## 1. What the project is
 - App: **MPManager / "Darknet MP"** (Java, Android, compileSdk 37, Java 17).
 - Repo: `johntezali56/Managermp` (older URL `johntezali56/managermp` also works).
-- Package: `io.github.abdurazaaqmohammed`. Gradle modules: `app`, `apkkit` (REAndroid APKEditor/ARSCLib + smali/baksmali under `com.reandroid.*` / `com.android.tools.smali`).
+- Package: `io.github.johntezali56`. Gradle modules: `app`, `apkkit` (REAndroid APKEditor/ARSCLib + smali/baksmali under `com.reandroid.*` / `com.android.tools.smali`).
 - Reference app to copy UI from: **OpenManager-Darknet** (`johntezali56/OpenManager-Darknet`, Kotlin). Read-only. Clone it, never push to it.
 - Goal: make Darknet MP look and behave like OpenManager (smooth pages, same icons, same Appearance settings, Add storage, a working APK tool) without breaking Darknet's own features.
 
@@ -18,7 +18,7 @@ repo, a new package name or a new build system. Everything below already exists.
 5. Small commits, one concern each. Commit messages end with:
    `Co-Authored-By: <your model name> <noreply@anthropic.com>`
 6. Android XML: every file must use `xmlns:android="http://schemas.android.com/apk/res/android"` (NOT `http://android.com`).
-7. Never commit secrets/keystores, never commit `icon.zip`. Do not delete user features. Do not rename the package.
+7. Never commit secrets/keystores, never commit `icon.zip`. Do not delete user features. The package is `io.github.johntezali56` (renamed at the user's request on 2026-12-25); keep the applicationId `com.darknet.tool`. Do not move the classes still under `io/github/abdurazaaqmohammed` (CapstoneBridge, GhidraDecompiler, JpegtranJni): the libraries the app downloads look them up by that name. Tool packs are built and signed by `tools/build_packs.py` during the release; do not commit built APKs.
 8. Do not invent facts. If you could not test something, say "untested" in the log.
 9. The user is often away and hits usage limits: keep each step small and pushed before starting the next.
 

@@ -68,18 +68,18 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import androidx.appcompat.app.AlertDialog;
 
-import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
-import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
+import io.github.johntezali56.ui.common.base.BaseDialog;
+import io.github.johntezali56.ui.common.util.DialogUtil;
 
 import java.io.File;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
-import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;
-import io.github.abdurazaaqmohammed.util.io.ProgressManager;
-import io.github.abdurazaaqmohammed.util.misc.ErrorUtil;
-import io.github.abdurazaaqmohammed.util.io.FileUtils;
-import io.github.abdurazaaqmohammed.util.hash.PasswordEncryptor;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.johntezali56.MPManager.R;
+import io.github.johntezali56.data.prefs.UiPrefs;
+import io.github.johntezali56.util.io.ProgressManager;
+import io.github.johntezali56.util.misc.ErrorUtil;
+import io.github.johntezali56.util.io.FileUtils;
+import io.github.johntezali56.util.hash.PasswordEncryptor;
+import io.github.johntezali56.util.misc.AppExecutors;
 
 public class KeyStoreMakerDialog extends DialogFragment {
 

@@ -54,7 +54,7 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.re.dex.JadxLoader;
+import io.github.johntezali56.re.dex.JadxLoader;
 import jadx.api.JadxDecompiler;
 import jadx.api.JavaClass;
 

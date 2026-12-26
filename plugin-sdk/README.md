@@ -4,9 +4,9 @@ Standalone Android library with the wire contracts and runtime helpers for
 out-of-process MP-Manager plugins. Zero third-party dependencies: no
 Material, no ZXing, no ViewPager — plugins render their own framework UI.
 
-- Coordinate: `io.github.abdurazaaqmohammed:mpmanager-plugin-sdk:1.0.0`
-- Package: `io.github.abdurazaaqmohammed.plugins.ipc`
-  (theme wire contract: `io.github.abdurazaaqmohammed.plugins.themes`)
+- Coordinate: `io.github.johntezali56:mpmanager-plugin-sdk:1.0.0`
+- Package: `io.github.johntezali56.plugins.ipc`
+  (theme wire contract: `io.github.johntezali56.plugins.themes`)
 - minSdk 19, compileSdk 36, Java 17, AGP 9.2.1, Gradle 9.4.1
 
 ## Modules
@@ -39,7 +39,7 @@ sources via composite substitution only need a local Android SDK
 ```groovy
 dependencies {
     // Published artifact (bundles contracts + helpers into the plugin APK):
-    implementation 'io.github.abdurazaaqmohammed:mpmanager-plugin-sdk:1.0.0'
+    implementation 'io.github.johntezali56:mpmanager-plugin-sdk:1.0.0'
     // ...or, inside the MP-Manager repo, the module directly:
     // implementation project(':plugin-sdk')
 }
@@ -52,7 +52,7 @@ repositories {
     google()
     mavenCentral()
     mavenLocal {
-        content { includeGroup 'io.github.abdurazaaqmohammed' }
+        content { includeGroup 'io.github.johntezali56' }
     }
 }
 ```
@@ -64,15 +64,15 @@ substitution.
 ## Hook/event protocol summary
 
 - Declare served hooks in manifest meta-data
-  `io.github.abdurazaaqmohammed.MPManager.HOOKS` (comma-separated stable ids,
+  `io.github.johntezali56.MPManager.HOOKS` (comma-separated stable ids,
   <= 32 entries / 2048 chars) and declare
-  `io.github.abdurazaaqmohammed.MPManager.CONTRACT_VERSION` (`1`, absent = 1).
-- Handle `io.github.abdurazaaqmohammed.MPManager.action.HOOK` in an exported
+  `io.github.johntezali56.MPManager.CONTRACT_VERSION` (`1`, absent = 1).
+- Handle `io.github.johntezali56.MPManager.action.HOOK` in an exported
   activity; the host picks the hook with extra
   `...extra.HOOK_ID` and may attach `...extra.HOOK_PAYLOAD` (a Bundle of
   primitive values, <= 16 KiB). Return `RESULT_OK` with `...extra.MESSAGE`.
 - Register an exported receiver for
-  `io.github.abdurazaaqmohammed.MPManager.action.EVENT`; the event id rides
+  `io.github.johntezali56.MPManager.action.EVENT`; the event id rides
   in `...extra.HOOK_ID`. Events (`app.launch`, `file.opened`,
   `theme.changed`) carry a small primitive Bundle payload (`file_name`,
   `mime`) or, for `theme.changed`, only the common `...extra.THEME_*`

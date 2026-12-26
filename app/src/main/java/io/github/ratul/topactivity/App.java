@@ -27,23 +27,23 @@ import android.content.Intent;
 import android.os.Build;
 import android.widget.Toast;
 
-import io.github.abdurazaaqmohammed.plugins.packs.PackManager;
-import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
-import io.github.abdurazaaqmohammed.privilege.backend.DhizukuBackend;
-import io.github.abdurazaaqmohammed.privilege.backend.RootBackend;
-import io.github.abdurazaaqmohammed.privilege.backend.ShizukuBackend;
-import io.github.abdurazaaqmohammed.privilege.internal.Registry;
+import io.github.johntezali56.plugins.packs.PackManager;
+import io.github.johntezali56.privilege.api.PrivilegeManager;
+import io.github.johntezali56.privilege.backend.DhizukuBackend;
+import io.github.johntezali56.privilege.backend.RootBackend;
+import io.github.johntezali56.privilege.backend.ShizukuBackend;
+import io.github.johntezali56.privilege.internal.Registry;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 
 import androidx.core.app.NotificationManagerCompat;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
-import io.github.abdurazaaqmohammed.app.ServiceLocator;
-import io.github.abdurazaaqmohammed.data.DexWorkspaceStore;
-import io.github.abdurazaaqmohammed.util.misc.AppLogs;
+import io.github.johntezali56.MPManager.R;
+import io.github.johntezali56.app.ServiceLocator;
+import io.github.johntezali56.data.DexWorkspaceStore;
+import io.github.johntezali56.util.misc.AppLogs;
 import io.github.ratul.topactivity.manager.NotificationUiManager;
 import io.github.ratul.topactivity.ui.ClipboardActivity;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.johntezali56.util.misc.AppExecutors;
 
 public class App extends Application {
 
@@ -73,15 +73,15 @@ public class App extends Application {
     public void onCreate() {
         super.onCreate();
         instance = this;
-        io.github.abdurazaaqmohammed.util.misc.SettingsAutoBackupManager.init(this);
+        io.github.johntezali56.util.misc.SettingsAutoBackupManager.init(this);
         ServiceLocator.init(this);
         // Reverse-engineering domain: bind the in-module gateway before any
         // activity can route a file open into the domain.
-        io.github.abdurazaaqmohammed.re.api.ReGatewayHolder.bind(
-                new io.github.abdurazaaqmohammed.re.impl.DefaultReGateway());
+        io.github.johntezali56.re.api.ReGatewayHolder.bind(
+                new io.github.johntezali56.re.impl.DefaultReGateway());
         // APK tools can be opened directly without starting MainActivity first.
-        io.github.abdurazaaqmohammed.data.prefs.UiPrefs.frameworkDir(this);
-        io.github.abdurazaaqmohammed.feature.webpreview.detector.WebProjectDetector.initAsync(this);
+        io.github.johntezali56.data.prefs.UiPrefs.frameworkDir(this);
+        io.github.johntezali56.feature.webpreview.detector.WebProjectDetector.initAsync(this);
         try {
             DexWorkspaceStore.initialize(getFilesDir());
         } catch (java.io.IOException ignored) {

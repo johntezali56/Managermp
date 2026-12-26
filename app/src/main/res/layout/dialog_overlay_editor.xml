@@ -535,7 +535,7 @@
                     android:layout_marginTop="4dp"
                     android:text="@string/custom_background" />
 
-                <io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar
+                <io.github.johntezali56.ui.common.views.ResponsiveButtonBar
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
@@ -552,7 +552,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/gradient_none" />
-                </io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar>
+                </io.github.johntezali56.ui.common.views.ResponsiveButtonBar>
 
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -1025,7 +1025,7 @@
                 android:layout_marginTop="4dp"
                 android:background="?attr/colorSurfaceVariant" />
 
-            <io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar
+            <io.github.johntezali56.ui.common.views.ResponsiveButtonBar
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp">
@@ -1050,9 +1050,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/button" />
-            </io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar>
+            </io.github.johntezali56.ui.common.views.ResponsiveButtonBar>
 
-            <io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar
+            <io.github.johntezali56.ui.common.views.ResponsiveButtonBar
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp">
@@ -1070,7 +1070,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/to_all" />
-            </io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar>
+            </io.github.johntezali56.ui.common.views.ResponsiveButtonBar>
 
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/advSnapSwitch"

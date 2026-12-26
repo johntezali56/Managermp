@@ -33,7 +33,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.johntezali56.MPManager.R;
 
 public final class GenericExtensions {
 

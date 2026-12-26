@@ -1793,7 +1793,6 @@
 <string name="crop_images">Recortar imagens</string>
 <string name="update">Atualizar</string>
 <string name="no_update_found">Nenhuma atualização encontrada</string>
-<string name="new_ver">Nova versão %1$s encontrada</string>
 <string name="check_update_now">Verificar atualizações agora</string>
 <string name="check_for_updates">Verificar atualizações</string>
 <string name="failed_to_check_for_update">Falha ao verificar atualizações</string>

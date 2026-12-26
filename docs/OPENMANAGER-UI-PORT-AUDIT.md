@@ -6,8 +6,8 @@ Reference: `johntezali56/OpenManager-Darknet` (`feature/native-elf-analysis`)
 
 ## 1. Existing DARKNET architecture
 
-- `app/src/main/java/io/github/abdurazaaqmohammed/ui/main/MainActivity.java` is the main Java host. It owns the existing file panes, drawer, navigation history, bottom-bar actions, and DARKNET tool integrations.
-- `app/src/main/java/io/github/abdurazaaqmohammed/feature/files/MainSettingsActivity.java` is already a substantial settings host. It supports six existing settings page layouts, tabbed and unified presentation, a shared searchable settings controller, page attachment, scroll restoration, and category quick-jump chips.
+- `app/src/main/java/io/github/johntezali56/ui/main/MainActivity.java` is the main Java host. It owns the existing file panes, drawer, navigation history, bottom-bar actions, and DARKNET tool integrations.
+- `app/src/main/java/io/github/johntezali56/feature/files/MainSettingsActivity.java` is already a substantial settings host. It supports six existing settings page layouts, tabbed and unified presentation, a shared searchable settings controller, page attachment, scroll restoration, and category quick-jump chips.
 - Settings pages are currently:
   - `settings_page_files.xml`
   - `settings_page_root.xml`

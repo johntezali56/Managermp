@@ -28,7 +28,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.snackbar.Snackbar;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.johntezali56.MPManager.R;
 import io.github.ratul.topactivity.repository.DataRepository;
 
 public class SettingsFragment extends PreferenceFragmentCompat {

@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'io.github.abdurazaaqmohammed.terminal'
+    namespace 'io.github.johntezali56.terminal'
     compileSdk 37
 
     defaultConfig {

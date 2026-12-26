@@ -10,7 +10,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 JAVA = ROOT / "app/src/main/java"
-PKG = "io/github/abdurazaaqmohammed/"
+PKG = "io/github/johntezali56/"
 SOURCES = [
     "ui/common/util/SafetyConfirmation.java",
     "ui/common/util/DeadManWarningDialog.java",
@@ -128,14 +128,14 @@ STUBS = {
         public MaterialAlertDialogBuilder setNeutralButton(int i,java.util.function.BiConsumer<AlertDialog,Integer> c) { return this; }
         public AlertDialog create() { return dialog; } public AlertDialog show() { dialog.show(); return dialog; }
     }""",
-    PKG + "util/misc/AppExecutors.java": """package io.github.abdurazaaqmohammed.util.misc; public class AppExecutors {
+    PKG + "util/misc/AppExecutors.java": """package io.github.johntezali56.util.misc; public class AppExecutors {
         public static boolean isActivityAlive(android.app.Activity a) { return a!=null && a.alive; }
         public static java.util.concurrent.Executor io() { return Runnable::run; }
     }""",
-    PKG + "ui/common/util/DialogUtil.java": """package io.github.abdurazaaqmohammed.ui.common.util; public class DialogUtil {
+    PKG + "ui/common/util/DialogUtil.java": """package io.github.johntezali56.ui.common.util; public class DialogUtil {
         public static boolean fail; public static void keepButtonsHorizontal(Object o) { if (fail) { fail=false; throw new IllegalStateException("onShow failure"); } }
     }""",
-    PKG + "feature/system/DeadManProtectedRulesDialog.java": "package io.github.abdurazaaqmohammed.feature.system; public class DeadManProtectedRulesDialog { public static void show(android.app.Activity a) {} }",
+    PKG + "feature/system/DeadManProtectedRulesDialog.java": "package io.github.johntezali56.feature.system; public class DeadManProtectedRulesDialog { public static void show(android.app.Activity a) {} }",
 }
 
 HARNESS = r"""
@@ -144,10 +144,10 @@ import android.os.CountDownTimer;
 import android.widget.CheckBox;
 import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import io.github.abdurazaaqmohammed.feature.dumper.PartitionSafetyGuard;
-import io.github.abdurazaaqmohammed.feature.system.shell.ShellSafetyGateDialog;
-import io.github.abdurazaaqmohammed.privilege.api.DeadManProtectionManager;
-import io.github.abdurazaaqmohammed.ui.common.util.*;
+import io.github.johntezali56.feature.dumper.PartitionSafetyGuard;
+import io.github.johntezali56.feature.system.shell.ShellSafetyGateDialog;
+import io.github.johntezali56.privilege.api.DeadManProtectionManager;
+import io.github.johntezali56.ui.common.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 public class SafetyLifecycleHarness {
@@ -225,7 +225,7 @@ def main():
     text = "\n".join((JAVA / PKG / source).read_text(encoding="utf-8") for source in SOURCES)
     strings = sorted(set(re.findall(r"(?<!android\.)R\.string\.(\w+)", text)))
     attrs = sorted(set(re.findall(r"com\.google\.android\.material\.R\.attr\.(\w+)", text)))
-    STUBS[PKG + "MPManager/R.java"] = "package io.github.abdurazaaqmohammed.MPManager; public class R { public static class string { " + " ".join(f"public static final int {s}={i+1};" for i, s in enumerate(strings)) + " } }"
+    STUBS[PKG + "MPManager/R.java"] = "package io.github.johntezali56.MPManager; public class R { public static class string { " + " ".join(f"public static final int {s}={i+1};" for i, s in enumerate(strings)) + " } }"
     STUBS["com/google/android/material/R.java"] = "package com.google.android.material; public class R { public static class attr { " + " ".join(f"public static final int {s}={i+1};" for i, s in enumerate(attrs)) + " } }"
     STUBS["android/R.java"] = "package android; public class R { public static class string { public static final int ok=1,cancel=2; } public static class drawable { public static final int ic_dialog_alert=1; } }"
     STUBS["SafetyLifecycleHarness.java"] = HARNESS

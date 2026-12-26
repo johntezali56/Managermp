@@ -143,3 +143,32 @@ Open question for the user: which provider should the smali helper use first?
 ## 2026-12-25 — Settings crash fix before 1.1.8
 - 0649f94 crashed MainSettingsActivity on open (boxBackgroundMode=none on exposed dropdowns). Fixed in 799e2c8.
 - New .github/workflows/smoke.yml + tools/smoke_screens.sh open Settings and Terminal on an API 34 emulator. Run 51755141124 passed. Not tested on a phone.
+
+## 2026-12-25 — Package rename to io.github.johntezali56
+- Asked by the user; they chose to include the tool-pack classes. Kept on the old name: Aapt2Jni, ZstdBridge, JpegtranJni, CapstoneBridge, GhidraDecompiler (prebuilt native libraries), upstream download URLs and author credit, built APK/zip files in the repo.
+- Tool packs must be rebuilt from packs/ and packs.json pointed at the new builds. Old upstream packs already fail the same-signer check in release builds.
+- Follow-up 03c1712: boundary test updated for the kept JNI classes. Unit tests, debug and release builds and the emulator screen check passed (runs 51770913221, 51770913252). Not merged to main yet.
+
+## 2026-12-25 — Rebuild under the new package (1.1.9)
+- User: "rebuild everything". zstd and aapt2 libraries are now built from source (8 prebuilt .so files removed); ZstdBridge and Aapt2Jni moved to io.github.johntezali56.
+- Release workflow builds and signs the tool packs, attaches them to the release and writes their URLs and checksums into packs.json before building the app. Committed pack/sample APKs deleted.
+- Still on the old name: CapstoneBridge and GhidraDecompiler (runtime download from the upstream native-re zips), JpegtranJni (downloaded binary, no source), upstream download URLs and author credit.
+- Untested on a device.
+- befb41a passed: Darknet Advance run 51775260887, smoke run 51775260842 (checks the new library entry points and that the packs build and sign with a throwaway key). The release publish step itself has not run yet. Not merged to main.
+
+## 2026-12-25 — Downloads point to johntezali56/Managermp
+- Asked by the user. native-tools-v1 release created in this repo by .github/workflows/mirror-native-tools.yml (files copied unchanged from upstream); app links switched to it. Lite "Download" buttons and pack links use this repo's latest release.
+- Left as is: About screen link for Layout Inspector (a library source link, not a download).
+
+## 2026-12-26 — JavaScript syntax check
+- JavaScript tools > Check syntax (JsSyntaxChecker): quotes, curly quotes, comments, templates, regexes, brackets, then the built-in parser, with line and column. Reads the file only.
+- Unit tests in JsSyntaxCheckerTest. Not tried on a device.
+
+## 2026-12-26 — In-app update dialog
+- UpdateDialog: card with version change, notes, progress, Later/Update; downloads in the app (checksum checked), then opens the system installer. UpdateController and the DownloadManager path removed.
+- Fixed: code asked for FileProvider "io.github.johntezali56.MPManager.provider" but the manifest declares com.darknet.tool.provider.
+- smoke.yml now runs tools/smoke_update.py (old versionName, taps Update, waits for Install).
+- Fixed: on a fresh install onPause saved checkForUpdates=false before it had been read, turning the startup check off for good. Installs already affected must turn it on in Settings.
+
+## 2026-12-26 — Merged to main (1.1.9)
+- Asked by the user. Release v1.1.9 still to be published by them.

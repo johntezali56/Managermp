@@ -49,10 +49,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
-import io.github.abdurazaaqmohammed.ui.main.MainActivity;
+import io.github.johntezali56.MPManager.R;
+import io.github.johntezali56.ui.common.theme.ThemeRegistry;
+import io.github.johntezali56.ui.common.util.AppFont;
+import io.github.johntezali56.ui.main.MainActivity;
 import modder.hub.dexeditor.fragment.SearchFragment;
 
 /**

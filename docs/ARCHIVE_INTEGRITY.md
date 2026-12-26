@@ -127,7 +127,7 @@ capped away) for pasting into an issue.
 
 ## Tests
 
-`app/src/test/java/io/github/abdurazaaqmohammed/util/archive/ArchiveIntegrityCheckerTest.java`
+`app/src/test/java/io/github/johntezali56/util/archive/ArchiveIntegrityCheckerTest.java`
 covers: stored and deflated ZIP, corrupted stored payload (CRC mismatch),
 truncated ZIP, directory skipping, empty ZIP, missing file, non-archive input,
 cancellation between entries, mid-entry cancellation of a single large stored

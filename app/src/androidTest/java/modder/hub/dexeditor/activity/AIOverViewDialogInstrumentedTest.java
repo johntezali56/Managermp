@@ -39,9 +39,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
-import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
+import io.github.johntezali56.MPManager.R;
+import io.github.johntezali56.ui.common.theme.ThemeRegistry;
+import io.github.johntezali56.ui.common.util.AppFont;
 
 /**
  * AIOverViewActivity dialogs (Wave E): disclaimer (non-cancelable) and

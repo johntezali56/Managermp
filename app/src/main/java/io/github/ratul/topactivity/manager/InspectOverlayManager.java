@@ -87,7 +87,7 @@ public class InspectOverlayManager {
             // SecurityException): surface it instead of crashing or
             // leaving the user staring at a screen where nothing happens.
             isInspecting = false;
-            App.showToast(context, context.getString(io.github.abdurazaaqmohammed.MPManager.R.string.inspect_unavailable));
+            App.showToast(context, context.getString(io.github.johntezali56.MPManager.R.string.inspect_unavailable));
             return;
         }
         overlayView = overlay;
@@ -99,7 +99,7 @@ public class InspectOverlayManager {
     public void inspectViewAt(int x, int y) {
         AccessibilityMonitoringService accessibilityService = AccessibilityMonitoringService.getInstance();
         if (accessibilityService == null) {
-            App.showToast(context, context.getString(io.github.abdurazaaqmohammed.MPManager.R.string.inspect_unavailable));
+            App.showToast(context, context.getString(io.github.johntezali56.MPManager.R.string.inspect_unavailable));
             return;
         }
 
@@ -117,14 +117,14 @@ public class InspectOverlayManager {
         AccessibilityMonitoringService accessibilityService = AccessibilityMonitoringService.getInstance();
         if (accessibilityService == null) {
             if (existing != null) existing.showWindow();
-            else App.showToast(context, context.getString(io.github.abdurazaaqmohammed.MPManager.R.string.inspect_unavailable));
+            else App.showToast(context, context.getString(io.github.johntezali56.MPManager.R.string.inspect_unavailable));
             return;
         }
 
         AccessibilityMonitoringService.FoundView found = accessibilityService.findViewAt(x, y);
         if (found == null) {
             if (existing != null) existing.showWindow();
-            else App.showToast(context, context.getString(io.github.abdurazaaqmohammed.MPManager.R.string.inspect_unavailable));
+            else App.showToast(context, context.getString(io.github.johntezali56.MPManager.R.string.inspect_unavailable));
             return;
         }
 
@@ -194,7 +194,7 @@ public class InspectOverlayManager {
             try {
                 new ViewInspectorDialog(App.getInstance(), found, this).show();
             } catch (RuntimeException e) {
-                App.showToast(context, context.getString(io.github.abdurazaaqmohammed.MPManager.R.string.inspect_unavailable));
+                App.showToast(context, context.getString(io.github.johntezali56.MPManager.R.string.inspect_unavailable));
             }
         });
     }

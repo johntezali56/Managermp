@@ -7,10 +7,10 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginHooks;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginRequests;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginTheme;
+import io.github.johntezali56.plugins.ipc.PluginContracts;
+import io.github.johntezali56.plugins.ipc.PluginHooks;
+import io.github.johntezali56.plugins.ipc.PluginRequests;
+import io.github.johntezali56.plugins.ipc.PluginTheme;
 
 /**
  * ACTION_HOOK area: one activity serves every declared stable hook (see

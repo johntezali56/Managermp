@@ -67,7 +67,7 @@ Standalone:
 
 ```
 java -cp <compiled-classes>:<commons-io.jar> RunAndResGuard \
-     app-full-release.apk out-dir zipalign radhe io.github.abdurazaaqmohammed.MPManager.R.drawable.*
+     app-full-release.apk out-dir zipalign radhe io.github.johntezali56.MPManager.R.drawable.*
 ```
 
 ## Notes

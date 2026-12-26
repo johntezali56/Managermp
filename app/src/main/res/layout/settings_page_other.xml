@@ -306,7 +306,7 @@
                         android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
 
-                <io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar
+                <io.github.johntezali56.ui.common.views.ResponsiveButtonBar
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
@@ -323,7 +323,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/import_settings"
                         style="@style/Widget.MPManager.Button.Outlined" />
-                </io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar>
+                </io.github.johntezali56.ui.common.views.ResponsiveButtonBar>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

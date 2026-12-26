@@ -7,7 +7,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.re.NativeReLibraries;
+import io.github.johntezali56.re.NativeReLibraries;
 
 /**
  * On-device AArch64 decompiler backed by the Ghidra 11.3.2 decompiler native

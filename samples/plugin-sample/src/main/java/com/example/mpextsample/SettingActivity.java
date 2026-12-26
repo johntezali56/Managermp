@@ -8,7 +8,7 @@ import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
+import io.github.johntezali56.plugins.ipc.PluginContracts;
 
 /** Sample ACTION_SETTING_CONFIG target (boolean type): returns EXTRA_VALUE. */
 public class SettingActivity extends Activity {
