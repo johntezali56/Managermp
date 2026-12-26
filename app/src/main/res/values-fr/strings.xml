@@ -1799,7 +1799,6 @@ Les chaînes sont envoyées au service externe que vous avez configuré.</string
 <string name="crop_images">Recadrer les images</string>
 <string name="update">Mettre à jour</string>
 <string name="no_update_found">Aucune mise à jour trouvée</string>
-<string name="new_ver">Nouvelle version %1$s trouvée</string>
 <string name="check_update_now">Vérifier les mises à jour maintenant</string>
 <string name="check_for_updates">Rechercher des mises à jour</string>
 <string name="failed_to_check_for_update">Échec de la vérification des mises à jour</string>

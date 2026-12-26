@@ -1799,7 +1799,6 @@ Die Strings werden an den von dir konfigurierten externen Dienst gesendet.</stri
 <string name="crop_images">Bilder zuschneiden</string>
 <string name="update">Aktualisieren</string>
 <string name="no_update_found">Kein Update gefunden</string>
-<string name="new_ver">Neue Version %1$s gefunden</string>
 <string name="check_update_now">Jetzt nach Update suchen</string>
 <string name="check_for_updates">Nach Updates suchen</string>
 <string name="failed_to_check_for_update">Update-Suche fehlgeschlagen</string>

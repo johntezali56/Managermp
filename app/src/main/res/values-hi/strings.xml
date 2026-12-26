@@ -1799,7 +1799,6 @@
 <string name="crop_images">इमेज क्रॉप करें</string>
 <string name="update">अपडेट करें</string>
 <string name="no_update_found">कोई अपडेट नहीं मिला</string>
-<string name="new_ver">नया वर्शन %1$s मिला</string>
 <string name="check_update_now">अभी अपडेट जाँचें</string>
 <string name="check_for_updates">अपडेट जाँचें</string>
 <string name="failed_to_check_for_update">अपडेट जाँचना विफल रहा</string>

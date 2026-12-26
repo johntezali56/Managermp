@@ -1782,7 +1782,6 @@
     <string name="crop_images">Cắt ảnh</string>
     <string name="update">Cập nhật</string>
     <string name="no_update_found">Không tìm thấy bản cập nhật</string>
-    <string name="new_ver">Đã tìm thấy phiên bản mới %1$s</string>
     <string name="check_update_now">Kiểm tra cập nhật ngay</string>
     <string name="check_for_updates">Kiểm tra cập nhật</string>
     <string name="failed_to_check_for_update">Không kiểm tra được bản cập nhật</string>

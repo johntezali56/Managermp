@@ -50,6 +50,8 @@ def crashed():
 
 adb("shell", "appops", "set", PKG, "MANAGE_EXTERNAL_STORAGE", "allow")
 adb("shell", "am", "force-stop", PKG)
+adb("shell", "am", "force-stop", "com.android.settings")
+adb("shell", "input", "keyevent", "KEYCODE_HOME")
 adb("logcat", "-c")
 adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
 xml = wait_for("Update available", 90)

@@ -1793,7 +1793,6 @@
 <string name="crop_images">画像を切り抜き</string>
 <string name="update">更新</string>
 <string name="no_update_found">更新は見つかりませんでした</string>
-<string name="new_ver">新しいバージョン%1$sが見つかりました</string>
 <string name="check_update_now">今すぐ更新を確認</string>
 <string name="check_for_updates">更新を確認</string>
 <string name="failed_to_check_for_update">更新の確認に失敗しました</string>

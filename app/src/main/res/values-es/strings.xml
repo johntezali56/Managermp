@@ -1418,7 +1418,6 @@ Layout Inspector
     <string name="crop_images">Recortar imágenes</string>
     <string name="update">Actualizar</string>
     <string name="no_update_found">No se encontró actualización</string>
-    <string name="new_ver">Nueva versión %1$s encontrada</string>
     <string name="check_update_now">Buscar actualizaciones ahora</string>
     <string name="check_for_updates">Buscar actualizaciones</string>
     <string name="failed_to_check_for_update">Error al buscar actualizaciones</string>

@@ -1799,7 +1799,6 @@
 <string name="crop_images">이미지 자르기</string>
 <string name="update">업데이트</string>
 <string name="no_update_found">업데이트가 없습니다</string>
-<string name="new_ver">새 버전 %1$s 발견</string>
 <string name="check_update_now">지금 업데이트 확인</string>
 <string name="check_for_updates">업데이트 확인</string>
 <string name="failed_to_check_for_update">업데이트를 확인하지 못했습니다</string>

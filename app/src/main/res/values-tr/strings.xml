@@ -1816,7 +1816,6 @@ Dizeler yapılandırdığınız harici hizmete gönderilir.</string>
     <string name="crop_images">Görselleri kırp</string>
     <string name="update">Güncelle</string>
     <string name="no_update_found">Güncelleme bulunamadı</string>
-    <string name="new_ver">Yeni sürüm %1$s bulundu</string>
     <string name="check_update_now">Güncellemeyi Şimdi Denetle</string>
     <string name="check_for_updates">Güncellemeleri denetle</string>
     <string name="failed_to_check_for_update">Güncelleme denetlenemedi</string>
