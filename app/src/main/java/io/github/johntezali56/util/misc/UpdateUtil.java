@@ -53,6 +53,7 @@ public class UpdateUtil {
         String lastVerChecked = prefs.getString(PREF_LAST_VER_CHECKED, null);
         AppExecutors.io().execute(() -> {
             try {
+                android.util.Log.i("DarknetUpdate", "checking");
                 String json = read(getHttpURLConnection());
                 String currentVer;
                 try {
@@ -67,6 +68,8 @@ public class UpdateUtil {
                 }
                 String installedVersion = TextUtils.isEmpty(currentVer) ? "0" : currentVer;
                 boolean newVer = compareVersions(release.version, installedVersion) > 0;
+                android.util.Log.i("DarknetUpdate", "latest " + release.version
+                        + ", installed " + installedVersion);
                 if (!newVer) {
                     if (toast) Extensions.showMessage(context, R.string.no_update_found);
                     return;
@@ -82,6 +85,7 @@ public class UpdateUtil {
                                     .putString(PREF_LAST_VER_CHECKED, release.version).apply());
                 });
             } catch (Exception e) {
+                android.util.Log.w("DarknetUpdate", "update check failed", e);
                 if (toast) Extensions.showMessage(context, R.string.failed_to_check_for_update);
             }
         });

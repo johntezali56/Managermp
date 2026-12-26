@@ -56,6 +56,7 @@ adb("logcat", "-c")
 adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
 xml = wait_for("Update available", 90)
 if xml is None:
+    print(adb("logcat", "-d", "-s", "DarknetUpdate"))
     if crashed():
         sys.exit(1)
     # GitHub can refuse anonymous requests from shared runners; that is not an app fault.
