@@ -2008,6 +2008,16 @@ Strings are sent to the external service you configured.</string>
     <string name="fix_alignment">Fix alignment</string>
     <string name="refactor">Refactor</string>
     <string name="install">Install</string>
+    <string name="update_available">Update available</string>
+    <string name="update_version_change">v%1$s → v%2$s</string>
+    <string name="update_later">Later</string>
+    <string name="update_now">Update</string>
+    <string name="update_retry">Retry</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_progress">Downloading… %1$d%% (%2$.1f / %3$.1f MB)</string>
+    <string name="update_ready">Downloaded. Tap Install to finish.</string>
+    <string name="update_failed">Download failed: %1$s</string>
+    <string name="update_view_on_github">View on GitHub</string>
     <string name="view">View</string>
     <string name="protect">Protect</string>
     <string name="pick_a_color">Pick a color</string>

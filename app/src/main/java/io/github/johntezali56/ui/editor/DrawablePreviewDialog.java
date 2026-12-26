@@ -49,7 +49,7 @@ import io.github.johntezali56.util.misc.AppExecutors;
 public final class DrawablePreviewDialog {
 
     private static final int RENDER_PX = 768;
-    private static final String AUTHORITY = "io.github.johntezali56.MPManager.provider";
+    private static final String AUTHORITY = io.github.johntezali56.MPManager.BuildConfig.APPLICATION_ID + ".provider";
 
     private DrawablePreviewDialog() {
     }

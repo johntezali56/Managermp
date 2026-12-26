@@ -10,6 +10,7 @@ on:
       - 'terminal/**'
       - 'tools/smoke_screens.sh'
       - 'tools/build_packs.py'
+      - 'tools/smoke_update.py'
       - 'packs/**'
       - '.github/workflows/smoke.yml'
 
@@ -37,6 +38,8 @@ jobs:
         run: |
           chmod +x gradlew
           grep -rl "android.R.attr.colorPrimaryContainer" --include=*.java . | xargs -r sed -i 's/android\.R\.attr\.colorPrimaryContainer/com.google.android.material.R.attr.colorPrimary/g'
+          # An old version number, so the updater has something to offer.
+          sed -i 's/versionName "[^"]*"/versionName "0.0.1"/' app/build.gradle
           ./gradlew --no-daemon assembleFullDebug
       - name: Check the rebuilt native libraries export their entry points
         run: |
@@ -70,4 +73,4 @@ jobs:
           api-level: 34
           arch: x86_64
           target: default
-          script: bash tools/smoke_screens.sh
+          script: bash tools/smoke_screens.sh && python3 tools/smoke_update.py

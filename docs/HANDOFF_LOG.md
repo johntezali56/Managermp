@@ -163,3 +163,8 @@ Open question for the user: which provider should the smali helper use first?
 ## 2026-12-26 — JavaScript syntax check
 - JavaScript tools > Check syntax (JsSyntaxChecker): quotes, curly quotes, comments, templates, regexes, brackets, then the built-in parser, with line and column. Reads the file only.
 - Unit tests in JsSyntaxCheckerTest. Not tried on a device.
+
+## 2026-12-26 — In-app update dialog
+- UpdateDialog: card with version change, notes, progress, Later/Update; downloads in the app (checksum checked), then opens the system installer. UpdateController and the DownloadManager path removed.
+- Fixed: code asked for FileProvider "io.github.johntezali56.MPManager.provider" but the manifest declares com.darknet.tool.provider.
+- smoke.yml now runs tools/smoke_update.py (old versionName, taps Update, waits for Install).

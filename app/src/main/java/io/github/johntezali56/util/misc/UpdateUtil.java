@@ -1,26 +1,14 @@
 package io.github.johntezali56.util.misc;
 
-import static android.content.Context.DOWNLOAD_SERVICE;
-
-import android.app.DownloadManager;
-import android.content.DialogInterface;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.Resources;
-import android.net.Uri;
-import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
-import android.util.DisplayMetrics;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.textview.MaterialTextView;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -35,14 +23,11 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import io.github.johntezali56.MPManager.R;
-import io.github.johntezali56.ui.common.util.DialogUtil;
 import io.github.codehasan.colorpicker.extensions.Extensions;
-import io.noties.markwon.Markwon;
 
 public class UpdateUtil {
 
     public static final String PREF_LAST_VER_CHECKED = "lastVerChecked";
-    public static final String PREF_DOWNLOAD_ID = "downloadId";
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     /** Tag that names an app version: "1.0.9" or "v1.0.9". */
@@ -59,10 +44,11 @@ public class UpdateUtil {
         String apkName;
         String apkUrl;
         String changelog;
+        String title;
+        String apkDigest;
     }
 
     public static void checkForUpdates(boolean toast, AppCompatActivity context) {
-        Resources rss = context.getResources();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         String lastVerChecked = prefs.getString(PREF_LAST_VER_CHECKED, null);
         AppExecutors.io().execute(() -> {
@@ -88,45 +74,12 @@ public class UpdateUtil {
                 if (!toast && !TextUtils.isEmpty(lastVerChecked) && lastVerChecked.equals(release.version)) {
                     return;
                 }
-                String filename = release.apkName;
-                String link = release.apkUrl;
-                Markwon markwon = Markwon.create(context);
-
-                DisplayMetrics dm = rss.getDisplayMetrics();
-                MaterialTextView tv = new MaterialTextView(context);
-                tv.setMaxHeight(dm.heightPixels / 2);
-                markwon.setMarkdown(tv, release.changelog);
-                int p = (int) (16 * dm.density + 0.5f);
-                tv.setPadding(p, p, p, p);
-
                 MAIN_HANDLER.post(() -> {
-                    AlertDialog alertDialog = new MaterialAlertDialogBuilder(context)
-                            .setTitle(rss.getString(R.string.new_ver, release.version)).setView(tv)
-                            .setPositiveButton(rss.getString(R.string.download), (dialog, which) -> {
-                                DownloadManager.Request request = new DownloadManager.Request(
-                                        Uri.parse(link))
-                                        .setTitle(filename).setDescription(filename)
-                                        .setMimeType("application/vnd.android.package-archive")
-                                        .setDestinationInExternalPublicDir(
-                                                Environment.DIRECTORY_DOWNLOADS, filename)
-                                        .setNotificationVisibility(
-                                                DownloadManager.Request.VISIBILITY_VISIBLE
-                                                        | DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                                long downloadId = ((DownloadManager) context.getSystemService(DOWNLOAD_SERVICE)).enqueue(request);
-                                                prefs.edit().putLong(PREF_DOWNLOAD_ID, downloadId).apply();
-                                            })
-                                    .setNegativeButton("Go to GitHub Release", (dialog, which) -> context
-                                            .startActivity(new Intent(Intent.ACTION_VIEW).setData(Uri.parse(
-                                                    "https://github.com/johntezali56/Managermp/releases/tag/" + release.tag))))
-                                    .setNeutralButton(rss.getString(android.R.string.cancel), null).create();
-                    alertDialog.setOnDismissListener(dialog -> prefs.edit()
-                            .putString(PREF_LAST_VER_CHECKED, release.version).apply());
-                    alertDialog.show();
-                    DialogUtil.keepButtonsHorizontal(alertDialog);
-                    alertDialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnLongClickListener(v -> {
-                        Extensions.showMessage(context, link);
-                        return false;
-                    });
+                    if (context.isFinishing() || context.isDestroyed()) return;
+                    UpdateDialog.show(context, installedVersion, release.version, release.title,
+                            release.changelog, release.tag, release.apkName, release.apkUrl,
+                            release.apkDigest, () -> prefs.edit()
+                                    .putString(PREF_LAST_VER_CHECKED, release.version).apply());
                 });
             } catch (Exception e) {
                 if (toast) Extensions.showMessage(context, R.string.failed_to_check_for_update);
@@ -162,6 +115,8 @@ public class UpdateUtil {
                 out.apkName = name;
                 out.apkUrl = url;
                 out.changelog = release.optString("body", "");
+                out.title = release.optString("name", "");
+                out.apkDigest = asset.optString("digest", "");
                 return out;
             }
         }

@@ -706,7 +706,7 @@ public class ImageViewerActivity extends BaseActivity {
 
     private Uri getFileUri(String path) {
         return FileProvider.getUriForFile(this,
-                "io.github.johntezali56.MPManager.provider", new File(path));
+                io.github.johntezali56.MPManager.BuildConfig.APPLICATION_ID + ".provider", new File(path));
     }
 
     private void shareOrOpenImages(String action, String title, List<Integer> positions) {

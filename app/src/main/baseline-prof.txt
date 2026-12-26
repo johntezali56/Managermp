@@ -1796,8 +1796,6 @@ Lio/github/johntezali56/adapters/main/MainFilesArrayAdapter$ViewHolder;
 Lio/github/johntezali56/adapters/main/MainFilesArrayAdapter;
 Lio/github/johntezali56/adapters/main/PermissionsEditorHelper;
 Lio/github/johntezali56/app/ServiceLocator;
-Lio/github/johntezali56/app/UpdateController$1;
-Lio/github/johntezali56/app/UpdateController;
 Lio/github/johntezali56/arsc/ArscEditorActivity;
 Lio/github/johntezali56/arsc/ArscEditorPlusActivity;
 Lio/github/johntezali56/commandhelper/ProfileManager$Profile;
@@ -6702,11 +6700,6 @@ SLio/github/johntezali56/adapters/main/MainFilesArrayAdapter;->onCreateViewHolde
 SLio/github/johntezali56/adapters/main/MainFilesArrayAdapter;->onCreateViewHolder(Landroid/view/ViewGroup;I)Lio/github/johntezali56/adapters/main/MainFilesArrayAdapter$ViewHolder;
 SLio/github/johntezali56/app/ServiceLocator;-><init>(Landroid/content/Context;)V
 SLio/github/johntezali56/app/ServiceLocator;->init(Landroid/content/Context;)Lio/github/johntezali56/app/ServiceLocator;
-SLio/github/johntezali56/app/UpdateController$1;-><init>(Lio/github/johntezali56/app/UpdateController;)V
-SLio/github/johntezali56/app/UpdateController;-><init>(Lio/github/johntezali56/MPManager/MainActivity;)V
-SLio/github/johntezali56/app/UpdateController;->checkPendingUpdateDownload()V
-SLio/github/johntezali56/app/UpdateController;->getDownloadId()J
-SLio/github/johntezali56/app/UpdateController;->register()V
 SLio/github/johntezali56/core/ui/base/BaseActivity$$ExternalSyntheticLambda0;-><init>()V
 SLio/github/johntezali56/core/ui/base/BaseActivity$$ExternalSyntheticLambda0;->onApplyWindowInsets(Landroid/view/View;Landroidx/core/view/WindowInsetsCompat;)Landroidx/core/view/WindowInsetsCompat;
 SLio/github/johntezali56/core/ui/base/BaseActivity;-><init>()V

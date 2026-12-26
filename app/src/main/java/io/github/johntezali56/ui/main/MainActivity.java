@@ -4,7 +4,6 @@ import io.github.johntezali56.ui.icons.IconThemeResolver;
 import io.github.johntezali56.ui.icons.SidebarIconResolver;
 
 import io.github.johntezali56.MPManager.R;
-import io.github.johntezali56.app.UpdateController;
 import io.github.johntezali56.data.DexWorkspaceStore;
 import io.github.johntezali56.data.prefs.BookmarkStore;
 import io.github.johntezali56.data.prefs.BottomBarShortcuts;
@@ -303,7 +302,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         return ftp;
     }
     private final ApkResultHandler apkResults = new ApkResultHandler(this);
-    private final UpdateController updates = new UpdateController(this);
     private final PaneHighlightController paneHighlight = new PaneHighlightController(this);
     private Snackbar activeArchivePasswordSnackbar;
     private androidx.appcompat.app.AlertDialog legacyResetDialog;
@@ -540,7 +538,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         if (sidebar != null) sidebar.setDrawerVisible(false);
         if (rightMenu != null) rightMenu.setDrawerVisible(false);
         if (bookmarksUI != null) bookmarksUI.setDrawerVisible(false);
-        updates.unregister();
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(this);
         SharedPreferences.Editor editor = settings.edit()
                 .putBoolean("systemTheme", systemTheme)
@@ -5467,7 +5464,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         } catch (Exception ignored) {
         }
         try {
-            updates.register();
         } catch (Exception ignored) {
         }
         try {
@@ -5832,7 +5828,6 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         } catch (Exception ignored) {
         }
         try {
-            updates.unregister();
         } catch (Exception ignored) {
         }
         // Remove every notification this app posted (progress, music, FTP, MCP,
