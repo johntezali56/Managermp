@@ -3948,7 +3948,9 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="github_git_run_on">Run on %1$s</string>
     <string name="github_git_run_started">Workflow started. Refresh in a moment.</string>
     <string name="github_git_artifacts">Artifacts</string>
-    <string name="github_git_log_live">● Live, updating every few seconds…</string>
+    <string name="github_git_log_updated">● Live · updated %1$d s ago</string>
+    <string name="github_git_log_slow">Slow connection, retrying… last update %1$d s ago</string>
+    <string name="github_git_log_step">Step %1$d of %2$d · %3$s</string>
     <string name="github_git_log_later">    … working. The full log appears when this job ends.</string>
     <string name="github_git_no_downloads">Nothing to download yet</string>
     <string name="github_git_downloading">Downloading… %1$d MB</string>
@@ -4016,6 +4018,20 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="js_tools_beautify">Beautify</string>
     <string name="js_tools_minify">Minify</string>
     <string name="js_tools_check">Check syntax</string>
+    <string name="sdk_finder_title">Find SDK</string>
+    <string name="sdk_finder_hint">Package names or words, separated by commas. Nothing is changed.</string>
+    <string name="sdk_finder_scan">Scan</string>
+    <string name="sdk_finder_scanning">Scanning…</string>
+    <string name="sdk_finder_no_smali">No smali files here. Decompile with smali to see the code that calls the SDK.</string>
+    <string name="sdk_finder_callers">APP CODE THAT CALLS IT (%1$d)
+Edit these lines first. Keep the files.</string>
+    <string name="sdk_finder_manifest">MANIFEST LINES (%1$d)</string>
+    <string name="sdk_finder_strings">STRINGS (%1$d)</string>
+    <string name="sdk_finder_folders">SDK FOLDERS (%1$d)
+Delete only after the app runs without the calls.</string>
+    <string name="sdk_finder_files">OTHER FILES (%1$d)
+Some libraries with these names may be needed to run.</string>
+    <string name="sdk_finder_cut">Lists stop at %1$d entries.</string>
     <string name="js_tools_check_ok">No syntax errors found. This check covers common mistakes, not every one.</string>
     <string name="js_tools_check_at">Line %1$d, column %2$d</string>
     <string name="js_tools_ask_ai">Ask AI about this file</string>

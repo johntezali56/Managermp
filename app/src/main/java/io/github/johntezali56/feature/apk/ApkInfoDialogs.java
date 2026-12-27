@@ -1010,6 +1010,14 @@ public class ApkInfoDialogs {
                                 });
                                 apkCloner.setPath(filePath, pkgNameFromApk, pkgNameInput);
                                 try {
+                                    // Rewriting the resource table needs the Android framework files,
+                                    // which are otherwise only downloaded before a first decompile.
+                                    try {
+                                        FrameworkExtractor.ensureFrameworkExtracted(context, FrameworkExtractor.MAX_API);
+                                    } catch (FrameworkExtractor.FrameworkNotDownloadedException missing) {
+                                        logger.logMessage(context.getString(R.string.framework_download_title));
+                                        FrameworkExtractor.downloadFrameworks(context, (done, total) -> { });
+                                    }
                                     apkCloner.processApk();
                                     File cloned = new File(apkCloner.getOutApk());
                                     if (sign[0]) {
