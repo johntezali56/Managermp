@@ -104,7 +104,7 @@ public final class SdkScanner {
         String slashed = "/" + path;
         for (String p : packages) {
             int at = slashed.indexOf("/" + p + "/");
-            if (at >= 0) return path.substring(0, at + p.length() + 1);
+            if (at >= 0) return path.substring(0, at + p.length());
         }
         return null;
     }
