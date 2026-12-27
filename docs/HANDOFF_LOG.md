@@ -181,3 +181,6 @@ Open question for the user: which provider should the smali helper use first?
 
 ## 2026-12-27 — Find SDK (in 1.1.10)
 - Asked by the user. Long-press a decompiled APK folder > Find SDK: lists caller lines, manifest and strings lines, SDK folders and files (default terms: ByteDance/Pangle). Read-only; tap a line to open its file. Untested on a device.
+
+## 2026-12-27 — Merged to main (1.1.10)
+- Asked by the user. Release v1.1.10 still to be published by them.
