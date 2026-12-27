@@ -1397,6 +1397,8 @@ final View.OnClickListener originalClickListener;
             if (decompiledApkBuildType != null) {
                 visibleMenu.add(new FileMenuOrder.MenuItem(FileMenuOrder.COMPILE,
                         FileMenuOrder.labelFor(context, FileMenuOrder.COMPILE, direction)));
+                visibleMenu.add(new FileMenuOrder.MenuItem(FileMenuOrder.FIND_SDK,
+                        FileMenuOrder.labelFor(context, FileMenuOrder.FIND_SDK, direction)));
             }
         }
 
@@ -1927,6 +1929,10 @@ final View.OnClickListener originalClickListener;
                             if (!isInZip && file != null && file.isDirectory()) {
                                 DatabaseOpen.openDirectory(context, file);
                             }
+                            break;
+                        case FileMenuOrder.FIND_SDK:
+                            if (!isInZip && file != null) io.github.johntezali56.feature.sdk.SdkFinderDialog.show(
+                                    context, file, found -> fileOpener.openTextEditors(java.util.Collections.singletonList(found)));
                             break;
                         case FileMenuOrder.JS_TOOLS:
                             if (!isInZip && file != null) io.github.johntezali56.feature.js.JsToolsHub.open(context, file);

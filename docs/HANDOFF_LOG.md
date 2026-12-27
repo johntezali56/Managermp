@@ -178,3 +178,6 @@ Open question for the user: which provider should the smali helper use first?
 
 ## 2026-12-27 — Clone APK failed without framework files (1.1.10)
 - Report: FileNotFoundException files/frameworks/android_36.apk. Only the decompile path downloaded them; Clone now downloads them first if missing. Untested on a device.
+
+## 2026-12-27 — Find SDK (in 1.1.10)
+- Asked by the user. Long-press a decompiled APK folder > Find SDK: lists caller lines, manifest and strings lines, SDK folders and files (default terms: ByteDance/Pangle). Read-only; tap a line to open its file. Untested on a device.
