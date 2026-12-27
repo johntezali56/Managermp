@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 import io.github.johntezali56.MPManager.R;
-import io.github.johntezali56.ui.common.util.BaseDialog;
+import io.github.johntezali56.ui.common.base.BaseDialog;
 import io.github.johntezali56.ui.common.util.UiButtons;
 
 /** Asks which SDK to look for in a decompiled folder, then lists where it is. */
