@@ -67,6 +67,39 @@ android {
         }
     }
 
+    // Anti-tamper: read the SHA-256 of the certificate that will sign this
+    // release build (from the keystore itself, at configure time, the same
+    // way CI's own "Verify release package and signing certificate" step
+    // reads it) and bake it into BuildConfig. TamperGuard compares this
+    // against the certificate the running APK was actually signed with and
+    // refuses to start if someone re-signed a modified APK with another key.
+    // A keystore that can't be read (no secrets configured, e.g. a plain
+    // local build) yields "" and TamperGuard then skips the check entirely,
+    // so this never blocks a normal debug/dev build.
+    def certSha256FromKeystore = { File ksFile, String ksPass, String alias ->
+        if (ksFile == null || !ksFile.exists() || !ksPass) return ""
+        try {
+            def keytool = new File(System.getProperty("java.home"), "bin/keytool").absolutePath
+            def cmd = [keytool, "-list", "-v", "-keystore", ksFile.absolutePath, "-storepass", ksPass]
+            if (alias) cmd += ["-alias", alias]
+            def proc = cmd.execute()
+            def out = new StringBuilder()
+            def err = new StringBuilder()
+            proc.consumeProcessOutput(out, err)
+            proc.waitForOrKill(20000)
+            def m = (out.toString() =~ /(?i)SHA256:\s*([0-9A-Fa-f:]+)/)
+            if (m.find()) {
+                return m.group(1).replace(":", "").toLowerCase(Locale.ROOT)
+            }
+        } catch (Exception ignored) {
+            // keytool missing or keystore unreadable: EXPECTED_RELEASE_CERT_SHA256
+            // stays "" and the runtime check is skipped for this build.
+        }
+        return ""
+    }
+    def releaseCertSha256 = certSha256FromKeystore(
+            signingConfigs.release.storeFile, signingConfigs.release.storePassword, signingConfigs.release.keyAlias)
+
     buildTypes {
         debug {
             // Opt-in isolated package for emulator regression tests; never replace
@@ -74,6 +107,7 @@ android {
             if (project.hasProperty('editorRegressionBuild')) {
                 applicationIdSuffix '.editorregression'
             }
+            buildConfigField "String", "EXPECTED_RELEASE_CERT_SHA256", "\"\""
         }
         release {
             if (signingConfigs.release.storeFile?.exists() && signingConfigs.release.storePassword) {
@@ -85,6 +119,7 @@ android {
             if (!mpR8Optimize) {
                 proguardFiles 'proguard-no-optimize.pro'
             }
+            buildConfigField "String", "EXPECTED_RELEASE_CERT_SHA256", "\"${releaseCertSha256}\""
         }
         // NOTE: no extra build type for release measurement: a benchmark type
         // would leak into aggregate tasks (test/check/connectedAndroidTest) and
