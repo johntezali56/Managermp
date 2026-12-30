@@ -67,15 +67,22 @@ android {
         }
     }
 
-    // Anti-tamper: read the SHA-256 of the certificate that will sign this
-    // release build (from the keystore itself, at configure time, the same
-    // way CI's own "Verify release package and signing certificate" step
-    // reads it) and bake it into BuildConfig. TamperGuard compares this
-    // against the certificate the running APK was actually signed with and
-    // refuses to start if someone re-signed a modified APK with another key.
+    // Darknet Shield (build verification): read the SHA-256 of the
+    // certificate that will sign this release build (from the keystore
+    // itself, at configure time, the same way CI's own "Verify release
+    // package and signing certificate" step reads it). io.github.johntezali56
+    // .app.ServiceLocator compares this against the certificate the running
+    // APK was actually signed with, and refuses to start if someone
+    // re-signed a modified APK with another key.
+    //
+    // The hash itself is never baked in as one plain string (that would be
+    // a single grep away in the shipped APK). It is split into two 32-byte
+    // halves, XORed with a key generated fresh for this build, and each
+    // half is baked into its own ordinary-looking BuildConfig constant;
+    // ServiceLocator XORs them back together at runtime before comparing.
     // A keystore that can't be read (no secrets configured, e.g. a plain
-    // local build) yields "" and TamperGuard then skips the check entirely,
-    // so this never blocks a normal debug/dev build.
+    // local build) leaves both fields empty and the check is skipped
+    // entirely, so this never blocks a normal debug/dev build.
     def certSha256FromKeystore = { File ksFile, String ksPass, String alias ->
         if (ksFile == null || !ksFile.exists() || !ksPass) return ""
         try {
@@ -92,13 +99,30 @@ android {
                 return m.group(1).replace(":", "").toLowerCase(Locale.ROOT)
             }
         } catch (Exception ignored) {
-            // keytool missing or keystore unreadable: EXPECTED_RELEASE_CERT_SHA256
-            // stays "" and the runtime check is skipped for this build.
+            // keytool missing or keystore unreadable: the two fields below
+            // stay empty and the runtime check is skipped for this build.
         }
         return ""
     }
     def releaseCertSha256 = certSha256FromKeystore(
             signingConfigs.release.storeFile, signingConfigs.release.storePassword, signingConfigs.release.keyAlias)
+
+    def shieldSeedHex = ""
+    def shieldTagHex = ""
+    if (releaseCertSha256) {
+        def full = new byte[32]
+        def raw = new java.math.BigInteger(releaseCertSha256, 16).toByteArray()
+        def src = raw.length > 32 ? raw[(raw.length - 32)..-1] as byte[] : raw
+        System.arraycopy(src, 0, full, 32 - src.length, src.length)
+        def pad = new byte[32]
+        new java.security.SecureRandom().nextBytes(pad)
+        def xored = new byte[32]
+        for (int i = 0; i < 32; i++) {
+            xored[i] = (byte) (full[i] ^ pad[i])
+        }
+        shieldSeedHex = pad.collect { String.format('%02x', it) }.join()
+        shieldTagHex = xored.collect { String.format('%02x', it) }.join()
+    }
 
     buildTypes {
         debug {
@@ -107,7 +131,8 @@ android {
             if (project.hasProperty('editorRegressionBuild')) {
                 applicationIdSuffix '.editorregression'
             }
-            buildConfigField "String", "EXPECTED_RELEASE_CERT_SHA256", "\"\""
+            buildConfigField "String", "DIAG_SEED", "\"\""
+            buildConfigField "String", "DIAG_TAG", "\"\""
         }
         release {
             if (signingConfigs.release.storeFile?.exists() && signingConfigs.release.storePassword) {
@@ -119,7 +144,8 @@ android {
             if (!mpR8Optimize) {
                 proguardFiles 'proguard-no-optimize.pro'
             }
-            buildConfigField "String", "EXPECTED_RELEASE_CERT_SHA256", "\"${releaseCertSha256}\""
+            buildConfigField "String", "DIAG_SEED", "\"${shieldSeedHex}\""
+            buildConfigField "String", "DIAG_TAG", "\"${shieldTagHex}\""
         }
         // NOTE: no extra build type for release measurement: a benchmark type
         // would leak into aggregate tasks (test/check/connectedAndroidTest) and

@@ -72,7 +72,6 @@ public class App extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        io.github.johntezali56.util.security.TamperGuard.verifyOrDie(this);
         instance = this;
         io.github.johntezali56.util.misc.SettingsAutoBackupManager.init(this);
         ServiceLocator.init(this);

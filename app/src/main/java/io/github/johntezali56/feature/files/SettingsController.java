@@ -718,7 +718,23 @@ public class SettingsController {
         setupClearCache(settingsDialog);
 
         settingsDialog.findViewById(R.id.about).setOnClickListener(v -> new UIHelper(activity).showAboutDialog());
+        bindDarknetShieldStatus(settingsDialog);
         setupPluginSettings(settingsDialog, settings);
+    }
+
+    private void bindDarknetShieldStatus(ViewFinder settingsDialog) {
+        TextView statusText = settingsDialog.findViewById(R.id.darknetShieldStatusText);
+        if (statusText == null) return;
+        switch (io.github.johntezali56.app.ServiceLocator.shieldStatus()) {
+            case "protected":
+                statusText.setText(R.string.darknet_shield_status_protected);
+                break;
+            case "dev":
+                statusText.setText(R.string.darknet_shield_status_dev);
+                break;
+            default:
+                statusText.setText(R.string.darknet_shield_status_unknown);
+        }
     }
 
     private void setupBottomAndSelectionBarSettings(ViewFinder root) {

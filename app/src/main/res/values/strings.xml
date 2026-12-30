@@ -181,6 +181,10 @@
     <string name="files_to_delete">Files To Delete</string>
     <string name="add">Add</string>
     <string name="about">About</string>
+    <string name="darknet_shield_title">Darknet Shield</string>
+    <string name="darknet_shield_status_protected">This build is verified and unmodified.</string>
+    <string name="darknet_shield_status_dev">Developer build — verification skipped.</string>
+    <string name="darknet_shield_status_unknown">Checking…</string>
     <string name="plugins_section">Plugins</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_description">A free dual pane, Material Design file manager for Android with focus on APKs and the goal to be an open source alternative to MT Manager.</string>
