@@ -330,5 +330,12 @@ public final class ApkProtectionDetector {
         if (hasFileName(lower, "libapkprotect2.so") || hasFileName(lower, "libapkprotect.so")) {
             detected.add("APKProtect");
         }
+
+        // 26. Darknet Shield (our own build-integrity check — see
+        // io.github.johntezali56.app.ServiceLocator). The marker asset only
+        // ships in a release build, from app/src/release/assets/.
+        if (hasFileName(lower, "darknet_shield.dat")) {
+            detected.add("Darknet Shield");
+        }
     }
 }
