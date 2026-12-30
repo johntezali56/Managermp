@@ -25,6 +25,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 import io.github.johntezali56.data.prefs.UiPrefs;
 import io.github.johntezali56.util.io.FileUtils;
 
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+
+import java.security.MessageDigest;
+
+import io.github.johntezali56.MPManager.BuildConfig;
+
 /**
  * Coordinates automatic background backups of user preferences whenever any
  * tracked SharedPreferences file changes, while protecting pre-existing external
@@ -60,8 +68,67 @@ public final class SettingsAutoBackupManager {
     private SettingsAutoBackupManager() {
     }
 
+    // Independent copy of the same check in io.github.johntezali56.app
+    // .ServiceLocator (not shared with it on purpose): backups are the
+    // one thing that must never run against a build whose signature we
+    // can't vouch for, so this path re-verifies on its own rather than
+    // trusting that the other call site ran first or is still intact.
+    private static void verifyRuntimeOrigin(Context context) {
+        if (BuildConfig.DEBUG) return;
+        String seed = BuildConfig.DIAG_SEED;
+        String tag = BuildConfig.DIAG_TAG;
+        if (seed == null || tag == null || seed.isEmpty() || tag.isEmpty() || seed.length() != tag.length()) {
+            return;
+        }
+        boolean ok;
+        try {
+            int n = seed.length() / 2;
+            byte[] expected = new byte[n];
+            for (int i = 0; i < n; i++) {
+                int a = Integer.parseInt(seed.substring(i * 2, i * 2 + 2), 16);
+                int b = Integer.parseInt(tag.substring(i * 2, i * 2 + 2), 16);
+                expected[i] = (byte) (a ^ b);
+            }
+            PackageManager pm = context.getPackageManager();
+            String pkg = context.getPackageName();
+            Signature[] sigs;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                PackageInfo info = pm.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES);
+                sigs = info.signingInfo == null ? null
+                        : (info.signingInfo.hasMultipleSigners()
+                        ? info.signingInfo.getApkContentsSigners()
+                        : info.signingInfo.getSigningCertificateHistory());
+            } else {
+                @SuppressWarnings("deprecation")
+                PackageInfo info = pm.getPackageInfo(pkg, PackageManager.GET_SIGNATURES);
+                @SuppressWarnings("deprecation")
+                Signature[] legacy = info.signatures;
+                sigs = legacy;
+            }
+            ok = false;
+            if (sigs != null) {
+                MessageDigest md = MessageDigest.getInstance("SHA-256");
+                for (Signature s : sigs) {
+                    if (java.util.Arrays.equals(md.digest(s.toByteArray()), expected)) {
+                        ok = true;
+                        break;
+                    }
+                    md.reset();
+                }
+            }
+        } catch (Throwable t) {
+            ok = false;
+        }
+        if (!ok) {
+            android.os.Process.killProcess(android.os.Process.myPid());
+            System.exit(1);
+        }
+    }
+
     public static void init(Context context) {
-        if (context == null || appContext != null) return;
+        if (context == null) return;
+        verifyRuntimeOrigin(context);
+        if (appContext != null) return;
         appContext = context.getApplicationContext();
 
         SharedPreferences internal = appContext.getSharedPreferences(
