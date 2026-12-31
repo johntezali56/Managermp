@@ -9,6 +9,7 @@ on:
     branches:
       - main
       - feature/darknet-advance-ui
+      - feature/frida-engine-manager-integration
   pull_request:
     branches:
       - main
