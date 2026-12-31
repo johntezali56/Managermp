@@ -29,6 +29,7 @@ import io.github.johntezali56.ui.common.util.AppFont;
 import io.github.johntezali56.ui.common.util.UiButtons;
 import io.github.johntezali56.ui.main.ApkManifestEditor;
 import io.github.johntezali56.ui.main.ApkToolsHandler;
+import io.github.johntezali56.re.apk.frida.FridaGadgetDialog;
 import io.github.johntezali56.ui.main.MainActivity;
 
 /**
@@ -40,7 +41,7 @@ import io.github.johntezali56.ui.main.MainActivity;
 public final class ApktoolHub {
     private ApktoolHub() {}
 
-    private enum Action { DECOMPILE, DECOMPILE_JAVA, REBUILD, SIGN, VERIFY }
+    private enum Action { DECOMPILE, DECOMPILE_JAVA, REBUILD, SIGN, VERIFY, FRIDA_GADGET }
 
     public static void show(@NonNull MainActivity activity) {
         File folder = activeFolder(activity);
@@ -62,6 +63,8 @@ public final class ApktoolHub {
                 () -> run(activity, holder[0], folder, Action.SIGN));
         addRow(ctx, list, R.string.apktool_hub_verify, R.string.apktool_hub_verify_sub,
                 () -> run(activity, holder[0], folder, Action.VERIFY));
+        addRow(ctx, list, R.string.frida_gadget, R.string.frida_gadget_desc,
+                () -> run(activity, holder[0], folder, Action.FRIDA_GADGET));
 
         ScrollView scroll = new ScrollView(ctx);
         scroll.addView(list, new ViewGroup.LayoutParams(
@@ -96,6 +99,7 @@ public final class ApktoolHub {
                 case DECOMPILE_JAVA: tools.decompileToJava(apk, name); break;
                 case SIGN: tools.batchSignApks(Collections.singletonList(apk)); break;
                 case VERIFY: tools.showSignatureHealth(apk); break;
+                case FRIDA_GADGET: FridaGadgetDialog.showForApk(activity, apk, name); break;
                 default: break;
             }
         });
@@ -179,6 +183,7 @@ public final class ApktoolHub {
             case DECOMPILE_JAVA: return R.string.apktool_hub_pick_java;
             case SIGN: return R.string.apktool_hub_pick_sign;
             case VERIFY: return R.string.apktool_hub_pick_verify;
+            case FRIDA_GADGET: return R.string.frida_gadget;
             default: return R.string.apktool_hub_pick_decompile;
         }
     }
