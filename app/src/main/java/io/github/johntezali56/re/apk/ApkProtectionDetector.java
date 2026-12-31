@@ -332,8 +332,11 @@ public final class ApkProtectionDetector {
         }
 
         // 26. Darknet Shield (our own build-integrity check — see
-        // io.github.johntezali56.app.ServiceLocator). The marker asset only
-        // ships in a release build, from app/src/release/assets/.
+        // io.github.johntezali56.app.ServiceLocator). The marker asset lives
+        // at app/src/main/assets/darknet_shield.dat and ships in every build;
+        // the real verification is still release-only (it reads
+        // BuildConfig.DIAG_SEED/DIAG_TAG, which are only non-empty when the
+        // real signing secrets were used) and is unaffected by this label.
         if (hasFileName(lower, "darknet_shield.dat")) {
             detected.add("Darknet Shield");
         }
